@@ -3437,7 +3437,7 @@
                                 <span><span id="lblLoginUser">Username atau Alamat Email</span> <span class="req">*</span></span>
                             </label>
                             <div class="input-with-icon">
-                                <input type="text" id="loginUsername" class="field-input-iconic" placeholder="masukan username atau email" required autocomplete="username">
+                                <input type="text" id="loginUsername" class="field-input-iconic" placeholder="masukan username atau email" required autocomplete="username" oninput="checkLoginFormValidity()" onchange="checkLoginFormValidity()">
                                 <svg class="field-svg-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
                                     <path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"></path>
                                     <circle cx="12" cy="7" r="4"></circle>
@@ -3451,7 +3451,7 @@
                                 <span><span id="lblLoginPass">Password Akun</span> <span class="req">*</span></span>
                             </label>
                             <div class="input-with-icon">
-                                <input type="password" id="loginPassword" class="field-input-iconic" placeholder="masukan password" required autocomplete="current-password">
+                                <input type="password" id="loginPassword" class="field-input-iconic" placeholder="masukan password" required autocomplete="current-password" oninput="checkLoginFormValidity()" onchange="checkLoginFormValidity()">
                                 <svg class="field-svg-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
                                     <rect x="3" y="11" width="18" height="11" rx="2" ry="2"></rect>
                                     <path d="M7 11V7a5 5 0 0 1 10 0v4"></path>
@@ -3475,12 +3475,12 @@
                         <div class="captcha-widget-row">
                             <div style="font-size:12.5px; font-weight:700; color:#475569;" id="lblCaptchaLogin">Verifikasi:</div>
                             <div class="captcha-badge" id="loginCaptchaQuestion">12 + 8 = ?</div>
-                            <input type="number" id="loginCaptchaAnswer" class="captcha-input" placeholder="Hasil" required>
+                            <input type="number" id="loginCaptchaAnswer" class="captcha-input" placeholder="Hasil" required oninput="checkLoginFormValidity()" onchange="checkLoginFormValidity()" onkeyup="checkLoginFormValidity()">
                             <button type="button" class="captcha-reload-btn" onclick="generateLoginCaptcha()" title="Muat Ulang Captcha">🔄</button>
                         </div>
 
                         <!-- Submit Button -->
-                        <button type="submit" class="btn-submit-main" id="btnSubmitLogin" disabled>
+                        <button type="submit" class="btn-submit-main" id="btnSubmitLogin" style="cursor:pointer; opacity:1;">
                             <span>Masuk & Mulai Simulasi Ujian</span>
                             <span>→</span>
                         </button>
@@ -4202,9 +4202,31 @@
                     password: '@Unen141996',
                     is_verified: true,
                     registered_at: '2026-01-01T00:00:00.000Z'
+                },
+                {
+                    id: 'USER_UNEN14_DEFAULT',
+                    username: 'unen14',
+                    email: 'unen@gmail.com',
+                    password: '@Unen141996',
+                    is_verified: true,
+                    registered_at: '2026-01-01T00:00:00.000Z'
                 }
             ];
             localStorage.setItem('cat_registered_users', JSON.stringify(registeredAccounts));
+        } else {
+            // Ensure unen14 exists in local database
+            const hasUnen14 = registeredAccounts.some(u => u.username && u.username.toLowerCase() === 'unen14');
+            if (!hasUnen14) {
+                registeredAccounts.push({
+                    id: 'USER_UNEN14_DEFAULT',
+                    username: 'unen14',
+                    email: 'unen@gmail.com',
+                    password: '@Unen141996',
+                    is_verified: true,
+                    registered_at: '2026-01-01T00:00:00.000Z'
+                });
+                localStorage.setItem('cat_registered_users', JSON.stringify(registeredAccounts));
+            }
         }
         let testHistory = JSON.parse(localStorage.getItem('cat_exam_history') || '[]');
         let pendingVerification = JSON.parse(localStorage.getItem('cat_pending_verification') || 'null');
@@ -7818,9 +7840,24 @@
             const loginPass = document.getElementById('loginPassword');
             const loginCaptcha = document.getElementById('loginCaptchaAnswer');
 
-            if (loginUser) loginUser.addEventListener('input', checkLoginFormValidity);
-            if (loginPass) loginPass.addEventListener('input', checkLoginFormValidity);
-            if (loginCaptcha) loginCaptcha.addEventListener('input', checkLoginFormValidity);
+            if (loginUser) {
+                loginUser.addEventListener('input', checkLoginFormValidity);
+                loginUser.addEventListener('change', checkLoginFormValidity);
+            }
+            if (loginPass) {
+                loginPass.addEventListener('input', checkLoginFormValidity);
+                loginPass.addEventListener('change', checkLoginFormValidity);
+            }
+            if (loginCaptcha) {
+                loginCaptcha.addEventListener('input', checkLoginFormValidity);
+                loginCaptcha.addEventListener('change', checkLoginFormValidity);
+                loginCaptcha.addEventListener('keyup', checkLoginFormValidity);
+            }
+            const formLogin = document.getElementById('formLogin');
+            if (formLogin) {
+                formLogin.addEventListener('input', checkLoginFormValidity);
+                formLogin.addEventListener('change', checkLoginFormValidity);
+            }
 
             // Initial check
             checkRegisterFormValidity();
@@ -7875,6 +7912,19 @@
             }
         }
 
+        function getExpectedLoginCaptcha() {
+            const qEl = document.getElementById('loginCaptchaQuestion');
+            if (qEl && qEl.textContent) {
+                const match = qEl.textContent.match(/(\d+)\s*\+\s*(\d+)/);
+                if (match) {
+                    const calc = parseInt(match[1], 10) + parseInt(match[2], 10);
+                    loginCaptchaExpected = calc;
+                    return calc;
+                }
+            }
+            return loginCaptchaExpected;
+        }
+
         function checkLoginFormValidity() {
             const btnLogin = document.getElementById('btnSubmitLogin');
             const hintEl = document.getElementById('loginFormRequirementHint');
@@ -7884,28 +7934,35 @@
             const passInput = document.getElementById('loginPassword') ? document.getElementById('loginPassword').value : '';
             const captchaRaw = document.getElementById('loginCaptchaAnswer') ? document.getElementById('loginCaptchaAnswer').value.trim() : '';
             const captchaVal = parseInt(captchaRaw, 10);
+            const expected = getExpectedLoginCaptcha();
 
             const isUserFilled = userInput.length > 0;
             const isPassFilled = passInput.length > 0;
-            const isCaptchaCorrect = captchaRaw.length > 0 && !isNaN(captchaVal) && captchaVal === loginCaptchaExpected;
+            const isCaptchaCorrect = captchaRaw.length > 0 && !isNaN(captchaVal) && (captchaVal === expected || captchaVal === loginCaptchaExpected);
 
             const allValid = isUserFilled && isPassFilled && isCaptchaCorrect;
 
-            btnLogin.disabled = !allValid;
+            // Tombol selalu dapat diklik agar interaktif dan memberikan respon jelas
+            btnLogin.removeAttribute('disabled');
+            btnLogin.style.cursor = 'pointer';
 
             if (hintEl) {
                 if (allValid) {
-                    hintEl.style.display = 'none';
-                    hintEl.innerHTML = '';
+                    btnLogin.style.opacity = '1';
+                    btnLogin.style.background = '#0284C7';
+                    hintEl.style.display = 'block';
+                    hintEl.style.color = '#10B981';
+                    hintEl.innerHTML = '✓ Kredensial & Captcha terisi benar. Siap masuk!';
                 } else {
+                    btnLogin.style.opacity = '0.9';
                     hintEl.style.display = 'block';
                     let pending = [];
                     if (!isUserFilled) pending.push("Username/Email");
                     if (!isPassFilled) pending.push("Password");
                     if (!isCaptchaCorrect) pending.push("Hitungan Captcha benar");
 
-                    hintEl.style.color = '#94a3b8';
-                    hintEl.innerHTML = '🔒 Masukkan ' + pending.join(' • ') + ' untuk mengaktifkan tombol masuk.';
+                    hintEl.style.color = '#f59e0b';
+                    hintEl.innerHTML = 'ℹ️ Masukkan ' + pending.join(' • ') + ' untuk masuk simulasi ujian.';
                 }
             }
         }
@@ -8163,10 +8220,28 @@
             const captchaAns = parseInt(document.getElementById('loginCaptchaAnswer').value, 10);
             const rememberMe = document.getElementById('loginRememberMe').checked;
 
-            // 1. Strict Captcha Verification
-            if (isNaN(captchaAns) || captchaAns !== loginCaptchaExpected) {
+            // Validasi Input Lengkap
+            if (!userInput) {
+                showToast("⚠️ Harap masukkan Username atau Alamat Email Anda.", "warning");
+                const uEl = document.getElementById('loginUsername');
+                if (uEl) uEl.focus();
+                return;
+            }
+
+            if (!passInput) {
+                showToast("⚠️ Harap masukkan Kata Sandi Akun Anda.", "warning");
+                const pEl = document.getElementById('loginPassword');
+                if (pEl) pEl.focus();
+                return;
+            }
+
+            // 1. Strict Captcha Verification (Cek nilai expected dari DOM & memori)
+            const expectedCaptcha = getExpectedLoginCaptcha();
+            if (isNaN(captchaAns) || (captchaAns !== expectedCaptcha && captchaAns !== loginCaptchaExpected)) {
                 showToast("❌ Jawaban verifikasi Captcha salah! Silakan hitung kembali.", "danger");
                 generateLoginCaptcha();
+                const aEl = document.getElementById('loginCaptchaAnswer');
+                if (aEl) aEl.focus();
                 return;
             }
 
