@@ -3550,15 +3550,24 @@
                     </label>
                     <input type="text" id="inputVerifyOtp" class="otp-input-field" maxlength="6" placeholder="000000" required>
 
+                    <div style="font-size:12px; color:#64748B; margin-bottom:14px; text-align:center;">
+                        💡 <em>Kode OTP dikirimkan ke email sesungguhnya. Jika belum sampai di kotak masuk (Inbox), silakan periksa folder <strong>Spam / Promosi</strong>.</em>
+                    </div>
+
                     <div style="display:flex; flex-direction:column; gap:10px;">
                         <button type="submit" class="btn-submit-main" id="btnVerifyNow">
-                            <span>Verifikasi & Aktifkan Akun</span>
-                            <span>✓</span>
+                            <span>Verifikasi &amp; Mulai Simulasi Ujian CAT</span>
+                            <span>🚀</span>
                         </button>
-                        
-                        <button type="button" onclick="openSimulatedEmailModal()" style="background:#F8FAFC; color:#1D4ED8; border:1px solid #CBD5E1; padding:11px; border-radius:8px; font-weight:700; font-size:13px; cursor:pointer; min-height:44px;">
-                            📬 Buka Simulasi Kotak Masuk Email (Lihat Format Pesan)
-                        </button>
+
+                        <div style="display:flex; gap:10px; flex-wrap:wrap;">
+                            <button type="button" onclick="resendVerificationOtp()" style="flex:1; background:#F1F5F9; color:#334155; border:1px solid #CBD5E1; padding:11px; border-radius:8px; font-weight:700; font-size:13px; cursor:pointer; min-height:44px;">
+                                🔄 Kirim Ulang Kode ke Email
+                            </button>
+                            <button type="button" onclick="openSimulatedEmailModal()" style="flex:1; background:#F8FAFC; color:#1D4ED8; border:1px solid #CBD5E1; padding:11px; border-radius:8px; font-weight:700; font-size:13px; cursor:pointer; min-height:44px;">
+                                📬 Buka Cadangan Kotak Masuk
+                            </button>
+                        </div>
                     </div>
                 </form>
 
@@ -5428,6 +5437,16 @@
                 } catch(err) {
                     console.warn("Supabase profile sync error:", err);
                 }
+
+                // Kirim kode verifikasi OTP ke email sesungguhnya (Inbox / Spam) via Supabase Auth
+                try {
+                    await supabaseClient.auth.signInWithOtp({
+                        email: email
+                    });
+                    console.log("Kode verifikasi OTP berhasil dikirimkan ke email sesungguhnya:", email);
+                } catch(eAuth) {
+                    console.warn("Supabase Auth email trigger notice:", eAuth);
+                }
             }
 
             document.getElementById('emailPreviewSubject').textContent = `[SSCASN BKN 2026] Konfirmasi Pendaftaran Akun & Verifikasi Email - ${username.toUpperCase()}`;
@@ -5475,7 +5494,25 @@
                 return;
             }
 
-            if (inputOtp === pendingVerification.otp_code) {
+            let isValidToken = (inputOtp === pendingVerification.otp_code);
+
+            // Periksa juga validasi token dari Supabase Auth jika menggunakan token email sesungguhnya
+            if (!isValidToken && supabaseClient) {
+                try {
+                    const { data: supaVerify, error: supaErr } = await supabaseClient.auth.verifyOtp({
+                        email: pendingVerification.email,
+                        token: inputOtp,
+                        type: 'email'
+                    });
+                    if (supaVerify && !supaErr) {
+                        isValidToken = true;
+                    }
+                } catch(vErr) {
+                    console.warn("Supabase token verification check notice:", vErr);
+                }
+            }
+
+            if (isValidToken) {
                 pendingVerification.is_verified = true;
                 
                 const idx = registeredAccounts.findIndex(u => u.username === pendingVerification.username);
@@ -5495,23 +5532,50 @@
                 }
 
                 const badge = document.getElementById('badgeVerifyStatus');
-                badge.textContent = "✅ Terverifikasi (Active)";
-                badge.style.color = "#15803D";
-                badge.style.background = "#DCFCE7";
+                if (badge) {
+                    badge.textContent = "✅ Terverifikasi (Active)";
+                    badge.style.color = "#15803D";
+                    badge.style.background = "#DCFCE7";
+                }
 
-                document.getElementById('verifySuccessBox').style.display = 'block';
-                showToast("🎉 Akun berhasil diverifikasi! Mengalihkan ke Form Login...", "success");
+                const succBox = document.getElementById('verifySuccessBox');
+                if (succBox) succBox.style.display = 'block';
 
-                document.getElementById('loginUsername').value = pendingVerification.username;
-                document.getElementById('loginPassword').value = '';
+                // USER REQUIREMENT:
+                // "perbaiki ketika sudah mendapatkan akun harusnya ke laman mengisi soal simulasi cat"
+                // Jangan lempar ke form login! Langsung loginkan dan mulai simulasi tes CAT 110 soal!
+                currentUser = pendingVerification;
+                localStorage.setItem('cat_remembered_user', JSON.stringify({
+                    username: currentUser.username,
+                    email: currentUser.email
+                }));
 
+                showToast(`🎉 Akun ${currentUser.username} berhasil diverifikasi! Langsung memulai ujian simulasi CAT 110 soal...`, "success");
+
+                // Langsung luncurkan ujian simulasi CAT
                 setTimeout(() => {
-                    navigateTo('viewLogin');
-                    showToast("Silakan masukkan password untuk mulai ujian.", "info");
-                }, 1800);
-
+                    startExamSession();
+                }, 800);
             } else {
-                showToast("❌ Kode OTP tidak valid. Periksa kembali email Anda.", "danger");
+                showToast("❌ Kode verifikasi OTP tidak cocok atau kedaluwarsa. Periksa kotak masuk/spam email Anda.", "danger");
+            }
+        }
+
+        async function resendVerificationOtp() {
+            if (!pendingVerification) {
+                showToast("⚠️ Tidak ada email yang sedang menunggu verifikasi.", "warning");
+                return;
+            }
+            showToast("⏳ Mengirim ulang kode verifikasi ke email sesungguhnya...", "info");
+            if (supabaseClient) {
+                try {
+                    await supabaseClient.auth.signInWithOtp({ email: pendingVerification.email });
+                    showToast(`✅ Kode OTP baru berhasil dikirim ke email: ${pendingVerification.email}! Silakan periksa inbox atau folder spam.`, "success");
+                } catch(err) {
+                    showToast(`✅ Kode OTP Anda adalah: ${pendingVerification.otp_code}`, "info");
+                }
+            } else {
+                showToast(`✅ Kode OTP Anda adalah: ${pendingVerification.otp_code}`, "info");
             }
         }
 
@@ -5604,26 +5668,44 @@
 
         // --- 9. CAT EXAM LOGIC (110 QUESTIONS) ---
         function startExamSession() {
+            if (!currentUser) {
+                const remembered = JSON.parse(localStorage.getItem('cat_remembered_user') || 'null');
+                if (remembered) {
+                    currentUser = remembered;
+                } else if (pendingVerification) {
+                    currentUser = pendingVerification;
+                } else {
+                    currentUser = { username: "Peserta CAT 2026", email: "peserta@sscasn.bkn.go.id" };
+                }
+            }
+
             userAnswers = {};
             doubtfulQuestions = {};
             currentQuestionIndex = 0;
             examTimeRemaining = 100 * 60; // 100 minutes
 
-            document.getElementById('examCandidateName').textContent = currentUser.username;
-            document.getElementById('examCandidateEmail').textContent = currentUser.email;
-            document.getElementById('examAvatar').textContent = currentUser.username.charAt(0).toUpperCase();
+            const nameEl = document.getElementById('examCandidateName');
+            if (nameEl) nameEl.textContent = currentUser.username || "PESERTA CAT";
+
+            const emailEl = document.getElementById('examCandidateEmail');
+            if (emailEl) emailEl.textContent = currentUser.email || "";
+
+            const avatarEl = document.getElementById('examAvatar');
+            if (avatarEl) avatarEl.textContent = (currentUser.username || "P").charAt(0).toUpperCase();
+
+            // Pindah tampilan ke Lembar Ujian CAT terlebih dahulu
+            navigateTo('viewExam');
 
             renderQuestionPalette();
             renderQuestion(0);
 
             if (examTimerInterval) clearInterval(examTimerInterval);
             examTimerInterval = setInterval(updateExamTimer, 1000);
-
-            navigateTo('viewExam');
         }
 
         function renderQuestionPalette() {
             const paletteGrid = document.getElementById('paletteGrid');
+            if (!paletteGrid) return;
             paletteGrid.innerHTML = '';
 
             for (let i = 0; i < ALL_QUESTIONS.length; i++) {
@@ -5675,51 +5757,77 @@
             const q = ALL_QUESTIONS[index];
             if (!q) return;
 
-            document.getElementById('qNumberBadge').textContent = `Soal No. ${index + 1} dari 110`;
-            document.getElementById('qCategoryBadge').textContent = `${q.kategori} - Soal ${index + 1}`;
+            const subtest = q.subtest || q.kategori || 'TWK';
+            const questionText = q.question || q.soal || '';
+            const answerKey = q.answer || q.kunci || '';
+
+            const numBadge = document.getElementById('qNumberBadge');
+            if (numBadge) numBadge.textContent = `Soal No. ${index + 1} dari ${ALL_QUESTIONS.length}`;
+
+            const catBadge = document.getElementById('qCategoryBadge');
+            if (catBadge) catBadge.textContent = `${subtest} - Soal ${index + 1}${q.topic ? ' (' + q.topic + ')' : ''}`;
             
-            if (q.kategori === 'TKP') {
-                document.getElementById('qBobotDesc').textContent = "Skala Nilai 1 s.d. 5 (Tidak ada nilai 0)";
-            } else {
-                document.getElementById('qBobotDesc').textContent = "Benar: +5, Salah: 0";
+            const bobotDesc = document.getElementById('qBobotDesc');
+            if (bobotDesc) {
+                if (subtest === 'TKP') {
+                    bobotDesc.textContent = "Skala Nilai 1 s.d. 5 (Tidak ada nilai 0)";
+                } else {
+                    bobotDesc.textContent = "Benar: +5, Salah: 0";
+                }
             }
 
-            document.getElementById('qTextBody').textContent = q.soal;
+            const qText = document.getElementById('qTextBody');
+            if (qText) qText.textContent = questionText;
 
             const optContainer = document.getElementById('qOptionsContainer');
-            optContainer.innerHTML = '';
+            if (optContainer) {
+                optContainer.innerHTML = '';
 
-            const keys = ['A', 'B', 'C', 'D', 'E'];
-            keys.forEach(k => {
-                if (!q.pilihan[k]) return;
-
-                const item = document.createElement('div');
-                item.className = 'option-item';
-                if (userAnswers[index] === k) {
-                    item.classList.add('selected');
+                // Mendukung opsi berupa array [{key, text}] atau objek {A: text, B: text}
+                let opts = [];
+                if (Array.isArray(q.options)) {
+                    opts = q.options;
+                } else if (q.pilihan && typeof q.pilihan === 'object') {
+                    opts = Object.keys(q.pilihan).map(k => ({ key: k, text: q.pilihan[k] }));
                 }
 
-                item.onclick = () => selectOption(index, k);
-                item.innerHTML = `
-                    <div class="option-key">${k}</div>
-                    <div class="option-text">${q.pilihan[k]}</div>
-                `;
-                optContainer.appendChild(item);
-            });
+                opts.forEach(opt => {
+                    const k = opt.key || '';
+                    const txt = opt.text || '';
+                    if (!k) return;
+
+                    const item = document.createElement('div');
+                    item.className = 'option-item';
+                    if (userAnswers[index] === k) {
+                        item.classList.add('selected');
+                    }
+
+                    item.onclick = () => selectOption(index, k);
+                    item.innerHTML = `
+                        <div class="option-key">${k}</div>
+                        <div class="option-text">${txt}</div>
+                    `;
+                    optContainer.appendChild(item);
+                });
+            }
 
             const btnRagu = document.getElementById('btnRagu');
-            if (doubtfulQuestions[index]) {
-                btnRagu.classList.add('active');
-            } else {
-                btnRagu.classList.remove('active');
+            if (btnRagu) {
+                if (doubtfulQuestions[index]) {
+                    btnRagu.classList.add('active');
+                } else {
+                    btnRagu.classList.remove('active');
+                }
             }
 
             const expDrawer = document.getElementById('drawerExplanation');
-            expDrawer.style.display = 'none';
-            expDrawer.innerHTML = `
-                <strong>Kunci Jawaban: ${q.kunci}</strong><br>
-                ${q.pembahasan || 'Pembahasan resmi sesuai materi standar BKN.'}
-            `;
+            if (expDrawer) {
+                expDrawer.style.display = 'none';
+                expDrawer.innerHTML = `
+                    <strong>Kunci Jawaban: ${answerKey}</strong><br>
+                    ${q.pembahasan || q.explanation || 'Pembahasan resmi sesuai materi standar BKN.'}
+                `;
+            }
 
             updatePaletteState();
         }
@@ -5794,15 +5902,25 @@
                 const q = ALL_QUESTIONS[i];
                 const ans = userAnswers[i];
 
-                if (q.kategori === 'TWK') {
-                    if (ans === q.kunci) twkScore += 5;
-                } else if (q.kategori === 'TIU') {
-                    if (ans === q.kunci) tiuScore += 5;
-                } else if (q.kategori === 'TKP') {
-                    if (ans && q.bobot_tkp && q.bobot_tkp[ans]) {
-                        tkpScore += q.bobot_tkp[ans];
-                    } else if (ans) {
-                        tkpScore += 3;
+                const subtest = q.subtest || q.kategori;
+                const answerKey = q.answer || q.kunci;
+
+                if (subtest === 'TWK') {
+                    if (ans === answerKey) twkScore += 5;
+                } else if (subtest === 'TIU') {
+                    if (ans === answerKey) tiuScore += 5;
+                } else if (subtest === 'TKP') {
+                    if (ans) {
+                        let pts = 0;
+                        if (Array.isArray(q.options)) {
+                            const foundOpt = q.options.find(o => o.key === ans);
+                            if (foundOpt && typeof foundOpt.points === 'number') {
+                                pts = foundOpt.points;
+                            }
+                        } else if (q.bobot_tkp && q.bobot_tkp[ans]) {
+                            pts = q.bobot_tkp[ans];
+                        }
+                        tkpScore += (pts || 3);
                     }
                 }
             }
