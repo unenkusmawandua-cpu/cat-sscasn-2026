@@ -115,9 +115,13 @@
             display: flex;
             justify-content: space-between;
             align-items: center;
-            position: sticky;
+            position: fixed;
             top: 0;
-            z-index: 100;
+            left: 0;
+            right: 0;
+            width: 100%;
+            z-index: 10000;
+            box-shadow: 0 4px 20px rgba(0, 0, 0, 0.2);
             transition: padding 0.2s;
         }
 
@@ -237,7 +241,7 @@
             width: 100%;
             max-width: 1280px;
             margin: 0 auto;
-            padding: 32px 24px 60px 24px;
+            padding: 92px 24px 60px 24px; /* Kompensasi header fixed agar konten tidak tertutup */
             flex: 1;
         }
 
@@ -1788,6 +1792,42 @@
             text-transform: uppercase;
             letter-spacing: 0.5px;
         }
+        
+        /* Seamless Navigation Items (Meterai-Elektronik Style) */
+        .seamless-nav-item {
+            display: flex;
+            align-items: center;
+            gap: 14px;
+            padding: 14px 20px;
+            color: #1e293b;
+            text-decoration: none;
+            font-size: 14.5px;
+            font-weight: 600;
+            border-bottom: 1px solid #f1f5f9;
+            transition: background 0.15s ease, color 0.15s ease;
+        }
+        .seamless-nav-item:last-child {
+            border-bottom: none;
+        }
+        .seamless-nav-item:hover,
+        .seamless-nav-item:active {
+            background: #f8fafc;
+            color: #0284c7;
+        }
+        .seamless-nav-icon {
+            font-size: 18px;
+            width: 24px;
+            display: inline-flex;
+            justify-content: center;
+            align-items: center;
+        }
+        .seamless-nav-text {
+            flex: 1;
+        }
+        .seamless-nav-arrow {
+            font-size: 13px;
+            color: #94a3b8;
+        }
         .layanan-item {
             display: flex;
             align-items: flex-start;
@@ -2418,6 +2458,9 @@
         }
 
         @media (max-width: 768px) {
+            .portal-container {
+                padding: 72px 14px 40px 14px !important; /* Kompensasi fixed header di mobile */
+            }
             .btn-header-start {
                 display: none !important; /* Disembunyikan di HP karena sudah ada tombol mulai tes di hero */
             }
@@ -2430,9 +2473,6 @@
             .mobile-hamburger-btn {
                 display: flex !important;
             }
-            .layanan-menu-close-btn {
-                display: inline-block !important;
-            }
             .lang-switch-btn {
                 order: 1;
                 padding: 6px 10px;
@@ -2440,30 +2480,51 @@
             }
             .nav-layanan-dropdown {
                 order: 2; /* Menempatkan hamburger strip 3 di kanan atas */
+                position: static !important;
             }
             .gov-header {
-                padding: 10px 14px;
+                padding: 10px 14px !important;
+                position: fixed !important;
+                top: 0 !important;
+                left: 0 !important;
+                right: 0 !important;
+                width: 100% !important;
+                z-index: 10000 !important;
             }
             .gov-nav-right {
                 gap: 8px;
             }
+            /* Menu Dropdown Strip 3 Seamless (Menyatu dengan Navbar seperti Meterai-Elektronik) */
             .layanan-menu-popup {
                 position: fixed !important;
-                top: 58px !important;
-                right: 12px !important;
-                left: 12px !important;
-                width: auto !important;
-                max-width: 380px !important;
-                margin-left: auto !important;
-                border-radius: 14px !important;
-                box-shadow: 0 20px 45px rgba(0, 0, 0, 0.4), 0 0 0 1px rgba(255, 255, 255, 0.1) !important;
-                z-index: 10000 !important;
+                top: 54px !important; /* Tepat menyatu di bawah garis bawah header */
+                left: 0 !important;
+                right: 0 !important;
+                width: 100% !important;
+                max-width: 100% !important;
+                margin: 0 !important;
+                border-radius: 0 0 16px 16px !important;
+                border-top: 1px solid rgba(255, 255, 255, 0.12) !important;
+                border-left: none !important;
+                border-right: none !important;
+                border-bottom: 2px solid #e2e8f0 !important;
+                box-shadow: 0 16px 36px rgba(15, 23, 42, 0.22) !important;
+                background: #ffffff !important;
+                z-index: 9999 !important;
+                max-height: calc(100vh - 54px) !important;
+                overflow-y: auto !important;
+                animation: slideDownFull 0.22s ease-out forwards !important;
             }
-            .layanan-menu-header {
-                display: flex;
-                align-items: center;
-                justify-content: space-between;
-                padding: 12px 16px;
+        }
+
+        @keyframes slideDownFull {
+            from {
+                opacity: 0;
+                transform: translateY(-8px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
             }
         }
 
@@ -2774,37 +2835,32 @@
                 </button>
 
                 <div class="layanan-menu-popup" id="layananMenuPopup">
-                    <div class="layanan-menu-header">
-                        <span>Layanan &amp; Regulasi Resmi BKN</span>
-                        <button type="button" class="layanan-menu-close-btn" onclick="toggleLayananMenu(event)" aria-label="Tutup">✕</button>
-                    </div>
-                    <a href="javascript:void(0)" onclick="openPanduanModal()" class="layanan-item">
-                        <span class="layanan-item-icon">📖</span>
-                        <div class="layanan-item-content">
-                            <span class="layanan-item-title">Buku Panduan Pendaftaran CPNS</span>
-                            <span class="layanan-item-desc">Petunjuk alur pendaftaran akun SSCASN BKN 2026</span>
-                        </div>
+                    <a href="javascript:void(0)" onclick="navigateTo('viewDashboard'); closeLayananMenu();" class="seamless-nav-item">
+                        <span class="seamless-nav-icon">🏠</span>
+                        <span class="seamless-nav-text">Beranda</span>
                     </a>
-                    <a href="https://meterai-elektronik.com" target="_blank" rel="noopener noreferrer" class="layanan-item" onclick="closeLayananMenu()">
-                        <span class="layanan-item-icon">🔖</span>
-                        <div class="layanan-item-content">
-                            <span class="layanan-item-title">Web Resmi Penyedia E-Materai</span>
-                            <span class="layanan-item-desc">Pembelian &amp; pembubuhan materai elektronik resmi (Peruri) ↗</span>
-                        </div>
+                    <a href="javascript:void(0)" onclick="openPanduanModal(); closeLayananMenu();" class="seamless-nav-item">
+                        <span class="seamless-nav-icon">📖</span>
+                        <span class="seamless-nav-text">Buku Panduan Pendaftaran CPNS</span>
                     </a>
-                    <a href="https://www.bkn.go.id/regulasi/" target="_blank" rel="noopener noreferrer" class="layanan-item" onclick="closeLayananMenu()">
-                        <span class="layanan-item-icon">⚖️</span>
-                        <div class="layanan-item-content">
-                            <span class="layanan-item-title">Laman Peraturan Rekrutmen CPNS 2026</span>
-                            <span class="layanan-item-desc">Regulasi resmi BKN, PermenPAN-RB &amp; dasar hukum ↗</span>
-                        </div>
+                    <a href="https://meterai-elektronik.com" target="_blank" rel="noopener noreferrer" onclick="closeLayananMenu()" class="seamless-nav-item">
+                        <span class="seamless-nav-icon">🔖</span>
+                        <span class="seamless-nav-text">Web Resmi Penyedia E-Materai</span>
+                        <span class="seamless-nav-arrow">↗</span>
                     </a>
-                    <a href="https://sscasn.bkn.go.id" target="_blank" rel="noopener noreferrer" class="layanan-item" onclick="closeLayananMenu()">
-                        <span class="layanan-item-icon">🏛️</span>
-                        <div class="layanan-item-content">
-                            <span class="layanan-item-title">Laman Resmi BKN tentang CPNS 2026</span>
-                            <span class="layanan-item-desc">Portal Sistem Seleksi Calon Aparatur Sipil Negara ↗</span>
-                        </div>
+                    <a href="https://www.bkn.go.id/regulasi/" target="_blank" rel="noopener noreferrer" onclick="closeLayananMenu()" class="seamless-nav-item">
+                        <span class="seamless-nav-icon">⚖️</span>
+                        <span class="seamless-nav-text">Laman Peraturan Rekrutmen CPNS</span>
+                        <span class="seamless-nav-arrow">↗</span>
+                    </a>
+                    <a href="https://sscasn.bkn.go.id" target="_blank" rel="noopener noreferrer" onclick="closeLayananMenu()" class="seamless-nav-item">
+                        <span class="seamless-nav-icon">🏛️</span>
+                        <span class="seamless-nav-text">Laman Resmi BKN tentang CPNS 2026</span>
+                        <span class="seamless-nav-arrow">↗</span>
+                    </a>
+                    <a href="javascript:void(0)" onclick="toggleLanguage(); closeLayananMenu();" class="seamless-nav-item">
+                        <span class="seamless-nav-icon">🌐</span>
+                        <span class="seamless-nav-text">Ganti Bahasa / Switch Language (<strong id="mobileMenuLang">ID</strong>)</span>
                     </a>
                 </div>
             </div>
@@ -3315,10 +3371,7 @@
                         </div>
                     </div>
 
-                    <div class="login-brand-chip">
-                        <span>📝</span>
-                        <span>REGISTRASI AKUN CALON PESERTA CAT</span>
-                    </div>
+
 
                     <h2 class="login-form-title" id="regTitle">Pendaftaran Akun Baru</h2>
                     <p class="login-form-sub" id="regSub">Isi identitas Anda dengan cermat. Verifikasi email wajib diketik manual untuk memastikan keabsahan data kontak.</p>
