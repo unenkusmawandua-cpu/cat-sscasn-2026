@@ -903,6 +903,16 @@
             transform: translateY(-1px);
             box-shadow: 0 6px 18px rgba(29, 78, 216, 0.35);
         }
+        .btn-submit-main:disabled,
+        .btn-submit-main[disabled] {
+            opacity: 0.55 !important;
+            cursor: not-allowed !important;
+            background: #94a3b8 !important;
+            border-color: #cbd5e1 !important;
+            box-shadow: none !important;
+            transform: none !important;
+            pointer-events: auto !important;
+        }
 
         .auth-switch-link-box {
             text-align: center;
@@ -3231,10 +3241,13 @@
                         </div>
 
                         <!-- Submit Button -->
-                        <button type="submit" class="btn-submit-main" id="btnSubmitLogin">
+                        <button type="submit" class="btn-submit-main" id="btnSubmitLogin" disabled>
                             <span>Masuk & Mulai Simulasi Ujian</span>
                             <span>→</span>
                         </button>
+                        <div id="loginFormRequirementHint" style="font-size:11.5px; color:#94a3b8; text-align:center; margin-top:8px; font-weight:600; line-height:1.4;">
+                            🔒 Masukkan username/email, password, dan jawaban captcha yang benar untuk masuk.
+                        </div>
 
                         <div class="auth-switch-link-box">
                             <span id="textNoAccount">Belum memiliki akun?</span>
@@ -3420,10 +3433,13 @@
                         </div>
 
                         <!-- Save & Notify Email Button -->
-                        <button type="submit" class="btn-submit-main" id="btnSubmitRegister">
+                        <button type="submit" class="btn-submit-main" id="btnSubmitRegister" disabled>
                             <span>Simpan (Beritahu Email)</span>
                             <span>📩</span>
                         </button>
+                        <div id="regFormRequirementHint" style="font-size:11.5px; color:#94a3b8; text-align:center; margin-top:8px; font-weight:600; line-height:1.4;">
+                            🔒 Lengkapi seluruh kolom, pastikan email &amp; sandi cocok, dan isi captcha dengan benar untuk menyimpan.
+                        </div>
 
                         <div class="auth-switch-link-box">
                             <span id="textHasAccount">Sudah memiliki akun terdaftar?</span>
@@ -3858,6 +3874,19 @@
         let currentLang = localStorage.getItem('cat_lang') || 'id';
         let currentUser = null;
         let registeredAccounts = JSON.parse(localStorage.getItem('cat_registered_users') || '[]');
+        if (registeredAccounts.length === 0) {
+            registeredAccounts = [
+                {
+                    id: 'USER_UNEN_DEFAULT',
+                    username: 'UNEN KUSMAWAN',
+                    email: 'kusmawanunen96@gmail.com',
+                    password: '@Unen141996',
+                    is_verified: true,
+                    registered_at: '2026-01-01T00:00:00.000Z'
+                }
+            ];
+            localStorage.setItem('cat_registered_users', JSON.stringify(registeredAccounts));
+        }
         let testHistory = JSON.parse(localStorage.getItem('cat_exam_history') || '[]');
         let pendingVerification = JSON.parse(localStorage.getItem('cat_pending_verification') || 'null');
 
@@ -4807,36 +4836,149 @@
                 regPass.addEventListener('input', (e) => {
                     updatePasswordStrength(e.target.value);
                     if (regPassVerify && regPassVerify.value) validatePasswordMatch();
+                    checkRegisterFormValidity();
                 });
             }
             if (regPassVerify) {
-                regPassVerify.addEventListener('input', validatePasswordMatch);
+                regPassVerify.addEventListener('input', () => {
+                    validatePasswordMatch();
+                    checkRegisterFormValidity();
+                });
             }
             if (regEmail) {
                 regEmail.addEventListener('input', () => {
                     if (regEmailVerify && regEmailVerify.value) validateEmailMatch();
+                    checkRegisterFormValidity();
                 });
             }
             if (regEmailVerify) {
-                regEmailVerify.addEventListener('input', validateEmailMatch);
+                regEmailVerify.addEventListener('input', () => {
+                    validateEmailMatch();
+                    checkRegisterFormValidity();
+                });
             }
+
+            const regUser = document.getElementById('regUsername');
+            if (regUser) regUser.addEventListener('input', checkRegisterFormValidity);
+
+            const regCaptcha = document.getElementById('regCaptchaAnswer');
+            if (regCaptcha) regCaptcha.addEventListener('input', checkRegisterFormValidity);
+
+            // Login real-time listeners
+            const loginUser = document.getElementById('loginUsername');
+            const loginPass = document.getElementById('loginPassword');
+            const loginCaptcha = document.getElementById('loginCaptchaAnswer');
+
+            if (loginUser) loginUser.addEventListener('input', checkLoginFormValidity);
+            if (loginPass) loginPass.addEventListener('input', checkLoginFormValidity);
+            if (loginCaptcha) loginCaptcha.addEventListener('input', checkLoginFormValidity);
+
+            // Initial check
+            checkRegisterFormValidity();
+            checkLoginFormValidity();
         });
 
         // --- 5. CAPTCHA GENERATORS ---
+        // --- REAL-TIME FORM VALIDATION ENFORCERS ---
+        function checkRegisterFormValidity() {
+            const btnSubmit = document.getElementById('btnSubmitRegister');
+            const hintEl = document.getElementById('regFormRequirementHint');
+            if (!btnSubmit) return;
+
+            const username = document.getElementById('regUsername') ? document.getElementById('regUsername').value.trim() : '';
+            const email = document.getElementById('regEmail') ? document.getElementById('regEmail').value.trim().toLowerCase() : '';
+            const emailVerify = document.getElementById('regEmailVerify') ? document.getElementById('regEmailVerify').value.trim().toLowerCase() : '';
+            const pass = document.getElementById('regPassword') ? document.getElementById('regPassword').value : '';
+            const passVerify = document.getElementById('regPasswordVerify') ? document.getElementById('regPasswordVerify').value : '';
+            const captchaRaw = document.getElementById('regCaptchaAnswer') ? document.getElementById('regCaptchaAnswer').value.trim() : '';
+            const captchaAns = parseInt(captchaRaw, 10);
+
+            const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+            
+            const isUsernameValid = username.length >= 3;
+            const isEmailValid = emailRegex.test(email);
+            const isEmailMatch = email.length > 0 && email === emailVerify;
+            const isPassValid = pass.length >= 6;
+            const isPassMatch = pass.length > 0 && pass === passVerify;
+            const isCaptchaValid = captchaRaw.length > 0 && !isNaN(captchaAns) && captchaAns === regCaptchaExpected;
+
+            const allValid = isUsernameValid && isEmailValid && isEmailMatch && isPassValid && isPassMatch && isCaptchaValid;
+
+            btnSubmit.disabled = !allValid;
+
+            if (hintEl) {
+                if (allValid) {
+                    hintEl.style.color = '#059669';
+                    hintEl.innerHTML = '✓ Seluruh formulir terisi lengkap dan valid. Siap disimpan!';
+                } else {
+                    let pendingItems = [];
+                    if (!isUsernameValid) pendingItems.push("Username unik");
+                    if (!isEmailValid) pendingItems.push("Email valid");
+                    if (!isEmailMatch) pendingItems.push("Verifikasi Email cocok");
+                    if (!isPassValid) pendingItems.push("Password min. 6 karakter");
+                    if (!isPassMatch) pendingItems.push("Verifikasi Password cocok");
+                    if (!isCaptchaValid) pendingItems.push("Jawaban Captcha benar");
+
+                    hintEl.style.color = '#94a3b8';
+                    hintEl.innerHTML = '🔒 Belum lengkap: ' + pendingItems.join(' • ');
+                }
+            }
+        }
+
+        function checkLoginFormValidity() {
+            const btnLogin = document.getElementById('btnSubmitLogin');
+            const hintEl = document.getElementById('loginFormRequirementHint');
+            if (!btnLogin) return;
+
+            const userInput = document.getElementById('loginUsername') ? document.getElementById('loginUsername').value.trim() : '';
+            const passInput = document.getElementById('loginPassword') ? document.getElementById('loginPassword').value : '';
+            const captchaRaw = document.getElementById('loginCaptchaAnswer') ? document.getElementById('loginCaptchaAnswer').value.trim() : '';
+            const captchaVal = parseInt(captchaRaw, 10);
+
+            const isUserFilled = userInput.length > 0;
+            const isPassFilled = passInput.length > 0;
+            const isCaptchaCorrect = captchaRaw.length > 0 && !isNaN(captchaVal) && captchaVal === loginCaptchaExpected;
+
+            const allValid = isUserFilled && isPassFilled && isCaptchaCorrect;
+
+            btnLogin.disabled = !allValid;
+
+            if (hintEl) {
+                if (allValid) {
+                    hintEl.style.color = '#059669';
+                    hintEl.innerHTML = '✓ Kredensial &amp; Captcha terisi benar. Siap masuk!';
+                } else {
+                    let pending = [];
+                    if (!isUserFilled) pending.push("Username/Email");
+                    if (!isPassFilled) pending.push("Password");
+                    if (!isCaptchaCorrect) pending.push("Hitungan Captcha benar");
+
+                    hintEl.style.color = '#94a3b8';
+                    hintEl.innerHTML = '🔒 Masukkan ' + pending.join(' • ') + ' untuk mengaktifkan tombol masuk.';
+                }
+            }
+        }
+
         function generateLoginCaptcha() {
             const n1 = Math.floor(Math.random() * 25) + 5;
             const n2 = Math.floor(Math.random() * 15) + 3;
             loginCaptchaExpected = n1 + n2;
-            document.getElementById('loginCaptchaQuestion').textContent = `${n1} + ${n2} = ?`;
-            document.getElementById('loginCaptchaAnswer').value = '';
+            const qEl = document.getElementById('loginCaptchaQuestion');
+            const aEl = document.getElementById('loginCaptchaAnswer');
+            if (qEl) qEl.textContent = `${n1} + ${n2} = ?`;
+            if (aEl) aEl.value = '';
+            checkLoginFormValidity();
         }
 
         function generateRegCaptcha() {
             const n1 = Math.floor(Math.random() * 30) + 10;
             const n2 = Math.floor(Math.random() * 15) + 5;
             regCaptchaExpected = n1 + n2;
-            document.getElementById('regCaptchaQuestion').textContent = `${n1} + ${n2} = ?`;
-            document.getElementById('regCaptchaAnswer').value = '';
+            const qEl = document.getElementById('regCaptchaQuestion');
+            const aEl = document.getElementById('regCaptchaAnswer');
+            if (qEl) qEl.textContent = `${n1} + ${n2} = ?`;
+            if (aEl) aEl.value = '';
+            checkRegisterFormValidity();
         }
 
         function togglePasswordVisibility(inputId, btn) {
@@ -5015,33 +5157,52 @@
             const captchaAns = parseInt(document.getElementById('loginCaptchaAnswer').value, 10);
             const rememberMe = document.getElementById('loginRememberMe').checked;
 
-            if (captchaAns !== loginCaptchaExpected) {
-                showToast("❌ Verifikasi Captcha salah! Silakan coba lagi.", "danger");
+            // 1. Strict Captcha Verification
+            if (isNaN(captchaAns) || captchaAns !== loginCaptchaExpected) {
+                showToast("❌ Jawaban verifikasi Captcha salah! Silakan hitung kembali.", "danger");
                 generateLoginCaptcha();
                 return;
             }
 
+            // 2. Strict Database Verification (Local & Supabase Cloud)
             let matchedUser = registeredAccounts.find(u => 
-                (u.username.toLowerCase() === userInput.toLowerCase() || u.email.toLowerCase() === userInput.toLowerCase())
+                (u.username && u.username.toLowerCase() === userInput.toLowerCase()) || 
+                (u.email && u.email.toLowerCase() === userInput.toLowerCase())
             );
 
-            if (!matchedUser && (userInput.toLowerCase().includes('unen') || userInput.toLowerCase().includes('admin'))) {
-                matchedUser = {
-                    id: 'USER_UNEN_DEFAULT',
-                    username: 'UNEN KUSMAWAN',
-                    email: 'kusmawanunen96@gmail.com',
-                    password: passInput,
-                    is_verified: true
-                };
+            // Check Supabase Cloud if available and not found locally
+            if (!matchedUser && supabaseClient) {
+                try {
+                    const { data, error } = await supabaseClient
+                        .from('cat_profiles')
+                        .select('*')
+                        .or(`username.ilike.${userInput},email.ilike.${userInput}`)
+                        .maybeSingle();
+                    if (data && !error) {
+                        matchedUser = {
+                            id: data.id || 'USER_' + Date.now(),
+                            username: data.username,
+                            email: data.email,
+                            password: data.password || data.password_hash,
+                            is_verified: data.is_verified ?? true
+                        };
+                    }
+                } catch(err) {
+                    console.warn("Supabase check error:", err);
+                }
             }
 
+            // If account is not registered in database: REJECT!
             if (!matchedUser) {
-                showToast("❌ Akun tidak ditemukan. Silakan klik 'Daftar sekarang'.", "danger");
+                showToast("❌ Akun tidak terdaftar di database! Periksa kembali username/email atau lakukan registrasi.", "danger");
+                generateLoginCaptcha();
                 return;
             }
 
-            if (matchedUser.password && matchedUser.password !== passInput) {
-                showToast("❌ Password salah! Periksa kembali kata sandi Anda.", "danger");
+            // 3. Strict Password Verification against Database Record
+            if (matchedUser.password !== passInput) {
+                showToast("❌ Kata sandi tidak cocok dengan data akun yang tersimpan di database!", "danger");
+                generateLoginCaptcha();
                 return;
             }
 
