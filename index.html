@@ -623,6 +623,115 @@
         .input-group-label span.req {
             color: #DC2626;
         }
+        /* Password Strength Meter & Real-time Field Validation */
+        .pw-strength-wrapper {
+            background: #F8FAFC;
+            border: 1px solid #E2E8F0;
+            border-radius: 8px;
+            padding: 8px 12px;
+            box-shadow: 0 1px 2px rgba(0,0,0,0.03);
+            transition: all 0.3s ease;
+        }
+        .pw-strength-track {
+            height: 6px;
+            width: 100%;
+            background: #E2E8F0;
+            border-radius: 999px;
+            overflow: hidden;
+            position: relative;
+        }
+        .pw-strength-bar {
+            height: 100%;
+            width: 0%;
+            border-radius: 999px;
+            transition: width 0.35s cubic-bezier(0.4, 0, 0.2, 1), background-color 0.35s cubic-bezier(0.4, 0, 0.2, 1), box-shadow 0.35s ease;
+        }
+        .pw-strength-meta {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-top: 6px;
+        }
+        .pw-strength-label {
+            font-size: 11.5px;
+            color: #64748B;
+            font-weight: 600;
+        }
+        .pw-strength-badge {
+            font-size: 11px;
+            font-weight: 800;
+            padding: 2px 8px;
+            border-radius: 12px;
+            display: inline-flex;
+            align-items: center;
+            gap: 4px;
+            transition: all 0.3s ease;
+        }
+        .pw-strength-hint {
+            font-size: 10.5px;
+            color: #94A3B8;
+            margin-top: 4px;
+            line-height: 1.35;
+        }
+
+        /* Strength Levels: Low, Middle, Strong */
+        .pw-strength-bar.is-low {
+            width: 33.33%;
+            background: #EF4444;
+            box-shadow: 0 0 6px rgba(239, 68, 68, 0.4);
+        }
+        .pw-strength-badge.is-low {
+            background: #FEE2E2;
+            color: #B91C1C;
+            border: 1px solid #FCA5A5;
+        }
+
+        .pw-strength-bar.is-middle {
+            width: 66.66%;
+            background: #F59E0B;
+            box-shadow: 0 0 6px rgba(245, 158, 11, 0.4);
+        }
+        .pw-strength-badge.is-middle {
+            background: #FEF3C7;
+            color: #B45309;
+            border: 1px solid #FCD34D;
+        }
+
+        .pw-strength-bar.is-strong {
+            width: 100%;
+            background: #10B981;
+            box-shadow: 0 0 8px rgba(16, 185, 129, 0.45);
+        }
+        .pw-strength-badge.is-strong {
+            background: #D1FAE5;
+            color: #047857;
+            border: 1px solid #6EE7B7;
+        }
+
+        /* Validation messages below fields */
+        .form-field-validation-msg {
+            display: flex;
+            align-items: center;
+            gap: 6px;
+            font-size: 11.5px;
+            font-weight: 600;
+            line-height: 1.4;
+            padding: 6px 10px;
+            margin-top: 6px;
+            border-radius: 6px;
+            animation: fadeIn 0.2s ease-out;
+        }
+        .form-field-validation-msg.is-error {
+            color: #DC2626;
+            background: #FEF2F2;
+            border-left: 3px solid #EF4444;
+        }
+        .form-field-validation-msg.is-valid {
+            color: #059669;
+            background: #ECFDF5;
+            border-left: 3px solid #10B981;
+        }
+
         .input-group-label span.anti-copas-badge {
             background: #FEF3C7;
             color: #92400E;
@@ -2875,7 +2984,6 @@
                         <div class="input-group-item">
                             <label class="input-group-label" for="regEmailVerify">
                                 <span><span id="lblRegEmailVerify">Verifikasi Email</span> <span class="req">*</span></span>
-                                <span class="anti-copas-badge">🔒 Matikan Copas - Wajib Manual</span>
                             </label>
                             <div class="input-with-icon">
                                 <input type="email" id="regEmailVerify" class="field-input-iconic anti-copas-field" 
@@ -2890,6 +2998,8 @@
                                     <polyline points="20 6 9 17 4 12"></polyline>
                                 </svg>
                             </div>
+                            <!-- Feedback Mismatch Email -->
+                            <div id="emailMismatchMsg" class="form-field-validation-msg" style="display:none;"></div>
                         </div>
 
                         <!-- Password -->
@@ -2905,13 +3015,23 @@
                                 </svg>
                                 <button type="button" class="toggle-pw-eye" onclick="togglePasswordVisibility('regPassword', this)">👁️</button>
                             </div>
+                            <!-- Animated Password Strength Meter -->
+                            <div id="pwStrengthContainer" class="pw-strength-wrapper" style="display:none; margin-top:8px;">
+                                <div class="pw-strength-track">
+                                    <div id="pwStrengthBar" class="pw-strength-bar"></div>
+                                </div>
+                                <div class="pw-strength-meta">
+                                    <span class="pw-strength-label">Kekuatan Sandi:</span>
+                                    <span id="pwStrengthBadge" class="pw-strength-badge">Low</span>
+                                </div>
+                                <div id="pwStrengthHint" class="pw-strength-hint">Minimal 8 karakter kombinasi huruf besar, huruf kecil & angka</div>
+                            </div>
                         </div>
 
                         <!-- Verifikasi Password (STRICTLY NO COPY PASTE - MANUAL ONLY) -->
                         <div class="input-group-item">
                             <label class="input-group-label" for="regPasswordVerify">
                                 <span><span id="lblRegPassVerify">Verifikasi Password</span> <span class="req">*</span></span>
-                                <span class="anti-copas-badge">🔒 Matikan Copas - Wajib Manual</span>
                             </label>
                             <div class="input-with-icon">
                                 <input type="password" id="regPasswordVerify" class="field-input-iconic anti-copas-field" 
@@ -2928,6 +3048,8 @@
                                 </svg>
                                 <button type="button" class="toggle-pw-eye" onclick="togglePasswordVisibility('regPasswordVerify', this)">👁️</button>
                             </div>
+                            <!-- Feedback Mismatch Password -->
+                            <div id="passwordMismatchMsg" class="form-field-validation-msg" style="display:none;"></div>
                         </div>
 
                         <!-- Captcha -->
@@ -4018,6 +4140,110 @@
             return false;
         }
 
+        
+        // --- REAL-TIME PASSWORD STRENGTH & FIELD MISMATCH VALIDATION ---
+        function updatePasswordStrength(val) {
+            const wrap = document.getElementById('pwStrengthContainer');
+            const bar = document.getElementById('pwStrengthBar');
+            const badge = document.getElementById('pwStrengthBadge');
+            const hint = document.getElementById('pwStrengthHint');
+
+            if (!wrap || !bar || !badge) return;
+
+            if (!val || val.length === 0) {
+                wrap.style.display = 'none';
+                bar.className = 'pw-strength-bar';
+                bar.style.width = '0%';
+                return;
+            }
+
+            wrap.style.display = 'block';
+
+            let score = 0;
+            if (val.length >= 6) score += 1;
+            if (val.length >= 8) score += 1;
+            if (/[a-z]/.test(val) && /[A-Z]/.test(val)) score += 1;
+            if (/\d/.test(val)) score += 1;
+            if (/[^a-zA-Z0-9]/.test(val)) score += 1;
+
+            bar.className = 'pw-strength-bar';
+            badge.className = 'pw-strength-badge';
+
+            if (score <= 2) {
+                // Low
+                bar.classList.add('is-low');
+                badge.classList.add('is-low');
+                badge.innerHTML = '● Low / Lemah';
+                hint.textContent = 'Tambahkan angka & huruf besar agar sandi lebih aman.';
+            } else if (score <= 4) {
+                // Middle
+                bar.classList.add('is-middle');
+                badge.classList.add('is-middle');
+                badge.innerHTML = '● Middle / Cukup';
+                hint.textContent = 'Sandi sudah cukup baik. Tambahkan simbol atau panjangkan untuk keamanan maksimal.';
+            } else {
+                // Strong
+                bar.classList.add('is-strong');
+                badge.classList.add('is-strong');
+                badge.innerHTML = '● Strong / Sangat Kuat';
+                hint.textContent = 'Sandi sangat kuat dan memenuhi standar keamanan SSCASN BKN.';
+            }
+        }
+
+        function validateEmailMatch() {
+            const email = document.getElementById('regEmail') ? document.getElementById('regEmail').value.trim().toLowerCase() : '';
+            const emailVerify = document.getElementById('regEmailVerify') ? document.getElementById('regEmailVerify').value.trim().toLowerCase() : '';
+            const msgEl = document.getElementById('emailMismatchMsg');
+            const fieldVerify = document.getElementById('regEmailVerify');
+
+            if (!msgEl || !fieldVerify) return;
+
+            if (!emailVerify) {
+                msgEl.style.display = 'none';
+                msgEl.className = 'form-field-validation-msg';
+                fieldVerify.style.borderColor = '';
+                return;
+            }
+
+            msgEl.style.display = 'flex';
+            if (email === emailVerify) {
+                msgEl.className = 'form-field-validation-msg is-valid';
+                msgEl.innerHTML = '<span>✓</span> <span>Email cocok dan terverifikasi.</span>';
+                fieldVerify.style.borderColor = '#10B981';
+            } else {
+                msgEl.className = 'form-field-validation-msg is-error';
+                msgEl.innerHTML = '<span>❌</span> <span>Email verifikasi tidak sesuai dengan email di atas.</span>';
+                fieldVerify.style.borderColor = '#EF4444';
+            }
+        }
+
+        function validatePasswordMatch() {
+            const pass = document.getElementById('regPassword') ? document.getElementById('regPassword').value : '';
+            const passVerify = document.getElementById('regPasswordVerify') ? document.getElementById('regPasswordVerify').value : '';
+            const msgEl = document.getElementById('passwordMismatchMsg');
+            const fieldVerify = document.getElementById('regPasswordVerify');
+
+            if (!msgEl || !fieldVerify) return;
+
+            if (!passVerify) {
+                msgEl.style.display = 'none';
+                msgEl.className = 'form-field-validation-msg';
+                fieldVerify.style.borderColor = '';
+                return;
+            }
+
+            msgEl.style.display = 'flex';
+            if (pass === passVerify) {
+                msgEl.className = 'form-field-validation-msg is-valid';
+                msgEl.innerHTML = '<span>✓</span> <span>Password cocok dan sesuai.</span>';
+                fieldVerify.style.borderColor = '#10B981';
+            } else {
+                msgEl.className = 'form-field-validation-msg is-error';
+                msgEl.innerHTML = '<span>❌</span> <span>Konfirmasi password tidak sama dengan password di atas.</span>';
+                fieldVerify.style.borderColor = '#EF4444';
+            }
+        }
+
         document.addEventListener('DOMContentLoaded', () => {
             const antiCopasInputs = document.querySelectorAll('.anti-copas-field');
             antiCopasInputs.forEach(input => {
@@ -4034,6 +4260,30 @@
             generateRegCaptcha();
             renderHistoryTable();
             checkRememberedUser();
+
+            // Real-time listeners for registration validation & password strength
+            const regPass = document.getElementById('regPassword');
+            const regPassVerify = document.getElementById('regPasswordVerify');
+            const regEmail = document.getElementById('regEmail');
+            const regEmailVerify = document.getElementById('regEmailVerify');
+
+            if (regPass) {
+                regPass.addEventListener('input', (e) => {
+                    updatePasswordStrength(e.target.value);
+                    if (regPassVerify && regPassVerify.value) validatePasswordMatch();
+                });
+            }
+            if (regPassVerify) {
+                regPassVerify.addEventListener('input', validatePasswordMatch);
+            }
+            if (regEmail) {
+                regEmail.addEventListener('input', () => {
+                    if (regEmailVerify && regEmailVerify.value) validateEmailMatch();
+                });
+            }
+            if (regEmailVerify) {
+                regEmailVerify.addEventListener('input', validateEmailMatch);
+            }
         });
 
         // --- 5. CAPTCHA GENERATORS ---
