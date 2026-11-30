@@ -153,8 +153,9 @@
             border-color: #FFFFFF;
         }
 
-        /* Supabase Status Pill */
+        /* Supabase Status Pill - Hidden from public users for safety */
         .db-status-pill {
+            display: none !important;
             background: rgba(16, 185, 129, 0.15);
             color: #34D399;
             border: 1px solid rgba(16, 185, 129, 0.3);
@@ -163,7 +164,6 @@
             font-size: 11.5px;
             font-weight: 700;
             cursor: pointer;
-            display: flex;
             align-items: center;
             gap: 6px;
             transition: all 0.2s;
@@ -1534,8 +1534,8 @@
                 <span id="langLabel">ID / EN</span>
             </button>
 
-            <!-- Supabase Config Status -->
-            <button type="button" class="db-status-pill" onclick="openSupabaseModal()" title="Pengaturan Database Supabase">
+            <!-- Supabase Config Status (Disembunyikan demi keamanan dari akses publik) -->
+            <button type="button" class="db-status-pill" id="dbStatusPill" style="display:none !important;" aria-hidden="true" onclick="openSupabaseModal()" title="Pengaturan Database Supabase">
                 <span>🗄️</span>
                 <span id="dbStatusText">Supabase Ready</span>
             </button>
@@ -2511,9 +2511,10 @@
         let testHistory = JSON.parse(localStorage.getItem('cat_exam_history') || '[]');
         let pendingVerification = JSON.parse(localStorage.getItem('cat_pending_verification') || 'null');
 
-        // Supabase Client Config
+        // Supabase Client Config (Auto-connected)
         let supabaseClient = null;
-        const savedSbUrl = localStorage.getItem('cat_sb_url') || '';
+        const DEFAULT_SB_URL = 'https://uphqfalmwzvsbgykwdkw.supabase.co';
+        const savedSbUrl = localStorage.getItem('cat_sb_url') || DEFAULT_SB_URL;
         const savedSbKey = localStorage.getItem('cat_sb_key') || '';
         if (savedSbUrl && savedSbKey && window.supabase) {
             try {
@@ -3421,13 +3422,20 @@
 
         // --- 13. SUPABASE MODAL & CONFIG ---
         function openSupabaseModal() {
-            document.getElementById('sbProjectUrl').value = localStorage.getItem('cat_sb_url') || '';
+            document.getElementById('sbProjectUrl').value = localStorage.getItem('cat_sb_url') || DEFAULT_SB_URL;
             document.getElementById('sbAnonKey').value = localStorage.getItem('cat_sb_key') || '';
             document.getElementById('modalSupabase').classList.add('active');
         }
         function closeSupabaseModal() {
             document.getElementById('modalSupabase').classList.remove('active');
         }
+
+        // Secret Admin Keyboard Shortcut (Ctrl + Alt + S) to configure database privately
+        document.addEventListener('keydown', function(e) {
+            if (e.ctrlKey && e.altKey && (e.key === 's' || e.key === 'S')) {
+                openSupabaseModal();
+            }
+        });
 
         function handleSaveSupabaseConfig(e) {
             e.preventDefault();
