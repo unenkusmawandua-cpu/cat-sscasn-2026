@@ -2854,9 +2854,14 @@
                         <span class="seamless-nav-icon">📖</span>
                         <span class="seamless-nav-text">Buku Panduan Pendaftaran CPNS</span>
                     </a>
-                    <a href="https://meterai-elektronik.com" target="_blank" rel="noopener noreferrer" onclick="closeLayananMenu()" class="seamless-nav-item">
+                    <a href="dokumen_formasi/buku_panduan_pendaftaran_sscasn_v1_1.pdf" download="Buku_Panduan_Pendaftaran_SSCASN_2026_BKN.pdf" target="_blank" onclick="closeLayananMenu()" class="seamless-nav-item">
+                        <span class="seamless-nav-icon">📥</span>
+                        <span class="seamless-nav-text">Unduh Buku Panduan (PDF Resmi 2.87 MB)</span>
+                        <span class="seamless-nav-arrow">↓</span>
+                    </a>
+                    <a href="javascript:void(0)" onclick="openEMateraiModal(); closeLayananMenu();" class="seamless-nav-item">
                         <span class="seamless-nav-icon">🔖</span>
-                        <span class="seamless-nav-text">Web Resmi Penyedia E-Materai</span>
+                        <span class="seamless-nav-text">Web Resmi Penyedia E-Materai (Top 5 Populer)</span>
                         <span class="seamless-nav-arrow">↗</span>
                     </a>
                     <a href="https://www.bkn.go.id/regulasi/" target="_blank" rel="noopener noreferrer" onclick="closeLayananMenu()" class="seamless-nav-item">
@@ -2869,19 +2874,9 @@
                         <span class="seamless-nav-text">Laman Resmi BKN tentang CPNS 2026</span>
                         <span class="seamless-nav-arrow">↗</span>
                     </a>
-                    <a href="javascript:void(0)" onclick="toggleLanguage(); closeLayananMenu();" class="seamless-nav-item">
-                        <span class="seamless-nav-icon">🌐</span>
-                        <span class="seamless-nav-text">Ganti Bahasa / Switch Language (<strong id="mobileMenuLang">ID</strong>)</span>
-                    </a>
                 </div>
             </div>
             
-            <!-- Bilingual Toggle -->
-            <button type="button" class="lang-switch-btn" onclick="toggleLanguage()" title="Ganti Bahasa / Switch Language">
-                <span id="langFlag">🇮🇩</span>
-                <span id="langLabel">ID / EN</span>
-            </button>
-
             <!-- Supabase Config Status (Disembunyikan demi keamanan dari akses publik) -->
             <button type="button" class="db-status-pill" id="dbStatusPill" style="display:none !important;" aria-hidden="true" onclick="openSupabaseModal()" title="Pengaturan Database Supabase">
                 <span>🗄️</span>
@@ -6185,6 +6180,17 @@
             closeSupabaseModal();
         }
 
+
+        // --- MODAL E-MATERAI RESMI CONTROLLER ---
+        function openEMateraiModal() {
+            const m = document.getElementById('modalEMaterai');
+            if (m) m.classList.add('active');
+        }
+        function closeEMateraiModal() {
+            const m = document.getElementById('modalEMaterai');
+            if (m) m.classList.remove('active');
+        }
+
         // --- 14. FORGOT PASSWORD MODAL ---
         function openForgotPasswordModal() {
             document.getElementById('modalForgotPw').classList.add('active');
@@ -6226,6 +6232,19 @@
                 <button type="button" class="modal-panduan-close" onclick="closePanduanModal()" aria-label="Tutup Panduan">✕</button>
             </div>
             <div class="modal-panduan-body">
+                <!-- Banner Unduh Buku Panduan Resmi PDF -->
+                <div style="background: linear-gradient(135deg, #1E40AF 0%, #0284C7 100%); color: white; padding: 18px 20px; border-radius: 12px; margin-bottom: 20px; display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 14px; box-shadow: 0 4px 16px rgba(2, 132, 199, 0.25);">
+                    <div>
+                        <div style="font-size: 11px; font-weight: 800; text-transform: uppercase; letter-spacing: 0.8px; opacity: 0.9;">Dokumen Resmi Badan Kepegawaian Negara</div>
+                        <div style="font-size: 16px; font-weight: 800; margin-top: 3px;">Buku Petunjuk Pendaftaran Calon ASN 2026</div>
+                        <div style="font-size: 12px; opacity: 0.85; margin-top: 3px;">Format PDF Asli (2.87 MB) • Alur Pendaftaran Akun, Biodata, &amp; Pemilihan Formasi</div>
+                    </div>
+                    <a href="dokumen_formasi/buku_panduan_pendaftaran_sscasn_v1_1.pdf" download="Buku_Panduan_Pendaftaran_SSCASN_2026_BKN.pdf" target="_blank" class="panduan-action-btn" style="background: #FFFFFF; color: #1E40AF; font-weight: 800; padding: 11px 20px; border-radius: 8px; text-decoration: none; display: inline-flex; align-items: center; gap: 8px; box-shadow: 0 2px 8px rgba(0,0,0,0.15); transition: transform 0.2s;">
+                        <span>📥</span>
+                        <span>Unduh Buku Panduan PDF</span>
+                    </a>
+                </div>
+
                 <p style="margin-top:0; font-size:13.5px; color:#475569;">
                     Berikut adalah panduan resmi tahapan pendaftaran akun Sistem Seleksi Calon Aparatur Sipil Negara (SSCASN) berdasarkan petunjuk teknis Badan Kepegawaian Negara (BKN):
                 </p>
@@ -6282,6 +6301,115 @@
                             <span>Lihat Regulasi Resmi Rekrutmen</span> ↗
                         </a>
                     </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- ==================== MODAL 5 WEB RESMI PENYEDIA E-MATERAI PERURI ==================== -->
+    <div class="modal-overlay-panduan" id="modalEMaterai" onclick="if(event.target === this) closeEMateraiModal()">
+        <div class="modal-panduan-box" role="dialog" aria-labelledby="modalEMateraiTitle" style="max-width: 720px;">
+            <div class="modal-panduan-header">
+                <div class="modal-panduan-title" id="modalEMateraiTitle">
+                    <span>🔖</span>
+                    <span>5 Web Resmi Penyedia E-Materai Paling Populer (Terverifikasi Peruri)</span>
+                </div>
+                <button type="button" class="modal-panduan-close" onclick="closeEMateraiModal()" aria-label="Tutup Modal E-Materai">✕</button>
+            </div>
+            <div class="modal-panduan-body">
+                <p style="margin-top:0; font-size:13.5px; color:#475569; line-height:1.5;">
+                    Untuk keperluan pendaftaran SSCASN BKN, dokumen Surat Lamaran dan Surat Pernyataan wajib dibubuhi <strong>E-Materai Resmi Rp10.000</strong>. Berikut adalah 5 kanal web distributor resmi Peruri yang paling banyak diminati dan terbukti aman:
+                </p>
+
+                <div style="display: flex; flex-direction: column; gap: 12px; margin-top: 16px;">
+                    <!-- 1. Meterai-Elektronik.com -->
+                    <div style="background:#F8FAFC; border:1px solid #E2E8F0; border-radius:12px; padding:14px 18px; display:flex; justify-content:space-between; align-items:center; gap:12px; flex-wrap:wrap; transition:all 0.2s ease;">
+                        <div style="display:flex; align-items:center; gap:12px;">
+                            <div style="width:42px; height:42px; min-width:42px; border-radius:10px; background:#EFF6FF; color:#1D4ED8; font-size:18px; display:flex; align-items:center; justify-content:center; font-weight:800; border:1px solid #DBEAFE;">1</div>
+                            <div>
+                                <div style="display:flex; align-items:center; gap:8px;">
+                                    <span style="font-size:15px; font-weight:800; color:#0F172A;">Meterai-Elektronik.com</span>
+                                    <span style="background:#DCFCE7; color:#166534; font-size:10.5px; font-weight:800; padding:2px 7px; border-radius:6px;">Utama Peruri</span>
+                                </div>
+                                <div style="font-size:12px; color:#64748B; margin-top:2px;">Portal Utama Resmi Perum PERURI &amp; Terkoneksi Langsung ke SSCASN BKN</div>
+                            </div>
+                        </div>
+                        <a href="https://www.meterai-elektronik.com" target="_blank" rel="noopener noreferrer" style="background:#0284C7; color:white; padding:8px 16px; border-radius:8px; font-size:12.5px; font-weight:700; text-decoration:none; display:inline-flex; align-items:center; gap:6px;">
+                            <span>Kunjungi Situs</span> ↗
+                        </a>
+                    </div>
+
+                    <!-- 2. Pos Digi (PT Pos Indonesia) -->
+                    <div style="background:#F8FAFC; border:1px solid #E2E8F0; border-radius:12px; padding:14px 18px; display:flex; justify-content:space-between; align-items:center; gap:12px; flex-wrap:wrap;">
+                        <div style="display:flex; align-items:center; gap:12px;">
+                            <div style="width:42px; height:42px; min-width:42px; border-radius:10px; background:#FEF3C7; color:#B45309; font-size:18px; display:flex; align-items:center; justify-content:center; font-weight:800; border:1px solid #FDE68A;">2</div>
+                            <div>
+                                <div style="display:flex; align-items:center; gap:8px;">
+                                    <span style="font-size:15px; font-weight:800; color:#0F172A;">POS DIGI (Pos Indonesia)</span>
+                                    <span style="background:#FEF3C7; color:#B45309; font-size:10.5px; font-weight:800; padding:2px 7px; border-radius:6px;">BUMN Resmi</span>
+                                </div>
+                                <div style="font-size:12px; color:#64748B; margin-top:2px;">Kanal e-Meterai resmi PT Pos Indonesia (Persero) - Cepat &amp; Stabil saat Trafik Padat</div>
+                            </div>
+                        </div>
+                        <a href="https://emeterai.posdigi.co.id" target="_blank" rel="noopener noreferrer" style="background:#D97706; color:white; padding:8px 16px; border-radius:8px; font-size:12.5px; font-weight:700; text-decoration:none; display:inline-flex; align-items:center; gap:6px;">
+                            <span>Kunjungi Situs</span> ↗
+                        </a>
+                    </div>
+
+                    <!-- 3. Skill Academy (Ruangguru) -->
+                    <div style="background:#F8FAFC; border:1px solid #E2E8F0; border-radius:12px; padding:14px 18px; display:flex; justify-content:space-between; align-items:center; gap:12px; flex-wrap:wrap;">
+                        <div style="display:flex; align-items:center; gap:12px;">
+                            <div style="width:42px; height:42px; min-width:42px; border-radius:10px; background:#ECFCCB; color:#4D7C0F; font-size:18px; display:flex; align-items:center; justify-content:center; font-weight:800; border:1px solid #D9F99D;">3</div>
+                            <div>
+                                <div style="display:flex; align-items:center; gap:8px;">
+                                    <span style="font-size:15px; font-weight:800; color:#0F172A;">Skill Academy (Ruangguru)</span>
+                                    <span style="background:#ECFCCB; color:#4D7C0F; font-size:10.5px; font-weight:800; padding:2px 7px; border-radius:6px;">Mitra Resmi Cepat</span>
+                                </div>
+                                <div style="font-size:12px; color:#64748B; margin-top:2px;">Mitra Resmi Terverifikasi Peruri dengan Pembayaran Instan (QRIS / E-Wallet)</div>
+                            </div>
+                        </div>
+                        <a href="https://skillacademy.com/e-materai" target="_blank" rel="noopener noreferrer" style="background:#16A34A; color:white; padding:8px 16px; border-radius:8px; font-size:12.5px; font-weight:700; text-decoration:none; display:inline-flex; align-items:center; gap:6px;">
+                            <span>Kunjungi Situs</span> ↗
+                        </a>
+                    </div>
+
+                    <!-- 4. Materai.ID -->
+                    <div style="background:#F8FAFC; border:1px solid #E2E8F0; border-radius:12px; padding:14px 18px; display:flex; justify-content:space-between; align-items:center; gap:12px; flex-wrap:wrap;">
+                        <div style="display:flex; align-items:center; gap:12px;">
+                            <div style="width:42px; height:42px; min-width:42px; border-radius:10px; background:#EDE9FE; color:#6D28D9; font-size:18px; display:flex; align-items:center; justify-content:center; font-weight:800; border:1px solid #DDD6FE;">4</div>
+                            <div>
+                                <div style="display:flex; align-items:center; gap:8px;">
+                                    <span style="font-size:15px; font-weight:800; color:#0F172A;">Materai.ID</span>
+                                    <span style="background:#EDE9FE; color:#6D28D9; font-size:10.5px; font-weight:800; padding:2px 7px; border-radius:6px;">Distributor Resmi</span>
+                                </div>
+                                <div style="font-size:12px; color:#64748B; margin-top:2px;">Distributor Resmi Berlisensi Peruri dengan Validasi Format Standar BKN</div>
+                            </div>
+                        </div>
+                        <a href="https://materai.id" target="_blank" rel="noopener noreferrer" style="background:#7C3AED; color:white; padding:8px 16px; border-radius:8px; font-size:12.5px; font-weight:700; text-decoration:none; display:inline-flex; align-items:center; gap:6px;">
+                            <span>Kunjungi Situs</span> ↗
+                        </a>
+                    </div>
+
+                    <!-- 5. Toko Gramedia Digital -->
+                    <div style="background:#F8FAFC; border:1px solid #E2E8F0; border-radius:12px; padding:14px 18px; display:flex; justify-content:space-between; align-items:center; gap:12px; flex-wrap:wrap;">
+                        <div style="display:flex; align-items:center; gap:12px;">
+                            <div style="width:42px; height:42px; min-width:42px; border-radius:10px; background:#FCE7F3; color:#BE185D; font-size:18px; display:flex; align-items:center; justify-content:center; font-weight:800; border:1px solid #FBCFE8;">5</div>
+                            <div>
+                                <div style="display:flex; align-items:center; gap:8px;">
+                                    <span style="font-size:15px; font-weight:800; color:#0F172A;">Toko Gramedia Digital</span>
+                                    <span style="background:#FCE7F3; color:#BE185D; font-size:10.5px; font-weight:800; padding:2px 7px; border-radius:6px;">Retail Terverifikasi</span>
+                                </div>
+                                <div style="font-size:12px; color:#64748B; margin-top:2px;">Layanan e-Meterai resmi jaringan Gramedia Digital bekerjasama dengan Peruri</div>
+                            </div>
+                        </div>
+                        <a href="https://tokogramedia.com/e-meterai" target="_blank" rel="noopener noreferrer" style="background:#DB2777; color:white; padding:8px 16px; border-radius:8px; font-size:12.5px; font-weight:700; text-decoration:none; display:inline-flex; align-items:center; gap:6px;">
+                            <span>Kunjungi Situs</span> ↗
+                        </a>
+                    </div>
+                </div>
+
+                <div style="margin-top:16px; background:#FFFBEB; border:1px solid #FDE68A; border-radius:8px; padding:12px 14px; font-size:12px; color:#92400E; line-height:1.45;">
+                    ⚠️ <strong>Petunjuk Pembubuhan E-Materai:</strong> Posisikan e-materai berdampingan dengan tanda tangan dan pastikan barcode / QR Code e-meterai tidak tertimpa tulisan atau tanda tangan agar terbaca oleh sistem verifikasi otomatis BKN.
                 </div>
             </div>
         </div>
