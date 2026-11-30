@@ -1763,7 +1763,7 @@
         }
         .filter-dropdowns-grid {
             display: grid;
-            grid-template-columns: repeat(5, minmax(0, 1fr)) auto;
+            grid-template-columns: repeat(5, minmax(0, 1fr)) auto auto;
             gap: 10px;
             align-items: end;
             margin-bottom: 16px;
@@ -2049,6 +2049,78 @@
             background: #1d4ed8;
         }
 
+
+        /* ==================== OFFICIAL SSCASN BKN FORMATION STYLE ==================== */
+        .sscasn-official-header-wrap {
+            text-align: center;
+            margin-bottom: 24px;
+            margin-top: 8px;
+        }
+        .sscasn-official-title {
+            font-size: 26px;
+            font-weight: 800;
+            color: #0f172a;
+            letter-spacing: 1.2px;
+            margin: 0 0 8px 0;
+            text-transform: uppercase;
+        }
+        .sscasn-official-title-line {
+            width: 68px;
+            height: 4.5px;
+            background: #0284c7;
+            margin: 0 auto 10px auto;
+            border-radius: 999px;
+        }
+        .sscasn-official-subtitle {
+            font-size: 13.5px;
+            color: #64748b;
+            margin: 0;
+        }
+        .sscasn-official-count-bar {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            margin-top: 14px;
+            padding-top: 12px;
+            border-top: 1px solid #f1f5f9;
+            flex-wrap: wrap;
+            gap: 10px;
+        }
+        .sscasn-badge-total {
+            display: inline-flex;
+            align-items: center;
+            padding: 4px 12px;
+            background: #e0f2fe;
+            color: #0284c7;
+            border-radius: 999px;
+            font-size: 12px;
+            font-weight: 700;
+        }
+        .btn-sscasn-cari {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: 6px;
+            padding: 9px 18px;
+            background: #0284c7;
+            color: #ffffff;
+            border: none;
+            border-radius: 8px;
+            font-size: 12.5px;
+            font-weight: 800;
+            cursor: pointer;
+            transition: all 0.2s ease;
+            white-space: nowrap;
+            height: 38px;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+        }
+        .btn-sscasn-cari:hover {
+            background: #0369a1;
+            transform: translateY(-1px);
+            box-shadow: 0 4px 12px rgba(2, 132, 199, 0.25);
+        }
+
     </style>
 </head>
 <body>
@@ -2237,11 +2309,11 @@
             <!-- Formasi Terbuka 2026 -->
                         <!-- Formasi Terbuka CPNS 2026 Interactive Portal -->
             <div id="secFormasi">
-                <div class="section-header-box" style="margin-bottom: 20px;">
-                    <div>
-                        <div class="section-heading" id="formasiHead">Daftar Formasi CPNS 2026 Terbuka (Data Resmi SSCASN)</div>
-                        <div class="section-subheading" id="formasiSub">Data penetapan kebutuhan formasi kementerian & lembaga negara berdasarkan dokumen resmi MenPAN-RB. Terintegrasi penuh dengan 21 dokumen PDF resmi.</div>
-                    </div>
+                <!-- Official SSCASN Header Title (Center Aligned with Blue Line) -->
+                <div class="sscasn-official-header-wrap">
+                    <h2 class="sscasn-official-title" id="formasiHead">DAFTAR FORMASI</h2>
+                    <div class="sscasn-official-title-line"></div>
+                    <p class="sscasn-official-subtitle" id="formasiSub">Data Penetapan Alokasi Kebutuhan CPNS 2026 Berdasarkan Dokumen Resmi MenPAN-RB &amp; BKN RI</p>
                 </div>
 
                 <!-- Interactive Filter Card: 4 Dropdowns + Reset + Long Search Bar -->
@@ -2254,7 +2326,7 @@
                                 <span>Nama Formasi / Instansi</span>
                             </label>
                             <select id="filterInstansi" class="filter-select" onchange="applyFormasiFilters()">
-                                <option value="all">-- Nama Formasi / Instansi --</option>
+                                <option value="all">-- Pilih Nama Instansi --</option>
                                 <option value="Kementerian Kehutanan">Kementerian Kehutanan RI</option>
                                 <option value="BKKBN">BKKBN / Kemendukbangga</option>
                                 <option value="Kementerian Hak Asasi Manusia">Kementerian HAM RI</option>
@@ -2280,7 +2352,7 @@
                                 <span>Jabatan Formasi</span>
                             </label>
                             <select id="filterJabatan" class="filter-select" onchange="applyFormasiFilters()">
-                                <option value="all">-- Jabatan Formasi --</option>
+                                <option value="all">-- Pilih Nama Jabatan --</option>
                                 <option value="Analis Kebijakan">Analis Kebijakan / HAM</option>
                                 <option value="Penata Kelola">Penata Kelola Pemerintahan</option>
                                 <option value="Polisi Kehutanan">Polisi Kehutanan</option>
@@ -2305,7 +2377,7 @@
                                 <span>Jumlah Kebutuhan</span>
                             </label>
                             <select id="filterKebutuhan" class="filter-select" onchange="applyFormasiFilters()">
-                                <option value="all">-- Jumlah Kebutuhan --</option>
+                                <option value="all">-- Pilih Jumlah Kuota --</option>
                                 <option value="gt1000">&gt; 1.000 Formasi (Besar)</option>
                                 <option value="500-1000">500 – 1.000 Formasi</option>
                                 <option value="100-500">100 – 500 Formasi</option>
@@ -2320,7 +2392,7 @@
                                 <span>Kategori Formasi</span>
                             </label>
                             <select id="filterKategori" class="filter-select" onchange="applyFormasiFilters()">
-                                <option value="all">-- Kategori Formasi --</option>
+                                <option value="all">-- Pilih Kategori Formasi --</option>
                                 <option value="Umum">Kategori Umum</option>
                                 <option value="Putra/Putri Papua">Putra / Putri Papua</option>
                                 <option value="Disabilitas">Penyandang Disabilitas</option>
@@ -2336,7 +2408,7 @@
                                 <span>Jenis Pendidikan</span>
                             </label>
                             <select id="filterPendidikan" class="filter-select" onchange="applyFormasiFilters()">
-                                <option value="all">-- Jenis Pendidikan --</option>
+                                <option value="all">-- Pilih Jenjang Pendidikan --</option>
                                 <option value="SMA">SLTA / SMA / SMK Sederajat</option>
                                 <option value="D-III">Diploma III (D-III)</option>
                                 <option value="S-1">Sarjana (S-1 / D-IV)</option>
@@ -2347,8 +2419,16 @@
                         <!-- Action Button: Reset Filter -->
                         <div>
                             <button type="button" class="btn-filter-reset" onclick="resetFormasiFilter()" title="Reset semua filter ke kondisi awal">
-                                <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8"></path><path d="M3 3v5h5"></path></svg>
-                                <span>Reset Filter</span>
+                                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8"></path><path d="M3 3v5h5"></path></svg>
+                                <span>Reset</span>
+                            </button>
+                        </div>
+
+                        <!-- Action Button: CARI (Official SSCASN Blue Button) -->
+                        <div>
+                            <button type="button" class="btn-sscasn-cari" onclick="applyFormasiFilters()" title="Terapkan pencarian formasi">
+                                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="8"></circle><line x1="21" y1="21" x2="16.65" y2="16.65"></line></svg>
+                                <span>CARI</span>
                             </button>
                         </div>
                     </div>
@@ -2360,16 +2440,15 @@
                         <button type="button" class="search-clear-btn" id="btnClearLongSearch" onclick="clearLongSearch()" title="Hapus pencarian">✕</button>
                     </div>
 
-                    <!-- Status Count & Sync Indicator Bar -->
-                    <div class="formasi-status-count">
-                        <div>
-                            <span>Menampilkan </span>
-                            <strong id="formasiResultCount" style="color: #2563eb;">15</strong>
-                            <span> instansi resmi dari database penetapan MenPAN-RB</span>
+                    <!-- Official SSCASN Status Count Bar -->
+                    <div class="sscasn-official-count-bar">
+                        <div style="display: flex; align-items: center; gap: 10px;">
+                            <span class="sscasn-badge-total">Total <strong id="formasiResultCount" style="margin: 0 4px;">15</strong> formasi</span>
+                            <span style="font-size: 13px; color: #475569; font-weight: 600;">Menampilkan semua formasi resmi</span>
                         </div>
-                        <div style="display:flex; align-items:center; gap:6px;">
+                        <div style="display:flex; align-items:center; gap:6px; font-size:12px; color:#059669; font-weight:700;">
                             <span style="display:inline-block; width:8px; height:8px; border-radius:50%; background:#10b981;"></span>
-                            <span>Sinkronisasi Aktif: 21 Dokumen Formasi Resmi PDF</span>
+                            <span>Database Lengkap: 21 Dokumen PDF Terverifikasi</span>
                         </div>
                     </div>
                 </div>
