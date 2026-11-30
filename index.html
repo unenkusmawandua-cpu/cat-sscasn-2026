@@ -2511,15 +2511,16 @@
         let testHistory = JSON.parse(localStorage.getItem('cat_exam_history') || '[]');
         let pendingVerification = JSON.parse(localStorage.getItem('cat_pending_verification') || 'null');
 
-        // Supabase Client Config (Auto-connected)
+        // Supabase Client Config (Cloud Production Database)
         let supabaseClient = null;
         const DEFAULT_SB_URL = 'https://uphqfalmwzvsbgykwdkw.supabase.co';
+        const DEFAULT_SB_KEY = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InVwaHFmYWxtd3p2c2JneWt3ZGt3Iiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTYwNTQyOTEsImV4cCI6MjExMTYzMDI5MX0.M1uHnRRIJXQBsoVqeH9XkEXfp5-t-Frsgqzhq0gd0PY';
         const savedSbUrl = localStorage.getItem('cat_sb_url') || DEFAULT_SB_URL;
-        const savedSbKey = localStorage.getItem('cat_sb_key') || '';
+        const savedSbKey = localStorage.getItem('cat_sb_key') || DEFAULT_SB_KEY;
         if (savedSbUrl && savedSbKey && window.supabase) {
             try {
                 supabaseClient = window.supabase.createClient(savedSbUrl, savedSbKey);
-                console.log("Supabase Client initialized successfully.");
+                console.log("Supabase Cloud Client initialized successfully.");
             } catch(e) {
                 console.warn("Could not init Supabase client:", e);
             }
@@ -3423,7 +3424,7 @@
         // --- 13. SUPABASE MODAL & CONFIG ---
         function openSupabaseModal() {
             document.getElementById('sbProjectUrl').value = localStorage.getItem('cat_sb_url') || DEFAULT_SB_URL;
-            document.getElementById('sbAnonKey').value = localStorage.getItem('cat_sb_key') || '';
+            document.getElementById('sbAnonKey').value = localStorage.getItem('cat_sb_key') || DEFAULT_SB_KEY;
             document.getElementById('modalSupabase').classList.add('active');
         }
         function closeSupabaseModal() {
