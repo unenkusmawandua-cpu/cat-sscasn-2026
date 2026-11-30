@@ -1763,17 +1763,22 @@
         }
         .filter-dropdowns-grid {
             display: grid;
-            grid-template-columns: 2fr 1.3fr 1.3fr 1.3fr auto;
-            gap: 14px;
+            grid-template-columns: 1.6fr 1.5fr 1.1fr 1.1fr 1.1fr auto;
+            gap: 12px;
             align-items: end;
             margin-bottom: 16px;
         }
-        @media (max-width: 1024px) {
+        @media (max-width: 1200px) {
+            .filter-dropdowns-grid {
+                grid-template-columns: 1fr 1fr 1fr;
+            }
+        }
+        @media (max-width: 768px) {
             .filter-dropdowns-grid {
                 grid-template-columns: 1fr 1fr;
             }
         }
-        @media (max-width: 640px) {
+        @media (max-width: 500px) {
             .filter-dropdowns-grid {
                 grid-template-columns: 1fr;
             }
@@ -2262,6 +2267,31 @@
                             </select>
                         </div>
 
+                        <!-- Dropdown 2: Jabatan Formasi (Kolom Baru setelah Nama Formasi) -->
+                        <div class="filter-field-group">
+                            <label class="filter-label" for="filterJabatan">
+                                <span>💼</span>
+                                <span>Jabatan Formasi</span>
+                            </label>
+                            <select id="filterJabatan" class="filter-select" onchange="applyFormasiFilters()">
+                                <option value="all">Semua Jabatan Formasi</option>
+                                <option value="Analis Kebijakan">Analis Kebijakan / HAM</option>
+                                <option value="Penata Kelola">Penata Kelola Pemerintahan</option>
+                                <option value="Polisi Kehutanan">Polisi Kehutanan</option>
+                                <option value="Auditor">Auditor Ahli</option>
+                                <option value="Jaksa">Calon Jaksa</option>
+                                <option value="Hakim">Calon Hakim (Pranata Peradilan)</option>
+                                <option value="Pajak">Pemeriksa Pajak / Bea Cukai</option>
+                                <option value="Komputer">Pranata Komputer / Sandiman TI</option>
+                                <option value="Nutrasionis">Nutrasionis / Pangan</option>
+                                <option value="Kesehatan">Tenaga Medis / Kesehatan</option>
+                                <option value="Tahanan">Penjaga Tahanan / Pengamanan</option>
+                                <option value="Koperasi">Pengawas Koperasi</option>
+                                <option value="Kelautan">Pengawas Perikanan / Kelautan</option>
+                                <option value="Arsiparis">Arsiparis / Administrasi</option>
+                            </select>
+                        </div>
+
                         <!-- Dropdown 2: Jumlah Kebutuhan Formasi -->
                         <div class="filter-field-group">
                             <label class="filter-label" for="filterKebutuhan">
@@ -2343,11 +2373,12 @@
                     <table class="custom-table" id="tableFormasiData">
                         <thead>
                             <tr>
-                                <th style="width: 22%;">Instansi Pemerintah</th>
-                                <th style="width: 28%;">Jabatan &amp; Nama Formasi</th>
-                                <th style="width: 14%; text-align: center;">Jumlah Kebutuhan</th>
-                                <th style="width: 18%;">Kategori &amp; Pendidikan</th>
-                                <th style="width: 18%; text-align: center;">Unduh Dokumen PDF</th>
+                                <th style="width: 19%;">Nama Formasi (Instansi)</th>
+                                <th style="width: 25%;">Jabatan Formasi</th>
+                                <th style="width: 12%; text-align: center;">Jumlah Kebutuhan</th>
+                                <th style="width: 15%;">Kategori Formasi</th>
+                                <th style="width: 15%;">Jenis Formasi (Pendidikan)</th>
+                                <th style="width: 14%; text-align: center;">Unduh Dokumen PDF</th>
                             </tr>
                         </thead>
                         <tbody id="formasiTableBody">
@@ -3450,7 +3481,7 @@
             }
         ];
 
-        // --- RENDER DYNAMIC FORMASI TABLE ---
+        // --- RENDER DYNAMIC FORMASI TABLE (6 DEDICATED COLUMNS) ---
         function renderFormasiTable(data) {
             const tbody = document.getElementById('formasiTableBody');
             const countEl = document.getElementById('formasiResultCount');
@@ -3462,10 +3493,10 @@
             if (data.length === 0) {
                 const tr = document.createElement('tr');
                 tr.innerHTML = `
-                    <td colspan="5" style="text-align: center; padding: 36px 16px; color: #64748b;">
+                    <td colspan="6" style="text-align: center; padding: 36px 16px; color: #64748b;">
                         <div style="font-size: 32px; margin-bottom: 8px;">🔍</div>
                         <div style="font-size: 15px; font-weight: 700; color: #1e293b; margin-bottom: 4px;">Tidak Ada Formasi yang Cocok</div>
-                        <div style="font-size: 12.5px;">Coba ubah filter instansi, kuota kebutuhan, kategori, atau reset kata kunci pencarian Anda.</div>
+                        <div style="font-size: 12.5px;">Coba ubah filter instansi, jabatan formasi, kuota kebutuhan, kategori, atau reset kata kunci pencarian Anda.</div>
                         <button type="button" onclick="resetFormasiFilter()" style="margin-top: 12px; padding: 6px 14px; background: #2563eb; color: #fff; border: none; border-radius: 6px; font-size: 12px; font-weight: 700; cursor: pointer;">Reset Filter Sekarang</button>
                     </td>
                 `;
@@ -3488,20 +3519,37 @@
                 });
 
                 tr.innerHTML = `
+                    <!-- Kolom 1: Nama Formasi / Instansi -->
                     <td>
                         <span class="badge-jenis-cpns" style="margin-bottom: 6px; display: inline-block;">${item.jenisCpns}</span>
                         <div style="font-weight: 800; color: #0f172a; font-size: 13.5px; line-height: 1.35;">${item.instansi}</div>
                     </td>
+
+                    <!-- Kolom 2: Jabatan Formasi (Kolom Khusus setelah Nama Formasi) -->
                     <td>
-                        <div style="font-size: 13px; color: #334155; line-height: 1.45;">${item.jabatan}</div>
+                        <div style="font-size: 13px; color: #0f172a; font-weight: 600; line-height: 1.5; background: #f8fafc; padding: 8px 10px; border-radius: 8px; border: 1px solid #e2e8f0;">
+                            💼 ${item.jabatan}
+                        </div>
                     </td>
+
+                    <!-- Kolom 3: Jumlah Kebutuhan Formasi -->
                     <td style="text-align: center;">
                         <span class="badge-quota">${item.kebutuhanStr}</span>
                     </td>
+
+                    <!-- Kolom 4: Kategori Formasi -->
                     <td>
-                        <div style="margin-bottom: 6px;">${categoryBadgesHtml}</div>
-                        <div style="font-size: 11px; color: #64748b; font-weight: 600;">🎓 ${item.pendidikanStr}</div>
+                        <div>${categoryBadgesHtml}</div>
                     </td>
+
+                    <!-- Kolom 5: Jenis Formasi (Pendidikan) -->
+                    <td>
+                        <div style="font-size: 12px; color: #334155; font-weight: 600; line-height: 1.4;">
+                            🎓 ${item.pendidikanStr}
+                        </div>
+                    </td>
+
+                    <!-- Kolom 6: Unduh Dokumen PDF Resmi -->
                     <td style="text-align: center;">
                         <a href="${item.pdfUrl}" download="${item.pdfFileName}" target="_blank" class="btn-download-pdf" title="Unduh Dokumen PDF Resmi ${item.instansi}">
                             <span>📥 Unduh PDF</span>
@@ -3516,6 +3564,7 @@
         // --- APPLY MULTI-PARAMETER FORMASI FILTERS ---
         function applyFormasiFilters() {
             const instansiVal = document.getElementById('filterInstansi') ? document.getElementById('filterInstansi').value : 'all';
+            const jabatanVal = document.getElementById('filterJabatan') ? document.getElementById('filterJabatan').value : 'all';
             const kebutuhanVal = document.getElementById('filterKebutuhan') ? document.getElementById('filterKebutuhan').value : 'all';
             const kategoriVal = document.getElementById('filterKategori') ? document.getElementById('filterKategori').value : 'all';
             const pendidikanVal = document.getElementById('filterPendidikan') ? document.getElementById('filterPendidikan').value : 'all';
@@ -3529,7 +3578,14 @@
                     }
                 }
 
-                // 2. Kebutuhan Filter
+                // 2. Jabatan Formasi Filter (Baru Ditambahkan setelah Nama Formasi)
+                if (jabatanVal !== 'all') {
+                    if (!item.jabatan.toLowerCase().includes(jabatanVal.toLowerCase())) {
+                        return false;
+                    }
+                }
+
+                // 3. Kebutuhan Filter
                 if (kebutuhanVal !== 'all') {
                     if (kebutuhanVal === 'gt1000' && item.kebutuhanCount <= 1000) return false;
                     if (kebutuhanVal === '500-1000' && (item.kebutuhanCount < 500 || item.kebutuhanCount > 1000)) return false;
@@ -3537,20 +3593,20 @@
                     if (kebutuhanVal === 'lt100' && item.kebutuhanCount >= 100) return false;
                 }
 
-                // 3. Kategori Filter
+                // 4. Kategori Filter
                 if (kategoriVal !== 'all') {
                     const hasCategory = item.kategori.some(cat => cat.toLowerCase().includes(kategoriVal.toLowerCase()));
                     if (!hasCategory) return false;
                 }
 
-                // 4. Pendidikan Filter
+                // 5. Pendidikan Filter
                 if (pendidikanVal !== 'all') {
                     const hasPendidikan = item.pendidikan.some(p => p.toLowerCase() === pendidikanVal.toLowerCase()) || 
                                           item.pendidikanStr.toLowerCase().includes(pendidikanVal.toLowerCase());
                     if (!hasPendidikan) return false;
                 }
 
-                // 5. Long Search Bar Filter (Instant Keyword search across all attributes)
+                // 6. Long Search Bar Filter (Instant Keyword search across all attributes)
                 if (searchVal.length > 0) {
                     const searchableText = `${item.instansi} ${item.jenisCpns} ${item.jabatan} ${item.kebutuhanStr} ${item.kategori.join(' ')} ${item.pendidikanStr}`.toLowerCase();
                     if (!searchableText.includes(searchVal)) {
@@ -3567,6 +3623,7 @@
         // --- RESET FORMASI FILTER ---
         function resetFormasiFilter() {
             if (document.getElementById('filterInstansi')) document.getElementById('filterInstansi').value = 'all';
+            if (document.getElementById('filterJabatan')) document.getElementById('filterJabatan').value = 'all';
             if (document.getElementById('filterKebutuhan')) document.getElementById('filterKebutuhan').value = 'all';
             if (document.getElementById('filterKategori')) document.getElementById('filterKategori').value = 'all';
             if (document.getElementById('filterPendidikan')) document.getElementById('filterPendidikan').value = 'all';
