@@ -1763,7 +1763,7 @@
         }
         .filter-dropdowns-grid {
             display: grid;
-            grid-template-columns: repeat(5, minmax(0, 1fr)) auto auto;
+            grid-template-columns: repeat(5, minmax(0, 1fr)) auto;
             gap: 10px;
             align-items: end;
             margin-bottom: 16px;
@@ -2121,6 +2121,180 @@
             box-shadow: 0 4px 12px rgba(2, 132, 199, 0.25);
         }
 
+
+        /* ==================== ADVANCED MOBILE (ANDROID & IOS) OPTIMIZATIONS ==================== */
+        .filter-actions-group {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .mobile-table-scroll-hint {
+            display: none;
+            align-items: center;
+            justify-content: center;
+            gap: 6px;
+            font-size: 11.5px;
+            color: #475569;
+            background: #f1f5f9;
+            border: 1px dashed #cbd5e1;
+            padding: 8px 12px;
+            border-radius: 8px;
+            margin-bottom: 10px;
+            font-weight: 600;
+        }
+
+        @media (max-width: 1100px) {
+            .filter-dropdowns-grid {
+                grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
+                gap: 12px;
+            }
+            .filter-actions-group {
+                grid-column: 1 / -1;
+                display: grid;
+                grid-template-columns: 1fr 1fr;
+                gap: 10px;
+                width: 100%;
+                margin-top: 4px;
+            }
+            .btn-filter-reset, .btn-sscasn-cari {
+                width: 100%;
+                justify-content: center;
+                height: 42px;
+            }
+        }
+
+        @media (max-width: 768px) {
+            .mobile-table-scroll-hint {
+                display: flex;
+            }
+            .filter-select, .search-formasi-long-input {
+                font-size: 16px !important; /* Prevents auto-zoom in iOS Safari */
+            }
+            .filter-dropdowns-grid {
+                grid-template-columns: 1fr !important;
+                gap: 12px;
+            }
+            .dash-cards-grid {
+                grid-template-columns: 1fr;
+                gap: 14px;
+                margin-top: 18px;
+                margin-bottom: 24px;
+            }
+            .dash-card-pro {
+                padding: 18px 16px;
+            }
+            .dash-card-title {
+                font-size: 15.5px;
+            }
+            .dash-card-desc {
+                font-size: 12.5px;
+                margin-bottom: 12px;
+            }
+            .sscasn-official-title {
+                font-size: 21px;
+            }
+            .sscasn-official-subtitle {
+                font-size: 12px;
+            }
+            .sscasn-official-count-bar {
+                flex-direction: column;
+                align-items: flex-start;
+                gap: 8px;
+            }
+        }
+
+        @media (max-width: 640px) {
+            .gov-header {
+                padding: 10px 12px;
+            }
+            .gov-nav-right {
+                gap: 6px;
+            }
+            .btn-layanan-dropdown {
+                padding: 6px 9px;
+                font-size: 11.5px;
+            }
+            .lang-switch-btn {
+                padding: 5px 8px;
+                font-size: 11px;
+            }
+            .btn-header-start {
+                padding: 6px 10px;
+                font-size: 11px;
+                white-space: nowrap;
+            }
+            .layanan-menu-popup {
+                width: min(300px, 92vw);
+                right: -6px;
+            }
+            .modal-panduan-box {
+                max-height: 94vh;
+                border-radius: 14px;
+                margin: 8px;
+            }
+            .modal-panduan-header {
+                padding: 14px 16px;
+            }
+            .modal-panduan-title {
+                font-size: 13.5px;
+            }
+            .modal-panduan-body {
+                padding: 16px 12px;
+            }
+            .panduan-step-card {
+                padding: 12px 10px;
+                gap: 10px;
+                margin-bottom: 12px;
+            }
+            .panduan-step-num {
+                width: 30px;
+                height: 30px;
+                font-size: 13px;
+            }
+            .panduan-step-content h4 {
+                font-size: 13px;
+            }
+            .panduan-step-content p {
+                font-size: 11.5px;
+            }
+            .panduan-action-btn {
+                width: 100%;
+                justify-content: center;
+                padding: 7px 10px;
+            }
+        }
+
+        @media (max-width: 380px) {
+            .gov-header {
+                padding: 8px 8px;
+            }
+            .gov-brand-logo-img {
+                height: 30px;
+            }
+            .gov-brand-title {
+                font-size: 12.5px;
+            }
+            .gov-nav-right {
+                gap: 4px;
+            }
+            .btn-layanan-dropdown span:first-child {
+                font-size: 11px;
+            }
+            .btn-header-start {
+                padding: 5px 7px;
+                font-size: 10.5px;
+            }
+            .btn-header-start span:first-child {
+                display: none;
+            }
+            .btn-header-start::before {
+                content: "Mulai Tes";
+                font-weight: 700;
+                margin-right: 3px;
+            }
+        }
+
     </style>
 </head>
 <body>
@@ -2416,16 +2590,12 @@
                             </select>
                         </div>
 
-                        <!-- Action Button: Reset Filter -->
-                        <div>
+                        <!-- Action Buttons Group: Reset & CARI (Mobile & Desktop Responsive) -->
+                        <div class="filter-actions-group">
                             <button type="button" class="btn-filter-reset" onclick="resetFormasiFilter()" title="Reset semua filter ke kondisi awal">
                                 <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8"></path><path d="M3 3v5h5"></path></svg>
                                 <span>Reset</span>
                             </button>
-                        </div>
-
-                        <!-- Action Button: CARI (Official SSCASN Blue Button) -->
-                        <div>
                             <button type="button" class="btn-sscasn-cari" onclick="applyFormasiFilters()" title="Terapkan pencarian formasi">
                                 <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="8"></circle><line x1="21" y1="21" x2="16.65" y2="16.65"></line></svg>
                                 <span>CARI</span>
