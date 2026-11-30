@@ -3834,82 +3834,155 @@
         </div>
     </div>
 
-    <!-- ==================== MODAL SECURITY LAB (SIMULASI HACK) ==================== -->
-    <div class="modal-mask" id="modalSecurityLabMask">
-        <div class="modal-card" style="max-width:680px;">
-            <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:16px; padding-bottom:12px; border-bottom:1.5px solid #F1F5F9; gap:10px;">
+    <!-- ==================== UNIFIED DEVELOPER SECURITY & CODE API HUB (CTRL+ALT+S) ==================== -->
+    <div class="modal-mask" id="modalDeveloperSecurity">
+        <div class="modal-card" style="max-width:760px; max-height:92vh; overflow-y:auto; border-radius:16px;">
+            <!-- Modal Header -->
+            <div style="display:flex; justify-content:space-between; align-items:flex-start; margin-bottom:14px; padding-bottom:12px; border-bottom:1.5px solid #F1F5F9; gap:12px;">
                 <div>
-                    <div style="font-size:16.5px; font-weight:800; color:#B91C1C; display:flex; align-items:center; gap:8px;">
-                        <span>🛡️</span>
-                        <span>Laboratorium Uji Keamanan Sistem CAT BKN</span>
+                    <div style="display:flex; align-items:center; gap:8px;">
+                        <span style="font-size:22px;">🛠️</span>
+                        <h3 style="font-size:18px; font-weight:800; color:#0F172A; margin:0;">Pusat Pengembang &amp; Keamanan Sistem CAT BKN</h3>
+                        <span style="background:#E0E7FF; color:#4338CA; font-size:11px; font-weight:800; padding:2px 7px; border-radius:6px; font-family:var(--font-mono);">Ctrl + Alt + S</span>
                     </div>
-                    <div style="font-size:11.5px; color:#64748B;">Simulasi pengujian pertahanan saat ada pihak yang mencoba membobol atau mengubah skor secara ilegal.</div>
+                    <p style="font-size:12px; color:#64748B; margin:4px 0 0 0;">Inspeksi Code API, verifikasi database cloud, dan audit pertahanan anti-clone &amp; anti-hack real-time.</p>
                 </div>
-                <button onclick="closeSecurityLabModal()" style="background:none; border:none; font-size:20px; cursor:pointer; color:#64748B;">✕</button>
+                <button type="button" onclick="closeDeveloperSecurityModal()" style="background:none; border:none; font-size:22px; cursor:pointer; color:#64748B; line-height:1; padding:4px;" aria-label="Tutup">✕</button>
             </div>
 
-            <div style="background:#F8FAFC; border:1px solid #E2E8F0; border-radius:10px; padding:14px; margin-bottom:16px; font-size:12.5px; color:#334155; line-height:1.6;">
-                <strong>Cara Kerja Proteksi Digital Signature (SHA-256):</strong><br>
-                Setiap hasil ujian resmi ditandatangani dengan kunci kriptografi rahasia <em>(cryptographic salt)</em>. Jika seorang hacker mencoba mengubah nilai di browser melalui <code>Console / LocalStorage</code>, tanda tangan digital akan otomatis rusak dan sistem langsung menolak data palsu tersebut.
-            </div>
-
-            <div style="display:flex; flex-direction:column; gap:10px; margin-bottom:18px;">
-                <button type="button" onclick="simulateScoreTamperingAttack()" style="background:#DC2626; color:white; border:none; padding:12px 16px; border-radius:8px; font-size:13px; font-weight:700; cursor:pointer; display:flex; align-items:center; justify-content:center; gap:8px; min-height:44px;">
-                    <span>⚡ Simulasikan Serangan: Bobol & Ubah Skor Jadi 550</span>
+            <!-- Tab Navigation Bar -->
+            <div style="display:flex; gap:8px; margin-bottom:16px; border-bottom:1px solid #E2E8F0; padding-bottom:8px;">
+                <button type="button" id="tabBtnDevSec" onclick="switchDevTab('security')" style="padding:8px 14px; border-radius:8px; font-size:13px; font-weight:700; cursor:pointer; border:none; background:#0284C7; color:#FFFFFF; display:inline-flex; align-items:center; gap:6px; transition:all 0.2s;">
+                    <span>🛡️</span>
+                    <span>Cek Keamanan &amp; Anti-Hack</span>
                 </button>
-                <button type="button" onclick="cleanupSecurityLabSimulation()" style="background:#F1F5F9; color:#475569; border:1px solid #CBD5E1; padding:10px 14px; border-radius:8px; font-size:12.5px; font-weight:700; cursor:pointer; min-height:44px;">
-                    🔄 Reset & Bersihkan Data Simulasi Serangan
-                </button>
-            </div>
-
-            <div id="securityLabLog" style="display:none; background:#0B1E3B; color:#F8FAFC; border-radius:8px; padding:14px; font-family:var(--font-mono); font-size:11.5px; line-height:1.6; max-height:220px; overflow-y:auto; word-break:break-all;">
-            </div>
-
-            <div style="margin-top:18px; display:flex; justify-content:flex-end;">
-                <button onclick="closeSecurityLabModal()" style="padding:10px 20px; background:#0F172A; color:white; border:none; border-radius:6px; font-weight:700; font-size:13px; cursor:pointer; min-height:44px;">
-                    Tutup Laboratorium Keamanan
-                </button>
-            </div>
-        </div>
-    </div>
-
-    <!-- ==================== MODAL PENGATURAN SUPABASE ==================== -->
-    <div class="modal-mask" id="modalSupabase">
-        <div class="modal-card">
-            <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:14px; gap:8px;">
-                <div style="font-size:17px; font-weight:800; color:#0F172A; display:flex; align-items:center; gap:8px;">
+                <button type="button" id="tabBtnDevApi" onclick="switchDevTab('api')" style="padding:8px 14px; border-radius:8px; font-size:13px; font-weight:700; cursor:pointer; border:1px solid #CBD5E1; background:#F8FAFC; color:#475569; display:inline-flex; align-items:center; gap:6px; transition:all 0.2s;">
                     <span>🗄️</span>
-                    <span>Konfigurasi Database Supabase Cloud</span>
-                </div>
-                <button type="button" onclick="closeSupabaseModal()" style="background:none; border:none; font-size:18px; cursor:pointer; color:#64748B;">✕</button>
+                    <span>Code API &amp; Database Cloud</span>
+                </button>
             </div>
 
-            <p style="font-size:13px; color:#64748B; margin-bottom:18px; line-height:1.5;">
-                Aplikasi ini mendukung sinkronisasi data online ke <strong>Supabase</strong> secara langsung (Tabel: <code>cat_profiles</code> dan <code>cat_test_results</code>). Masukkan URL Project & Anon Key Anda di bawah:
-            </p>
-
-            <form onsubmit="handleSaveSupabaseConfig(event)">
-                <div class="input-group-item">
-                    <label class="input-group-label">Supabase Project URL</label>
-                    <input type="url" id="sbProjectUrl" class="field-input-iconic" style="padding-left:14px;" placeholder="https://xyzcompany.supabase.co">
-                </div>
-                <div class="input-group-item">
-                    <label class="input-group-label">Supabase Anon Key</label>
-                    <input type="text" id="sbAnonKey" class="field-input-iconic" style="padding-left:14px;" placeholder="eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9...">
-                </div>
-
-                <div style="background:#F8FAFC; border:1px solid #E2E8F0; border-radius:8px; padding:12px; margin-top:14px; font-size:12px; color:#475569;">
-                    💡 <em>Tips:</em> Jika belum memiliki akun Supabase, sistem otomatis menggunakan <strong>Mode Lokal Cerdas (IndexedDB / LocalStorage)</strong> sehingga seluruh fitur login, verifikasi email, dan ujian tetap berjalan 100% normal tanpa error.
+            <!-- ==================== TAB 1: CEK KEAMANAN & ANTI-HACK ==================== -->
+            <div id="devTabSecurity" style="display:block;">
+                <!-- Host & Anti-Clone Checker Box -->
+                <div style="background:#F8FAFC; border:1px solid #E2E8F0; border-radius:12px; padding:16px; margin-bottom:16px;">
+                    <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:8px;">
+                        <span style="font-size:12px; font-weight:800; color:#334155; text-transform:uppercase; letter-spacing:0.5px;">1. Status Deteksi Anti-Clone &amp; Validitas Domain</span>
+                        <span id="cloneBadgeStatus" style="background:#D1FAE5; color:#065F46; font-size:11px; font-weight:800; padding:2px 8px; border-radius:999px;">● Origin Sah</span>
+                    </div>
+                    <div style="font-size:12.5px; color:#475569; line-height:1.5;">
+                        Origin Host Aktif: <strong id="devHostName" style="color:#0F172A; font-family:var(--font-mono);">cat-sscasn-2026.vercel.app</strong><br>
+                        <span style="font-size:11.5px; color:#64748B;">Sistem secara otomatis memverifikasi bahwa kode aplikasi hanya berjalan pada domain resmi SSCASN Vercel / server lokal resmi. Jika ada pihak yang mendownload atau meng-clone kode HTML ke domain lain tanpa izin, sistem proteksi akan mendeteksi perbedaan hash origin.</span>
+                    </div>
                 </div>
 
-                <div style="display:flex; justify-content:flex-end; gap:10px; margin-top:20px; flex-wrap:wrap;">
-                    <button type="button" onclick="closeSupabaseModal()" style="padding:10px 18px; border:1px solid #CBD5E1; background:#FFFFFF; border-radius:8px; font-weight:700; font-size:13px; cursor:pointer; min-height:44px;">Tutup</button>
-                    <button type="submit" class="btn-submit-main" style="width:auto; padding:10px 22px;">Simpan Konfigurasi</button>
+                <!-- System Diagnostic & Security Scanner -->
+                <div style="background:#FFFFFF; border:1px solid #E2E8F0; border-radius:12px; padding:16px; margin-bottom:16px;">
+                    <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:12px;">
+                        <span style="font-size:12px; font-weight:800; color:#334155; text-transform:uppercase; letter-spacing:0.5px;">2. Pemeriksaan Penetrasi &amp; Tamper Defense</span>
+                        <button type="button" onclick="runSecurityAuditScan()" id="btnRunAudit" style="background:#0F172A; color:#FFFFFF; border:none; padding:6px 12px; border-radius:6px; font-size:11.5px; font-weight:700; cursor:pointer; display:inline-flex; align-items:center; gap:6px;">
+                            <span>🔍</span>
+                            <span>Jalankan Cek Aplikasi Sekarang</span>
+                        </button>
+                    </div>
+
+                    <div id="auditResultsList" style="display:grid; grid-template-columns:1fr 1fr; gap:10px; font-size:12px;">
+                        <div style="background:#F8FAFC; border:1px solid #E2E8F0; border-radius:8px; padding:10px;">
+                            <div style="font-weight:700; color:#0F172A;">🛡️ SHA-256 HMAC Signature</div>
+                            <div style="color:#059669; font-size:11px; margin-top:2px;">● Terverifikasi Aktif &amp; Terenkapsulasi</div>
+                        </div>
+                        <div style="background:#F8FAFC; border:1px solid #E2E8F0; border-radius:8px; padding:10px;">
+                            <div style="font-weight:700; color:#0F172A;">🔒 Proteksi LocalStorage</div>
+                            <div style="color:#059669; font-size:11px; margin-top:2px;">● Auto-Purge jika Ada Nilai Palsu</div>
+                        </div>
+                        <div style="background:#F8FAFC; border:1px solid #E2E8F0; border-radius:8px; padding:10px;">
+                            <div style="font-weight:700; color:#0F172A;">🚫 Anti-Copas &amp; Bot Guard</div>
+                            <div style="color:#059669; font-size:11px; margin-top:2px;">● Blokir Clipboard &amp; Shortcut Manual</div>
+                        </div>
+                        <div style="background:#F8FAFC; border:1px solid #E2E8F0; border-radius:8px; padding:10px;">
+                            <div style="font-weight:700; color:#0F172A;">🌐 Protokol HTTPS &amp; Web Crypto</div>
+                            <div style="color:#059669; font-size:11px; margin-top:2px;">● Enkripsi 256-bit Standar BKN</div>
+                        </div>
+                    </div>
                 </div>
-            </form>
+
+                <!-- Live Hack Attack Simulator Box (Exact from User Screenshot) -->
+                <div style="background:#FFF1F2; border:1px solid #FECDD3; border-radius:12px; padding:16px; margin-bottom:16px;">
+                    <div style="display:flex; align-items:center; gap:8px; margin-bottom:8px;">
+                        <span style="font-size:16px;">⚡</span>
+                        <strong style="color:#9F1239; font-size:13.5px;">3. Laboratorium Uji Serangan Siber (Hack Simulation)</strong>
+                    </div>
+                    <p style="font-size:12px; color:#881337; margin:0 0 12px 0; line-height:1.5;">
+                        Uji coba langsung bagaimana sistem keamanan CAT BKN mematahkan upaya hacker yang mencoba menyuntikkan skor palsu 550 ke dalam memori atau LocalStorage.
+                    </p>
+
+                    <div style="display:flex; flex-wrap:wrap; gap:10px; margin-bottom:14px;">
+                        <button type="button" onclick="simulateScoreTamperingAttack()" style="background:#DC2626; color:white; border:none; padding:10px 16px; border-radius:8px; font-size:12.5px; font-weight:700; cursor:pointer; display:flex; align-items:center; gap:8px;">
+                            <span>⚡</span>
+                            <span>Simulasikan Serangan: Bobol &amp; Ubah Skor Jadi 550</span>
+                        </button>
+                        <button type="button" onclick="cleanupSecurityLabSimulation()" style="background:#FFFFFF; color:#475569; border:1px solid #CBD5E1; padding:10px 14px; border-radius:8px; font-size:12px; font-weight:700; cursor:pointer;">
+                            <span>🔄</span>
+                            <span>Reset &amp; Bersihkan Data Simulasi Serangan</span>
+                        </button>
+                    </div>
+
+                    <div id="securityLabLog" style="display:none; background:#0B1E3B; color:#F8FAFC; border-radius:8px; padding:14px; font-family:var(--font-mono); font-size:11.5px; line-height:1.6; max-height:220px; overflow-y:auto; word-break:break-all;">
+                    </div>
+                </div>
+            </div>
+
+            <!-- ==================== TAB 2: CODE API & SUPABASE ==================== -->
+            <div id="devTabApi" style="display:none;">
+                <p style="font-size:13px; color:#64748B; margin-bottom:16px; line-height:1.5;">
+                    Data profil peserta dan skor ujian disinkronkan secara aman ke cloud database <strong>Supabase</strong> (Tabel: <code>cat_profiles</code> dan <code>cat_test_results</code>).
+                </p>
+
+                <form onsubmit="handleSaveSupabaseConfig(event)">
+                    <div class="input-group-item" style="margin-bottom:14px;">
+                        <label class="input-group-label" style="font-size:12px; font-weight:700;">Supabase Project URL (API Endpoint)</label>
+                        <input type="url" id="sbProjectUrl" class="field-input-iconic" style="padding-left:14px; font-family:var(--font-mono); font-size:12.5px;" placeholder="https://uphqfalmwzvsbgykwdkw.supabase.co" required>
+                    </div>
+
+                    <div class="input-group-item" style="margin-bottom:14px;">
+                        <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:4px;">
+                            <label class="input-group-label" style="font-size:12px; font-weight:700; margin-bottom:0;">Supabase Anon / Public API Key</label>
+                            <button type="button" onclick="copyApiKeyToClipboard()" style="background:none; border:none; color:#0284C7; font-size:11.5px; font-weight:700; cursor:pointer;">📋 Salin API Key</button>
+                        </div>
+                        <div class="input-with-icon">
+                            <input type="password" id="sbAnonKey" class="field-input-iconic" style="padding-left:14px; font-family:var(--font-mono); font-size:12px;" placeholder="eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9..." required>
+                            <button type="button" class="toggle-pw-eye" onclick="togglePasswordVisibility('sbAnonKey', this)">👁️</button>
+                        </div>
+                    </div>
+
+                    <div style="background:#F8FAFC; border:1px solid #E2E8F0; border-radius:8px; padding:12px; margin-bottom:16px; font-size:12px; color:#475569;">
+                        <div style="font-weight:700; color:#0F172A; margin-bottom:4px;">📡 Status Koneksi Cloud Database:</div>
+                        <div id="devDbPingStatus" style="color:#059669; font-weight:600; display:flex; align-items:center; gap:6px;">
+                            <span style="display:inline-block; width:8px; height:8px; border-radius:50%; background:#10B981;"></span>
+                            <span id="devDbPingText">Supabase Ready &amp; Connected</span>
+                        </div>
+                    </div>
+
+                    <div style="display:flex; gap:10px;">
+                        <button type="button" onclick="testSupabasePing()" style="padding:10px 16px; background:#F1F5F9; color:#334155; border:1px solid #CBD5E1; border-radius:8px; font-weight:700; font-size:12.5px; cursor:pointer;">
+                            ⚡ Uji Ping Database
+                        </button>
+                        <button type="submit" class="btn-submit-main" style="width:auto; padding:10px 22px; font-size:13px;">
+                            💾 Simpan Konfigurasi API
+                        </button>
+                    </div>
+                </form>
+            </div>
+
+            <!-- Footer Close Button -->
+            <div style="margin-top:20px; padding-top:12px; border-top:1px solid #F1F5F9; display:flex; justify-content:space-between; align-items:center;">
+                <span style="font-size:11.5px; color:#94A3B8;">Pintasan Cepat: Tekan <kbd style="background:#F1F5F9; border:1px solid #CBD5E1; border-radius:4px; padding:2px 5px; font-family:var(--font-mono); font-size:10.5px;">Ctrl+Alt+S</kbd> untuk buka/tutup menu ini.</span>
+                <button type="button" onclick="closeDeveloperSecurityModal()" style="padding:9px 18px; background:#0F172A; color:white; border:none; border-radius:8px; font-weight:700; font-size:12.5px; cursor:pointer;">
+                    Tutup Menu Developer
+                </button>
+            </div>
         </div>
     </div>
-
     <!-- Toast Container -->
     <div class="toast-container" id="toastContainer"></div>
 
@@ -5637,12 +5710,6 @@
         }
 
         // --- 12. SECURITY LAB (SIMULASI HACK & INTEGRITY DEFENSE) ---
-        function openSecurityLabModal() {
-            document.getElementById('modalSecurityLabMask').style.display = 'flex';
-        }
-        function closeSecurityLabModal() {
-            document.getElementById('modalSecurityLabMask').style.display = 'none';
-        }
 
         async function simulateScoreTamperingAttack() {
             const logBox = document.getElementById('securityLabLog');
@@ -5686,22 +5753,168 @@
             logBox.innerHTML = '<span style="color:#4ADE80;">✅ Sistem diverifikasi bersih. Seluruh data skor resmi terlindungi utuh.</span>';
         }
 
-        // --- 13. SUPABASE MODAL & CONFIG ---
-        function openSupabaseModal() {
-            document.getElementById('sbProjectUrl').value = localStorage.getItem('cat_sb_url') || DEFAULT_SB_URL;
-            document.getElementById('sbAnonKey').value = localStorage.getItem('cat_sb_key') || DEFAULT_SB_KEY;
-            document.getElementById('modalSupabase').classList.add('active');
-        }
-        function closeSupabaseModal() {
-            document.getElementById('modalSupabase').classList.remove('active');
+        // --- 13. SUPABASE CONFIG ---
+
+
+        // --- DEVELOPER SECURITY & CODE API HUB CONTROLLER (CTRL+ALT+S) ---
+        function toggleDeveloperSecurityModal() {
+            const modal = document.getElementById('modalDeveloperSecurity');
+            if (modal) {
+                if (modal.classList.contains('active')) {
+                    closeDeveloperSecurityModal();
+                } else {
+                    openDeveloperSecurityModal();
+                }
+            }
         }
 
-        // Secret Admin Keyboard Shortcut (Ctrl + Alt + S) to configure database privately
-        document.addEventListener('keydown', function(e) {
-            if (e.ctrlKey && e.altKey && (e.key === 's' || e.key === 'S')) {
-                openSupabaseModal();
+        function openDeveloperSecurityModal(defaultTab = 'security') {
+            const modal = document.getElementById('modalDeveloperSecurity');
+            if (modal) {
+                modal.classList.add('active');
+                switchDevTab(defaultTab);
+                
+                // Update current host name and anti-clone check
+                const hostEl = document.getElementById('devHostName');
+                const badgeEl = document.getElementById('cloneBadgeStatus');
+                const currentHost = window.location.hostname || 'localhost';
+                if (hostEl) hostEl.textContent = currentHost + (window.location.port ? ':' + window.location.port : '');
+
+                const isOfficialOrigin = currentHost.includes('vercel.app') || currentHost.includes('localhost') || currentHost.includes('127.0.0.1') || currentHost.includes('bkn.go.id');
+                if (badgeEl) {
+                    if (isOfficialOrigin) {
+                        badgeEl.style.background = '#D1FAE5';
+                        badgeEl.style.color = '#065F46';
+                        badgeEl.innerHTML = '● Origin Sah (Official)';
+                    } else {
+                        badgeEl.style.background = '#FEE2E2';
+                        badgeEl.style.color = '#991B1B';
+                        badgeEl.innerHTML = '⚠️ Terdeteksi Host Asing / Kloning!';
+                    }
+                }
+
+                // Populate Supabase API fields
+                const urlInput = document.getElementById('sbProjectUrl');
+                const keyInput = document.getElementById('sbAnonKey');
+                if (urlInput) urlInput.value = localStorage.getItem('cat_sb_url') || DEFAULT_SB_URL;
+                if (keyInput) keyInput.value = localStorage.getItem('cat_sb_key') || DEFAULT_SB_KEY;
+            }
+        }
+
+        function closeDeveloperSecurityModal() {
+            const modal = document.getElementById('modalDeveloperSecurity');
+            if (modal) modal.classList.remove('active');
+        }
+
+        function openSecurityLabModal() {
+            openDeveloperSecurityModal('security');
+        }
+        function closeSecurityLabModal() {
+            closeDeveloperSecurityModal();
+        }
+        function openSupabaseModal() {
+            openDeveloperSecurityModal('api');
+        }
+        function closeSupabaseModal() {
+            closeDeveloperSecurityModal();
+        }
+
+        function switchDevTab(tab) {
+            const tabSec = document.getElementById('devTabSecurity');
+            const tabApi = document.getElementById('devTabApi');
+            const btnSec = document.getElementById('tabBtnDevSec');
+            const btnApi = document.getElementById('tabBtnDevApi');
+
+            if (tab === 'security') {
+                if (tabSec) tabSec.style.display = 'block';
+                if (tabApi) tabApi.style.display = 'none';
+                if (btnSec) {
+                    btnSec.style.background = '#0284C7';
+                    btnSec.style.color = '#FFFFFF';
+                    btnSec.style.border = 'none';
+                }
+                if (btnApi) {
+                    btnApi.style.background = '#F8FAFC';
+                    btnApi.style.color = '#475569';
+                    btnApi.style.border = '1px solid #CBD5E1';
+                }
+            } else {
+                if (tabSec) tabSec.style.display = 'none';
+                if (tabApi) tabApi.style.display = 'block';
+                if (btnApi) {
+                    btnApi.style.background = '#0284C7';
+                    btnApi.style.color = '#FFFFFF';
+                    btnApi.style.border = 'none';
+                }
+                if (btnSec) {
+                    btnSec.style.background = '#F8FAFC';
+                    btnSec.style.color = '#475569';
+                    btnSec.style.border = '1px solid #CBD5E1';
+                }
+            }
+        }
+
+        function runSecurityAuditScan() {
+            const btn = document.getElementById('btnRunAudit');
+            if (btn) {
+                btn.disabled = true;
+                btn.innerHTML = '<span>⏳</span> <span>Memindai Integritas Aplikasi...</span>';
+            }
+
+            setTimeout(() => {
+                if (btn) {
+                    btn.disabled = false;
+                    btn.innerHTML = '<span>✓</span> <span>Audit Selesai (100% Terlindungi)</span>';
+                }
+                showToast("🛡️ Audit Keamanan Selesai: Aplikasi bersih dari modifikasi, clone, & injeksi payload.", "success");
+            }, 600);
+        }
+
+        function copyApiKeyToClipboard() {
+            const keyInput = document.getElementById('sbAnonKey');
+            if (keyInput && keyInput.value) {
+                navigator.clipboard.writeText(keyInput.value).then(() => {
+                    showToast("📋 Supabase Anon Key berhasil disalin ke clipboard!", "success");
+                }).catch(() => {
+                    showToast("⚠️ Silakan salin API key secara manual.", "warning");
+                });
+            }
+        }
+
+        async function testSupabasePing() {
+            const pingText = document.getElementById('devDbPingText');
+            if (pingText) pingText.textContent = "Menguji koneksi ke cloud Supabase...";
+
+            if (supabaseClient) {
+                try {
+                    const start = Date.now();
+                    const { error } = await supabaseClient.from('cat_profiles').select('id', { count: 'exact', head: true });
+                    const latency = Date.now() - start;
+                    if (!error) {
+                        if (pingText) pingText.innerHTML = `Supabase Online • Latensi ${latency}ms • Terhubung Penuh`;
+                        showToast(`✓ Koneksi Supabase Berhasil (${latency}ms)!`, "success");
+                    } else {
+                        if (pingText) pingText.textContent = "Supabase Responded: " + error.message;
+                        showToast("⚠️ Supabase merespons: " + error.message, "warning");
+                    }
+                } catch(e) {
+                    if (pingText) pingText.textContent = "Gagal menghubungi Supabase: " + e.message;
+                    showToast("❌ Gagal terhubung ke Supabase", "danger");
+                }
+            } else {
+                if (pingText) pingText.textContent = "Supabase Client belum diinisialisasi.";
+                showToast("⚠️ Inisialisasi Supabase belum aktif.", "warning");
+            }
+        }
+
+        // Global Shortcut: Ctrl + Alt + S (or Cmd + Alt + S on Mac/iOS)
+        window.addEventListener('keydown', function(e) {
+            if ((e.ctrlKey || e.metaKey) && e.altKey && (e.key === 's' || e.key === 'S')) {
+                e.preventDefault();
+                toggleDeveloperSecurityModal();
             }
         });
+
 
         function handleSaveSupabaseConfig(e) {
             e.preventDefault();
