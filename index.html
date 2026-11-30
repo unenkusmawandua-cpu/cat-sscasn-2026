@@ -387,7 +387,7 @@
             align-items: flex-end;
             margin-bottom: 18px;
             flex-wrap: wrap;
-            gap: 10px;
+            gap: 12px;
         }
         .section-heading {
             font-size: clamp(18px, 2.5vw, 22px);
@@ -397,6 +397,7 @@
         .section-subheading {
             font-size: 13px;
             color: var(--text-muted);
+            margin-top: 4px;
         }
 
         .table-responsive-wrapper {
@@ -413,7 +414,7 @@
             width: 100%;
             border-collapse: collapse;
             font-size: 13.5px;
-            min-width: 640px;
+            min-width: 780px;
         }
         .custom-table th {
             background: #F1F5F9;
@@ -428,6 +429,7 @@
             padding: 13px 16px;
             border-bottom: 1px solid var(--border-light);
             color: var(--text-body);
+            vertical-align: middle;
         }
         .custom-table tr:last-child td {
             border-bottom: none;
@@ -436,16 +438,60 @@
             background: #F8FAFC;
         }
 
-        .badge-status {
-            padding: 4px 10px;
-            border-radius: 20px;
+        .badge-jenis-cpns {
+            display: inline-block;
+            background: #EFF6FF;
+            color: #1D4ED8;
             font-size: 11.5px;
             font-weight: 700;
+            padding: 3px 9px;
+            border-radius: 6px;
+            border: 1px solid #BFDBFE;
             white-space: nowrap;
         }
-        .badge-status-open {
-            background: #DCFCE7;
+
+        .btn-download-pdf {
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            background: #F0FDF4;
             color: #15803D;
+            border: 1px solid #BBF7D0;
+            padding: 7px 14px;
+            border-radius: 8px;
+            font-size: 12px;
+            font-weight: 800;
+            text-decoration: none;
+            transition: all 0.2s;
+            white-space: nowrap;
+            box-shadow: 0 2px 6px rgba(21, 128, 61, 0.1);
+        }
+        .btn-download-pdf:hover {
+            background: #15803D;
+            color: #FFFFFF;
+            border-color: #15803D;
+            transform: translateY(-1px);
+            box-shadow: 0 4px 10px rgba(21, 128, 61, 0.25);
+        }
+
+        /* Search input */
+        .search-formasi-box {
+            display: flex;
+            align-items: center;
+            background: #FFFFFF;
+            border: 1.5px solid #CBD5E1;
+            border-radius: 8px;
+            padding: 6px 12px;
+            gap: 8px;
+            width: 100%;
+            max-width: 320px;
+        }
+        .search-formasi-input {
+            border: none;
+            outline: none;
+            font-size: 13px;
+            font-family: var(--font-main);
+            width: 100%;
         }
 
         /* ==================== ANGULAR STYLE SPLIT CARD LOGIN & REGISTER ==================== */
@@ -1262,7 +1308,7 @@
             to { transform: translateX(0); opacity: 1; }
         }
 
-        /* Footer */
+        /* Footer - REMOVED BLOCKED TEXT AS REQUESTED */
         .portal-footer {
             background: var(--gov-blue-dark);
             color: #94A3B8;
@@ -1277,11 +1323,7 @@
             font-weight: 700;
         }
 
-        /* ==============================================================================
-           RESPONSIVE SYSTEM (DESKTOP, TABLET, SMARTPHONE / HP)
-           ============================================================================== */
-        
-        /* 1. TABLET & LAPTOP SEDANG (<= 1024px) */
+        /* RESPONSIVE SYSTEM (DESKTOP, TABLET, HP) */
         @media (max-width: 1024px) {
             .gov-header {
                 padding: 12px 20px;
@@ -1302,7 +1344,6 @@
             }
         }
 
-        /* 2. TABLET PORTRAIT & SMARTPHONE BESAR (<= 860px) */
         @media (max-width: 860px) {
             .gov-nav-tagline {
                 display: none;
@@ -1369,7 +1410,6 @@
             }
         }
 
-        /* 3. SMARTPHONE STANDAR / HP (<= 640px) */
         @media (max-width: 640px) {
             .gov-header {
                 padding: 10px 12px;
@@ -1408,7 +1448,6 @@
             .login-form-pane {
                 padding: 22px 14px;
             }
-            /* Prevents iOS Safari input zooming by using >=16px */
             .field-input-iconic {
                 font-size: 16px;
             }
@@ -1461,7 +1500,6 @@
             }
         }
 
-        /* 4. SMARTPHONE KECIL (<= 380px) */
         @media (max-width: 380px) {
             .gov-brand-sub {
                 display: none;
@@ -1567,51 +1605,209 @@
             <div id="secFormasi">
                 <div class="section-header-box">
                     <div>
-                        <div class="section-heading" id="formasiHead">Rincian Formasi CPNS 2026 Terbuka</div>
-                        <div class="section-subheading" id="formasiSub">Data penetapan kebutuhan formasi kementerian & lembaga negara berdasarkan dokumen resmi MenPAN-RB.</div>
+                        <div class="section-heading" id="formasiHead">Daftar Formasi CPNS 2026 Terbuka (Data Resmi SSCASN)</div>
+                        <div class="section-subheading" id="formasiSub">Data penetapan kebutuhan formasi kementerian & lembaga negara berdasarkan dokumen resmi MenPAN-RB. Unduh dokumen PDF resmi di bawah ini.</div>
+                    </div>
+                    
+                    <!-- Search Input -->
+                    <div class="search-formasi-box">
+                        <span>🔍</span>
+                        <input type="text" id="searchFormasiInput" onkeyup="filterFormasiTable()" class="search-formasi-input" placeholder="Cari instansi, jenis, atau kategori...">
                     </div>
                 </div>
 
                 <div class="table-responsive-wrapper">
-                    <table class="custom-table">
+                    <table class="custom-table" id="tableFormasiData">
                         <thead>
                             <tr>
+                                <th>Jenis CPNS</th>
                                 <th>Instansi Pemerintah</th>
-                                <th>Jabatan Formasi</th>
-                                <th>Kualifikasi Pendidikan</th>
-                                <th>Kuota</th>
-                                <th>Status</th>
+                                <th>Kategori / Jabatan Formasi</th>
+                                <th style="text-align:center;">Unduh File Dokumen</th>
                             </tr>
                         </thead>
                         <tbody>
-                            <tr>
-                                <td><strong>Kementerian Kehutanan RI</strong></td>
-                                <td>Penata Kelola Pemerintahan</td>
-                                <td>S-1 Ilmu Pemerintahan / S-1 Ilmu Politik / Adm. Publik</td>
-                                <td><strong>5 Formasi</strong></td>
-                                <td><span class="badge-status badge-status-open">Terbuka (Penetapan 2026)</span></td>
-                            </tr>
-                            <tr>
-                                <td><strong>Kementerian Dalam Negeri</strong></td>
-                                <td>Analis Kebijakan Pertama</td>
-                                <td>S-1 Ilmu Pemerintahan / Hukum / Kebijakan Publik</td>
-                                <td><strong>12 Formasi</strong></td>
-                                <td><span class="badge-status badge-status-open">Terbuka</span></td>
-                            </tr>
-                            <tr>
-                                <td><strong>Badan Kepegawaian Negara</strong></td>
-                                <td>Pranata Komputer Pertama</td>
-                                <td>S-1 Teknik Informatika / Sistem Informasi / Ilmu Komputer</td>
-                                <td><strong>8 Formasi</strong></td>
-                                <td><span class="badge-status badge-status-open">Terbuka</span></td>
-                            </tr>
-                            <tr>
-                                <td><strong>Kementerian Keuangan RI</strong></td>
-                                <td>Pengelola Kepabeanan & Cukai</td>
-                                <td>D-III / S-1 Ekonomi / Akuntansi / Manajemen</td>
-                                <td><strong>25 Formasi</strong></td>
-                                <td><span class="badge-status badge-status-open">Terbuka</span></td>
-                            </tr>
+                            
+        <tr>
+            <td><span class="badge-jenis-cpns">CPNS Pusat / Kementerian</span></td>
+            <td><strong>Kementerian Kehutanan Republik Indonesia</strong></td>
+            <td>Penata Kelola Pemerintahan, Polisi Kehutanan, Analis Kebijakan, Pengendali Ekosistem Hutan</td>
+            <td style="text-align:center;">
+                <a href="dokumen_formasi/FORMASI%20KEMENHUT%202026_261128_124632.pdf" download="FORMASI KEMENHUT 2026_261128_124632.pdf" target="_blank" class="btn-download-pdf" title="Unduh Dokumen PDF Resmi Kementerian Kehutanan Republik Indonesia">
+                    <span>📥 Unduh PDF</span>
+                    <span style="font-size:10.5px; opacity:0.85;">(2.90 MB)</span>
+                </a>
+            </td>
+        </tr>
+    
+        <tr>
+            <td><span class="badge-jenis-cpns">CPNS Kementerian & Lembaga</span></td>
+            <td><strong>Kementerian Kependudukan dan Pembangunan Keluarga / BKKBN</strong></td>
+            <td>Penata Kelola Pemerintahan, Analis Pengembangan Kompetensi ASN, Auditor, Penata KKB</td>
+            <td style="text-align:center;">
+                <a href="dokumen_formasi/1_Pelaksanaan_Seleksi_Pengadaan_Calon_Pegawai_Negeri_Sipil_Kementerian.pdf" download="1_Pelaksanaan_Seleksi_Pengadaan_Calon_Pegawai_Negeri_Sipil_Kementerian.pdf" target="_blank" class="btn-download-pdf" title="Unduh Dokumen PDF Resmi Kementerian Kependudukan dan Pembangunan Keluarga / BKKBN">
+                    <span>📥 Unduh PDF</span>
+                    <span style="font-size:10.5px; opacity:0.85;">(1.02 MB)</span>
+                </a>
+            </td>
+        </tr>
+    
+        <tr>
+            <td><span class="badge-jenis-cpns">CPNS Kementerian Baru</span></td>
+            <td><strong>Kementerian Hak Asasi Manusia Republik Indonesia</strong></td>
+            <td>Analis Hak Asasi Manusia, Penata Kelola Kebijakan Publik, Penyuluh HAM</td>
+            <td style="text-align:center;">
+                <a href="dokumen_formasi/5_6075585592173798598_261128_064342.pdf" download="5_6075585592173798598_261128_064342.pdf" target="_blank" class="btn-download-pdf" title="Unduh Dokumen PDF Resmi Kementerian Hak Asasi Manusia Republik Indonesia">
+                    <span>📥 Unduh PDF</span>
+                    <span style="font-size:10.5px; opacity:0.85;">(0.27 MB)</span>
+                </a>
+            </td>
+        </tr>
+    
+        <tr>
+            <td><span class="badge-jenis-cpns">CPNS Kementerian / Pusat</span></td>
+            <td><strong>Kementerian Hukum Republik Indonesia</strong></td>
+            <td>Analis Hukum, Pemeriksa Merek & Paten, Pembimbing Kemasyarakatan, Kurator Keperdataan</td>
+            <td style="text-align:center;">
+                <a href="dokumen_formasi/Kemenkumham_261127_211545.pdf" download="Kemenkumham_261127_211545.pdf" target="_blank" class="btn-download-pdf" title="Unduh Dokumen PDF Resmi Kementerian Hukum Republik Indonesia">
+                    <span>📥 Unduh PDF</span>
+                    <span style="font-size:10.5px; opacity:0.85;">(1.43 MB)</span>
+                </a>
+            </td>
+        </tr>
+    
+        <tr>
+            <td><span class="badge-jenis-cpns">CPNS Lembaga Yudikatif</span></td>
+            <td><strong>Mahkamah Agung Republik Indonesia</strong></td>
+            <td>Calon Hakim (Pranata Peradilan), Analis Perkara Peradilan, Klerek Perkara, Arsiparis</td>
+            <td style="text-align:center;">
+                <a href="dokumen_formasi/5_6075860839447929523_261128_064503.pdf" download="5_6075860839447929523_261128_064503.pdf" target="_blank" class="btn-download-pdf" title="Unduh Dokumen PDF Resmi Mahkamah Agung Republik Indonesia">
+                    <span>📥 Unduh PDF</span>
+                    <span style="font-size:10.5px; opacity:0.85;">(0.32 MB)</span>
+                </a>
+            </td>
+        </tr>
+    
+        <tr>
+            <td><span class="badge-jenis-cpns">CPNS Lembaga Pemerintah Non-Kementerian</span></td>
+            <td><strong>Badan Gizi Nasional (BGN) Republik Indonesia</strong></td>
+            <td>Nutrisionis Ahli, Pengawas Mutu Pangan, Analis Ketahanan Gizi, Pengelola Program MBG</td>
+            <td style="text-align:center;">
+                <a href="dokumen_formasi/5_6080047698122122635%20(1)_261129_073857.pdf" download="5_6080047698122122635 (1)_261129_073857.pdf" target="_blank" class="btn-download-pdf" title="Unduh Dokumen PDF Resmi Badan Gizi Nasional (BGN) Republik Indonesia">
+                    <span>📥 Unduh PDF</span>
+                    <span style="font-size:10.5px; opacity:0.85;">(1.13 MB)</span>
+                </a>
+            </td>
+        </tr>
+    
+        <tr>
+            <td><span class="badge-jenis-cpns">CPNS Kementerian / Pusat</span></td>
+            <td><strong>Kementerian Koperasi Republik Indonesia</strong></td>
+            <td>Pengawas Koperasi Ahli Pertama, Analis Kebijakan Perkoperasian, Pengembang Kewirausahaan</td>
+            <td style="text-align:center;">
+                <a href="dokumen_formasi/5_6075585592173798504_261128_064424.pdf" download="5_6075585592173798504_261128_064424.pdf" target="_blank" class="btn-download-pdf" title="Unduh Dokumen PDF Resmi Kementerian Koperasi Republik Indonesia">
+                    <span>📥 Unduh PDF</span>
+                    <span style="font-size:10.5px; opacity:0.85;">(0.56 MB)</span>
+                </a>
+            </td>
+        </tr>
+    
+        <tr>
+            <td><span class="badge-jenis-cpns">CPNS Kementerian & UPT Daerah</span></td>
+            <td><strong>Kementerian Kelautan dan Perikanan RI</strong></td>
+            <td>Pengawas Perikanan, Analis Pasar Hasil Perikanan, Pengelola Ekosistem Laut & Pesisir</td>
+            <td style="text-align:center;">
+                <a href="dokumen_formasi/5_6077893016108934680_261128_205706.pdf" download="5_6077893016108934680_261128_205706.pdf" target="_blank" class="btn-download-pdf" title="Unduh Dokumen PDF Resmi Kementerian Kelautan dan Perikanan RI">
+                    <span>📥 Unduh PDF</span>
+                    <span style="font-size:10.5px; opacity:0.85;">(1.35 MB)</span>
+                </a>
+            </td>
+        </tr>
+    
+        <tr>
+            <td><span class="badge-jenis-cpns">CPNS Lembaga Pengawasan (LPNK)</span></td>
+            <td><strong>Badan Pengawasan Keuangan dan Pembangunan (BPKP)</strong></td>
+            <td>Auditor Ahli Pertama, Penilai Pemerintah, Perencana, Pranata Komputer</td>
+            <td style="text-align:center;">
+                <a href="dokumen_formasi/Formasi%20BPKP_261129_201929.pdf" download="Formasi BPKP_261129_201929.pdf" target="_blank" class="btn-download-pdf" title="Unduh Dokumen PDF Resmi Badan Pengawasan Keuangan dan Pembangunan (BPKP)">
+                    <span>📥 Unduh PDF</span>
+                    <span style="font-size:10.5px; opacity:0.85;">(1.15 MB)</span>
+                </a>
+            </td>
+        </tr>
+    
+        <tr>
+            <td><span class="badge-jenis-cpns">CPNS Lembaga Negara</span></td>
+            <td><strong>Badan Pemeriksa Keuangan Republik Indonesia (BPK RI)</strong></td>
+            <td>Pemeriksa Keuangan Negara Ahli Pertama, Akuntan Sektor Publik, Analis Kebijakan</td>
+            <td style="text-align:center;">
+                <a href="dokumen_formasi/Formasi%20BPK_261127_194849.pdf" download="Formasi BPK_261127_194849.pdf" target="_blank" class="btn-download-pdf" title="Unduh Dokumen PDF Resmi Badan Pemeriksa Keuangan Republik Indonesia (BPK RI)">
+                    <span>📥 Unduh PDF</span>
+                    <span style="font-size:10.5px; opacity:0.85;">(0.46 MB)</span>
+                </a>
+            </td>
+        </tr>
+    
+        <tr>
+            <td><span class="badge-jenis-cpns">CPNS Lembaga Keamanan Siber</span></td>
+            <td><strong>Badan Siber dan Sandi Negara (BSSN)</strong></td>
+            <td>Manggala Informatika, Sandiman, Pranata Komputer, Pengembang Sistem Sandi</td>
+            <td style="text-align:center;">
+                <a href="dokumen_formasi/Formasi%20BSSN_261127_195117.pdf" download="Formasi BSSN_261127_195117.pdf" target="_blank" class="btn-download-pdf" title="Unduh Dokumen PDF Resmi Badan Siber dan Sandi Negara (BSSN)">
+                    <span>📥 Unduh PDF</span>
+                    <span style="font-size:10.5px; opacity:0.85;">(0.47 MB)</span>
+                </a>
+            </td>
+        </tr>
+    
+        <tr>
+            <td><span class="badge-jenis-cpns">CPNS Penegak Hukum (APH)</span></td>
+            <td><strong>Kejaksaan Agung Republik Indonesia</strong></td>
+            <td>Calon Jaksa, Penjaga Tahanan, Pengelola Berkas Perkara, Petugas Barang Bukti</td>
+            <td style="text-align:center;">
+                <a href="dokumen_formasi/Formasi%20KEJAGUNG_261127_194717.pdf" download="Formasi KEJAGUNG_261127_194717.pdf" target="_blank" class="btn-download-pdf" title="Unduh Dokumen PDF Resmi Kejaksaan Agung Republik Indonesia">
+                    <span>📥 Unduh PDF</span>
+                    <span style="font-size:10.5px; opacity:0.85;">(2.52 MB)</span>
+                </a>
+            </td>
+        </tr>
+    
+        <tr>
+            <td><span class="badge-jenis-cpns">CPNS Kementerian Keuangan</span></td>
+            <td><strong>Kementerian Keuangan Republik Indonesia</strong></td>
+            <td>Pengelola Kepabeanan & Cukai, Pemeriksa Pajak, Pembina Pengadaan, Analis Anggaran</td>
+            <td style="text-align:center;">
+                <a href="dokumen_formasi/Formasi%20KEMENKEU_261127_194941.pdf" download="Formasi KEMENKEU_261127_194941.pdf" target="_blank" class="btn-download-pdf" title="Unduh Dokumen PDF Resmi Kementerian Keuangan Republik Indonesia">
+                    <span>📥 Unduh PDF</span>
+                    <span style="font-size:10.5px; opacity:0.85;">(17.22 MB)</span>
+                </a>
+            </td>
+        </tr>
+    
+        <tr>
+            <td><span class="badge-jenis-cpns">CPNS Aparatur Sipil Negara POLRI</span></td>
+            <td><strong>Kepolisian Negara Republik Indonesia (POLRI)</strong></td>
+            <td>Tenaga Medis RS Bhayangkara, Tenaga Teknis Identifikasi Kriminal & Forensik</td>
+            <td style="text-align:center;">
+                <a href="dokumen_formasi/Peng_33_XI_KEP_2026_Pengadaan_CPNS_POLRI_T_A_20_261128_064252.pdf" download="Peng_33_XI_KEP_2026_Pengadaan_CPNS_POLRI_T_A_20_261128_064252.pdf" target="_blank" class="btn-download-pdf" title="Unduh Dokumen PDF Resmi Kepolisian Negara Republik Indonesia (POLRI)">
+                    <span>📥 Unduh PDF</span>
+                    <span style="font-size:10.5px; opacity:0.85;">(4.69 MB)</span>
+                </a>
+            </td>
+        </tr>
+    
+        <tr>
+            <td><span class="badge-jenis-cpns">Penetapan Induk Nasional 2026</span></td>
+            <td><strong>Kementerian PAN-RB / BKN RI (KepmenPAN-RB 684/2026)</strong></td>
+            <td>Penetapan Rincian Kebutuhan PNS Seluruh Kementerian, Lembaga & Pemda</td>
+            <td style="text-align:center;">
+                <a href="dokumen_formasi/Penyampaian_Keputusan_Menpan_Rb_Nomor_684_Tahun_20_261128_182152.pdf" download="Penyampaian_Keputusan_Menpan_Rb_Nomor_684_Tahun_20_261128_182152.pdf" target="_blank" class="btn-download-pdf" title="Unduh Dokumen PDF Resmi Kementerian PAN-RB / BKN RI (KepmenPAN-RB 684/2026)">
+                    <span>📥 Unduh PDF</span>
+                    <span style="font-size:10.5px; opacity:0.85;">(162.20 MB)</span>
+                </a>
+            </td>
+        </tr>
+    
                         </tbody>
                     </table>
                 </div>
@@ -2298,10 +2494,9 @@
     <!-- Toast Container -->
     <div class="toast-container" id="toastContainer"></div>
 
-    <!-- ==================== FOOTER ==================== -->
+    <!-- ==================== FOOTER (BLOCKED TEXT REMOVED) ==================== -->
     <footer class="portal-footer">
-        <div>Badan Kepegawaian Negara (BKN) Republik Indonesia</div>
-        <div class="footer-copyright" style="margin-top:4px;">
+        <div class="footer-copyright">
             2026 @ Computer Assisted Test. All Right Reserved.
         </div>
     </footer>
@@ -2358,8 +2553,8 @@
                 c2Desc: "Struktur 110 soal meliputi TWK (30 soal, PG 65), TIU (35 soal, PG 80), dan TKP (45 soal, PG 166) dengan nilai maksimal 550.",
                 c3Title: "Keamanan Kriptografi SHA-256",
                 c3Desc: "Setiap hasil ujian diproteksi sertifikasi tanda tangan digital HMAC SHA-256 anti-manipulasi dan anti-hack.",
-                formasiHead: "Rincian Formasi CPNS 2026 Terbuka",
-                formasiSub: "Data penetapan kebutuhan formasi kementerian & lembaga negara berdasarkan dokumen resmi MenPAN-RB.",
+                formasiHead: "Daftar Formasi CPNS 2026 Terbuka (Data Resmi SSCASN)",
+                formasiSub: "Data penetapan kebutuhan formasi kementerian & lembaga negara berdasarkan dokumen resmi MenPAN-RB. Unduh dokumen PDF resmi di bawah ini.",
                 btnBackToDash: "Kembali ke Halaman Dashboard",
                 loginTitle: "Masuk Peserta CAT",
                 loginSub: "Masukkan kredensial akun Anda untuk mengakses sistem ujian dan riwayat nilai.",
@@ -2405,8 +2600,8 @@
                 c2Desc: "Structured 110 questions covering TWK (30 Q, PG 65), TIU (35 Q, PG 80), and TKP (45 Q, PG 166) with maximum score 550.",
                 c3Title: "SHA-256 Cryptographic Security",
                 c3Desc: "Every exam record is secured with HMAC SHA-256 digital signature to prevent score tampering.",
-                formasiHead: "CPNS 2026 Open Formations",
-                formasiSub: "Formation requirements from Indonesian Ministries based on official MenPAN-RB decree.",
+                formasiHead: "CPNS 2026 Open Formations (Official SSCASN Data)",
+                formasiSub: "Formation requirements from Ministries and State Agencies based on MenPAN-RB decrees. Download official PDF documents below.",
                 btnBackToDash: "Back to Dashboard",
                 loginTitle: "Candidate Sign In",
                 loginSub: "Enter your account credentials to access the examination platform and score history.",
@@ -2494,6 +2689,23 @@
             document.getElementById('btnVerifyNow').innerHTML = `<span>${t.btnVerify}</span> <span>✓</span>`;
         }
 
+        // --- FILTER FORMASI TABLE ---
+        function filterFormasiTable() {
+            const input = document.getElementById('searchFormasiInput');
+            const filter = input.value.toLowerCase();
+            const table = document.getElementById('tableFormasiData');
+            const tr = table.getElementsByTagName('tr');
+
+            for (let i = 1; i < tr.length; i++) {
+                const text = tr[i].textContent.toLowerCase();
+                if (text.includes(filter)) {
+                    tr[i].style.display = '';
+                } else {
+                    tr[i].style.display = 'none';
+                }
+            }
+        }
+
         // --- 3. NAVIGATION CONTROLLER ---
         function navigateTo(viewId) {
             document.querySelectorAll('.view-section').forEach(el => el.classList.remove('active'));
@@ -2539,7 +2751,6 @@
             return false;
         }
 
-        // Add additional keyboard event listeners to strictly block Ctrl+V / Cmd+V
         document.addEventListener('DOMContentLoaded', () => {
             const antiCopasInputs = document.querySelectorAll('.anti-copas-field');
             antiCopasInputs.forEach(input => {
@@ -2597,7 +2808,6 @@
             const passwordVerify = document.getElementById('regPasswordVerify').value;
             const captchaAns = parseInt(document.getElementById('regCaptchaAnswer').value, 10);
 
-            // 1. Validation checks
             if (captchaAns !== regCaptchaExpected) {
                 showToast("❌ Captcha tidak sesuai. Silakan hitung ulang.", "danger");
                 generateRegCaptcha();
@@ -2616,14 +2826,12 @@
                 return;
             }
 
-            // Check if username / email already registered
             const existingUser = registeredAccounts.find(u => u.username.toLowerCase() === username.toLowerCase() || u.email.toLowerCase() === email);
             if (existingUser) {
                 showToast("⚠️ Username atau Email ini sudah terdaftar! Silakan login.", "warning");
                 return;
             }
 
-            // 2. Generate 6-digit OTP & Token
             const otpCode = Math.floor(100000 + Math.random() * 900000).toString();
             const verificationToken = 'vtok_' + Date.now() + '_' + Math.random().toString(36).substring(2, 10);
 
@@ -2638,15 +2846,12 @@
                 registered_at: new Date().toISOString()
             };
 
-            // Save to Local Registered list
             registeredAccounts.push(newUser);
             localStorage.setItem('cat_registered_users', JSON.stringify(registeredAccounts));
 
-            // Set current pending verification
             pendingVerification = newUser;
             localStorage.setItem('cat_pending_verification', JSON.stringify(pendingVerification));
 
-            // Sync with Supabase if client is ready
             if (supabaseClient) {
                 try {
                     await supabaseClient.from('cat_profiles').insert([{
@@ -2663,7 +2868,6 @@
                 }
             }
 
-            // 3. Populate Email Template Modal
             document.getElementById('emailPreviewSubject').textContent = `[SSCASN BKN 2026] Konfirmasi Pendaftaran Akun & Verifikasi Email - ${username.toUpperCase()}`;
             document.getElementById('emailPreviewRecipient').textContent = email;
             document.getElementById('emailPreviewSalutation').textContent = `Sdr/i. ${username.toUpperCase()}`;
@@ -2672,12 +2876,9 @@
             document.getElementById('emailPreviewOtp').textContent = otpCode;
             document.getElementById('emailPreviewTimestamp').textContent = new Date().toLocaleString('id-ID', { dateStyle: 'full', timeStyle: 'short' });
 
-            // 4. Update Verification View target email
             document.getElementById('verifyTargetEmail').textContent = email;
 
             showToast("✅ Pendaftaran berhasil! Silakan periksa notifikasi email Anda.", "success");
-
-            // Open Simulated Email Modal
             openSimulatedEmailModal();
         }
 
@@ -2689,7 +2890,6 @@
             navigateTo('viewVerifyEmail');
         }
 
-        // User clicks the action button inside the email simulation
         function triggerEmailVerificationClick() {
             document.getElementById('modalEmailSimulation').classList.remove('active');
             navigateTo('viewVerifyEmail');
@@ -2853,7 +3053,6 @@
                 btn.textContent = (i + 1);
                 btn.onclick = () => {
                     renderQuestion(i);
-                    // On mobile, auto close palette after selection
                     if (window.innerWidth <= 860) {
                         const wrap = document.getElementById('paletteDrawerWrap');
                         if (wrap && wrap.classList.contains('open')) {
