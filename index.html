@@ -3631,16 +3631,16 @@
                                     <span>🧪</span>
                                     <span>Mode Akun Simulasi (1x Percobaan)</span>
                                 </div>
-                                <span id="simTrialStatusBadge" style="font-size:10.5px; font-weight:800; padding:2px 8px; border-radius:999px; background:#DCFCE7; color:#15803D;">● Tersedia 1x</span>
+                                <span id="simTrialStatusBadge" style="display:none; font-size:10.5px; font-weight:800; padding:2px 8px; border-radius:999px; background:#FEE2E2; color:#991B1B;"></span>
                             </div>
 
-                            <div style="background:#FFFFFF; border:1px solid #DBEAFE; border-radius:8px; padding:8px 10px; font-size:12px; color:#1E293B; display:flex; flex-wrap:wrap; gap:10px; justify-content:space-between; margin-bottom:10px;">
-                                <span>Username: <strong style="font-family:var(--font-mono); color:#1D4ED8;">simulasi</strong></span>
-                                <span>Password: <strong style="font-family:var(--font-mono); color:#1D4ED8;">Simulasi2026</strong></span>
+                            <div style="background:#FFFFFF; border:1px solid #DBEAFE; border-radius:8px; padding:9px 12px; font-size:12px; color:#1E293B; display:flex; flex-direction:column; gap:4px; margin-bottom:10px;">
+                                <div>Username: <strong style="font-family:var(--font-mono); color:#1D4ED8;">simulasi</strong></div>
+                                <div>Password: <strong style="font-family:var(--font-mono); color:#1D4ED8;">Simulasi2026</strong></div>
                             </div>
 
                             <button type="button" id="btnStartSimulationTrial" onclick="activateSimulationTrialMode()" style="width:100%; padding:10px 14px; border:none; border-radius:9px; background:#0284C7; color:#FFFFFF; font-size:13px; font-weight:800; cursor:pointer; display:flex; align-items:center; justify-content:center; gap:6px;">
-                                <span>🧪 Masuk Mode Akun Simulasi (1x Pakai)</span>
+                                <span>🧪 Masuk Mode Akun Simulasi</span>
                                 <span>→</span>
                             </button>
                         </div>
@@ -10330,6 +10330,7 @@
                 card.style.background = '#FEF2F2';
                 card.style.borderColor = '#FECACA';
                 if (badge) {
+                    badge.style.display = 'inline-block';
                     badge.style.background = '#FEE2E2';
                     badge.style.color = '#991B1B';
                     badge.textContent = '🔒 Sudah Terpakai (1/1)';
@@ -10343,14 +10344,13 @@
                 card.style.background = '#F0F9FF';
                 card.style.borderColor = '#BFDBFE';
                 if (badge) {
-                    badge.style.background = '#DCFCE7';
-                    badge.style.color = '#15803D';
-                    badge.textContent = '● Tersedia 1x';
+                    badge.style.display = 'none';
+                    badge.textContent = '';
                 }
                 if (btn) {
                     btn.style.background = '#0284C7';
                     btn.onclick = () => activateSimulationTrialMode();
-                    btn.innerHTML = '<span>🧪 Masuk Mode Akun Simulasi (1x Pakai)</span> <span>→</span>';
+                    btn.innerHTML = '<span>🧪 Masuk Mode Akun Simulasi</span> <span>→</span>';
                 }
             }
         }
