@@ -4199,8 +4199,26 @@
     </div>
 
     <!-- ==================== UNIFIED DEVELOPER SECURITY & CODE API HUB (CTRL+ALT+S) ==================== -->
-    <div class="modal-mask" id="modalDeveloperSecurity">
-        <div class="modal-card" style="max-width:840px; max-height:92vh; overflow-y:auto; border-radius:16px;">
+    <!-- ==================== FULL-SCREEN BLOCKED DEVICE ENFORCEMENT OVERLAY ==================== -->
+    <div id="deviceBlockedOverlay" style="display:none; position:fixed; inset:0; z-index:11000; background:rgba(8,22,43,0.96); backdrop-filter:blur(8px); align-items:center; justify-content:center; padding:20px; text-align:center; color:#FFFFFF;">
+        <div style="background:#FFFFFF; color:#0F172A; max-width:480px; width:100%; border-radius:20px; padding:32px 26px; box-shadow:0 25px 60px rgba(0,0,0,0.45); border:2px solid #FECACA;">
+            <div style="width:64px; height:64px; border-radius:50%; background:#FEE2E2; color:#DC2626; font-size:30px; display:flex; align-items:center; justify-content:center; margin:0 auto 16px auto;">🚫</div>
+            <h2 style="font-size:20px; font-weight:900; color:#991B1B; margin:0 0 8px 0;">AKSES PERANGKAT DIBLOKIR</h2>
+            <p style="font-size:13px; color:#475569; line-height:1.6; margin:0 0 16px 0;">
+                Perangkat ini telah ditangguhkan aksesnya oleh sistem pengawasan keamanan <strong>Portal Simulasi CAT 2026</strong> karena kebijakan keamanan atau indikasi aktivitas tidak wajar.
+            </p>
+            <div style="background:#F8FAFC; border:1px solid #E2E8F0; border-radius:10px; padding:10px 14px; font-family:var(--font-mono); font-size:11.5px; color:#334155; margin-bottom:16px; text-align:left;">
+                <div><strong>ID Perangkat:</strong> <span id="blockedOverlayDeviceId">-</span></div>
+                <div style="margin-top:4px;"><strong>Status Sesi:</strong> <span style="color:#DC2626; font-weight:800;">DIBLOKIR PENGAWAS</span></div>
+            </div>
+            <button type="button" onclick="DeviceMonitor.checkBlockStatusNow()" style="width:100%; padding:11px 18px; background:#0F172A; color:#FFFFFF; border:none; border-radius:10px; font-size:13px; font-weight:800; cursor:pointer;">
+                🔄 Periksa Ulang Status Akses
+            </button>
+        </div>
+    </div>
+
+    <div class="modal-mask" id="modalDeveloperSecurity" style="z-index:12000;">
+        <div class="modal-card" style="max-width:980px; max-height:92vh; overflow-y:auto; border-radius:16px;">
             <!-- Modal Header -->
             <div style="display:flex; justify-content:space-between; align-items:flex-start; margin-bottom:14px; padding-bottom:12px; border-bottom:1.5px solid #F1F5F9; gap:12px;">
                 <div>
@@ -4219,6 +4237,10 @@
                 <button type="button" id="tabBtnDevSec" onclick="switchDevTab('security')" style="padding:8px 14px; border-radius:8px; font-size:12.5px; font-weight:700; cursor:pointer; border:none; background:#0284C7; color:#FFFFFF; display:inline-flex; align-items:center; gap:6px; transition:all 0.2s;">
                     <span>🛡️</span>
                     <span>Cek Keamanan &amp; Anti-Hack</span>
+                </button>
+                <button type="button" id="tabBtnDevDevices" onclick="switchDevTab('devices')" style="padding:8px 14px; border-radius:8px; font-size:12.5px; font-weight:700; cursor:pointer; border:1px solid #CBD5E1; background:#F8FAFC; color:#475569; display:inline-flex; align-items:center; gap:6px; transition:all 0.2s;">
+                    <span>📱</span>
+                    <span>Pantau &amp; Kontrol Device</span>
                 </button>
                 <button type="button" id="tabBtnDevUsers" onclick="switchDevTab('users')" style="padding:8px 14px; border-radius:8px; font-size:12.5px; font-weight:700; cursor:pointer; border:1px solid #CBD5E1; background:#F8FAFC; color:#475569; display:inline-flex; align-items:center; gap:6px; transition:all 0.2s;">
                     <span>👥</span>
@@ -4409,6 +4431,76 @@
                 <!-- Accounts List Table Container -->
                 <div id="devRegisteredAccountsContainer" style="border:1px solid #E2E8F0; border-radius:10px; overflow-x:auto; background:#FFFFFF; max-height:360px; overflow-y:auto;">
                     <div style="padding:24px; text-align:center; color:#94A3B8; font-size:13px;">Memuat daftar akun dari database...</div>
+                </div>
+            </div>
+
+            <!-- ==================== TAB 4: PANTAU & KONTROL DEVICE REAL-TIME ==================== -->
+            <div id="devTabDevices" style="display:none;">
+                <!-- 4 Live KPI Summary Cards -->
+                <div style="display:grid; grid-template-columns:repeat(auto-fit, minmax(190px, 1fr)); gap:10px; margin-bottom:14px;">
+                    <div style="background:#ECFDF5; border:1px solid #A7F3D0; border-radius:12px; padding:12px 14px;">
+                        <div style="font-size:11px; font-weight:800; color:#047857; text-transform:uppercase; display:flex; justify-content:space-between; align-items:center;">
+                            <span>🟢 Online Sekarang</span>
+                            <span style="font-size:10px; background:#D1FAE5; padding:2px 6px; border-radius:999px;">Auto 15s</span>
+                        </div>
+                        <div id="kpiDevOnlineCount" style="font-size:22px; font-weight:900; color:#065F46; margin-top:4px;">0</div>
+                        <div id="kpiDevOnlineSub" style="font-size:11px; color:#047857; margin-top:2px;">Aktif dalam 60 detik terakhir</div>
+                    </div>
+
+                    <div style="background:#EFF6FF; border:1px solid #BFDBFE; border-radius:12px; padding:12px 14px;">
+                        <div style="font-size:11px; font-weight:800; color:#1D4ED8; text-transform:uppercase;">📱 Total Device Unik</div>
+                        <div id="kpiDevTotalCount" style="font-size:22px; font-weight:900; color:#1E3A8A; margin-top:4px;">0</div>
+                        <div id="kpiDevSplitSub" style="font-size:11px; color:#1D4ED8; margin-top:2px;">0 Mobile • 0 Desktop</div>
+                    </div>
+
+                    <div style="background:#F0F9FF; border:1px solid #BAE6FD; border-radius:12px; padding:12px 14px;">
+                        <div style="font-size:11px; font-weight:800; color:#0369A1; text-transform:uppercase;">📝 Sedang Ujian CAT</div>
+                        <div id="kpiDevExamCount" style="font-size:22px; font-weight:900; color:#0C4A6E; margin-top:4px;">0</div>
+                        <div style="font-size:11px; color:#0369A1; margin-top:2px;">Peserta aktif di ruang soal</div>
+                    </div>
+
+                    <div style="background:#FFFBEB; border:1px solid #FDE68A; border-radius:12px; padding:12px 14px;">
+                        <div style="font-size:11px; font-weight:800; color:#B45309; text-transform:uppercase;">⚠️ Anomali &amp; Blokir</div>
+                        <div id="kpiDevAnomalyCount" style="font-size:22px; font-weight:900; color:#92400E; margin-top:4px;">0</div>
+                        <div id="kpiDevBlockedSub" style="font-size:11px; color:#B45309; margin-top:2px;">Pindah tab / Multi-device / Blokir</div>
+                    </div>
+                </div>
+
+                <!-- Filter Pills + Search + Actions Toolbar -->
+                <div style="display:flex; flex-wrap:wrap; justify-content:space-between; align-items:center; gap:8px; margin-bottom:10px;">
+                    <div style="display:flex; flex-wrap:wrap; gap:6px;" id="devDeviceFilterPills">
+                        <button type="button" onclick="setDevDeviceFilter('all', this)" class="dev-filter-pill active" style="padding:5px 11px; border-radius:999px; font-size:11.5px; font-weight:800; cursor:pointer; border:none; background:#0284C7; color:#FFFFFF;">Semua</button>
+                        <button type="button" onclick="setDevDeviceFilter('online', this)" class="dev-filter-pill" style="padding:5px 11px; border-radius:999px; font-size:11.5px; font-weight:700; cursor:pointer; border:1px solid #CBD5E1; background:#F8FAFC; color:#475569;">🟢 Online</button>
+                        <button type="button" onclick="setDevDeviceFilter('exam', this)" class="dev-filter-pill" style="padding:5px 11px; border-radius:999px; font-size:11.5px; font-weight:700; cursor:pointer; border:1px solid #CBD5E1; background:#F8FAFC; color:#475569;">📝 Sedang Ujian</button>
+                        <button type="button" onclick="setDevDeviceFilter('mobile', this)" class="dev-filter-pill" style="padding:5px 11px; border-radius:999px; font-size:11.5px; font-weight:700; cursor:pointer; border:1px solid #CBD5E1; background:#F8FAFC; color:#475569;">📱 HP / Tablet</button>
+                        <button type="button" onclick="setDevDeviceFilter('anomaly', this)" class="dev-filter-pill" style="padding:5px 11px; border-radius:999px; font-size:11.5px; font-weight:700; cursor:pointer; border:1px solid #CBD5E1; background:#F8FAFC; color:#475569;">⚠️ Pindah Tab / Multi-Login</button>
+                        <button type="button" onclick="setDevDeviceFilter('blocked', this)" class="dev-filter-pill" style="padding:5px 11px; border-radius:999px; font-size:11.5px; font-weight:700; cursor:pointer; border:1px solid #CBD5E1; background:#F8FAFC; color:#475569;">🚫 Diblokir</button>
+                    </div>
+
+                    <div style="display:flex; flex-wrap:wrap; gap:6px;">
+                        <button type="button" onclick="loadDevMonitoredDevices()" style="padding:6px 11px; background:#F1F5F9; color:#334155; border:1px solid #CBD5E1; border-radius:8px; font-size:11.5px; font-weight:700; cursor:pointer;">🔄 Refresh Live</button>
+                        <button type="button" onclick="exportDevDevicesCsv()" style="padding:6px 11px; background:#EFF6FF; color:#1D4ED8; border:1px solid #BFDBFE; border-radius:8px; font-size:11.5px; font-weight:700; cursor:pointer;">📥 Ekspor CSV</button>
+                        <button type="button" onclick="clearAllDevDeviceHistory()" style="padding:6px 11px; background:#FEF2F2; color:#DC2626; border:1px solid #FECACA; border-radius:8px; font-size:11.5px; font-weight:700; cursor:pointer;" title="Bersihkan log perangkat lama (kecuali yang diblokir)">🧹 Bersihkan Riwayat</button>
+                    </div>
+                </div>
+
+                <!-- Search Input -->
+                <div style="margin-bottom:10px;">
+                    <input type="text" id="devSearchDeviceInput" oninput="renderDevMonitoredDevices()" placeholder="🔍 Cari berdasarkan IP, Kota, ISP, OS, Browser, Username, atau ID Device..." style="width:100%; padding:9px 12px; border:1px solid #CBD5E1; border-radius:8px; font-size:12.5px; outline:none;">
+                </div>
+
+                <!-- Monitored Devices Table -->
+                <div id="devMonitoredDevicesContainer" style="border:1px solid #E2E8F0; border-radius:10px; overflow-x:auto; background:#FFFFFF; max-height:340px; overflow-y:auto;">
+                    <div style="padding:24px; text-align:center; color:#94A3B8; font-size:13px;">Memuat data perangkat pengunjung dari Supabase Cloud...</div>
+                </div>
+
+                <!-- Live Activity Event Stream (Collapsible Detail Drawer) -->
+                <div id="devDeviceLogsBox" style="display:none; margin-top:12px; background:#0B1E3B; color:#F8FAFC; border-radius:10px; padding:12px 14px; font-family:var(--font-mono); font-size:11.5px;">
+                    <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:8px; border-bottom:1px solid rgba(255,255,255,0.12); padding-bottom:6px;">
+                        <strong id="devDeviceLogsTitle" style="color:#38BDF8;">📜 Riwayat Aktivitas Perangkat</strong>
+                        <button type="button" onclick="document.getElementById('devDeviceLogsBox').style.display='none'" style="background:none; border:none; color:#94A3B8; cursor:pointer; font-size:13px;">✕ Tutup Log</button>
+                    </div>
+                    <div id="devDeviceLogsContent" style="max-height:160px; overflow-y:auto; line-height:1.6;"></div>
                 </div>
             </div>
 
@@ -8681,6 +8773,10 @@
                 if (startModal) { startModal.style.display = 'none'; startModal.classList.remove('active'); }
             }
 
+            if (typeof DeviceMonitor !== 'undefined') {
+                DeviceMonitor.onNavigate(viewId);
+            }
+
             if (viewId === 'viewLogin') {
                 generateLoginCaptcha();
                 renderHistoryTable();
@@ -8847,6 +8943,9 @@
             renderHistoryTable();
             checkRememberedUser();
             handleCascadingFilter('init');
+            if (typeof DeviceMonitor !== 'undefined') {
+                DeviceMonitor.init();
+            }
 
             // Real-time listeners for registration validation & password strength
             const regPass = document.getElementById('regPassword');
@@ -9282,6 +9381,10 @@
         // --- 8. LOGIN FLOW -> MULAI SIMULASI TES ---
         async function handleLoginSubmit(e) {
             e.preventDefault();
+            if (typeof DeviceMonitor !== 'undefined' && DeviceMonitor.isBlocked) {
+                DeviceMonitor.enforceBlockedScreen();
+                return;
+            }
 
             const userInput = document.getElementById('loginUsername').value.trim();
             const passInput = document.getElementById('loginPassword').value;
@@ -9377,6 +9480,10 @@
                 localStorage.removeItem('cat_remembered_user');
             }
 
+            if (typeof DeviceMonitor !== 'undefined') {
+                DeviceMonitor.logEvent('login_success', `Login berhasil sebagai ${currentUser.username} (${currentUser.email})`);
+                DeviceMonitor.syncNow();
+            }
             showToast(`✅ Selamat datang, ${currentUser.username}! Ruang ujian siap, klik Mulai Ujian untuk memulai.`, "success");
             startExamSession();
         }
@@ -9506,6 +9613,12 @@
 
             if (examTimerInterval) clearInterval(examTimerInterval);
             examTimerInterval = setInterval(updateExamTimer, 1000);
+
+            if (typeof DeviceMonitor !== 'undefined') {
+                DeviceMonitor.resetTabSwitches();
+                DeviceMonitor.logEvent('exam_start', `Memulai ujian CAT 110 soal (${currentUser ? currentUser.username : 'Peserta'})`);
+                DeviceMonitor.syncNow();
+            }
 
             showToast("⏱️ Ujian Simulasi CAT dimulai! Waktu 100 menit sedang berjalan. Selamat mengerjakan!", "success");
         }
@@ -9893,6 +10006,10 @@
             const reopenBtn = document.getElementById('btnReopenExamResult');
             if (reopenBtn) reopenBtn.style.display = 'inline-flex';
 
+            if (typeof DeviceMonitor !== 'undefined') {
+                DeviceMonitor.logEvent('exam_finish', `Selesai ujian • Skor Total: ${totalScore} (TWK:${twkScore}, TIU:${tiuScore}, TKP:${tkpScore})`);
+                DeviceMonitor.syncNow();
+            }
             displayExamResults(resultRecord);
         }
 
@@ -10121,9 +10238,15 @@
             }
         }
 
+        let devDevicesAutoRefreshTimer = null;
+
         function closeDeveloperSecurityModal() {
             const modal = document.getElementById('modalDeveloperSecurity');
             if (modal) modal.classList.remove('active');
+            if (devDevicesAutoRefreshTimer) {
+                clearInterval(devDevicesAutoRefreshTimer);
+                devDevicesAutoRefreshTimer = null;
+            }
         }
 
         function openSecurityLabModal() {
@@ -10177,6 +10300,7 @@
         function switchDevTab(tab) {
             const tabs = {
                 security: { panel: document.getElementById('devTabSecurity'), btn: document.getElementById('tabBtnDevSec') },
+                devices:  { panel: document.getElementById('devTabDevices'),  btn: document.getElementById('tabBtnDevDevices') },
                 users:    { panel: document.getElementById('devTabUsers'),    btn: document.getElementById('tabBtnDevUsers') },
                 api:      { panel: document.getElementById('devTabApi'),      btn: document.getElementById('tabBtnDevApi') }
             };
@@ -10192,9 +10316,22 @@
                 }
             });
 
+            if (devDevicesAutoRefreshTimer) {
+                clearInterval(devDevicesAutoRefreshTimer);
+                devDevicesAutoRefreshTimer = null;
+            }
+
             if (tab === 'users') {
                 toggleConfirmResetAllAccounts(false);
                 loadDevRegisteredAccounts();
+            } else if (tab === 'devices') {
+                loadDevMonitoredDevices();
+                devDevicesAutoRefreshTimer = setInterval(() => {
+                    const modal = document.getElementById('modalDeveloperSecurity');
+                    if (modal && modal.classList.contains('active')) {
+                        loadDevMonitoredDevices(true);
+                    }
+                }, 15000);
             }
         }
 
@@ -10572,6 +10709,693 @@
                 if (pingText) pingText.textContent = "Supabase Client belum diinisialisasi.";
                 showToast("⚠️ Inisialisasi Supabase belum aktif.", "warning");
             }
+        }
+
+                // =========================================================================
+        // 14. REAL-TIME DEVICE TELEMETRY, TAB-SWITCH GUARD & REMOTE BLOCKING ENGINE
+        // =========================================================================
+        const DeviceMonitor = (() => {
+            let deviceId = localStorage.getItem('cat_device_fingerprint_id') || '';
+            let currentViewName = 'viewDashboard';
+            let tabSwitchCount = parseInt(sessionStorage.getItem('cat_exam_tab_switches') || '0', 10) || 0;
+            let visitCount = parseInt(localStorage.getItem('cat_device_visit_count') || '0', 10) || 0;
+            let isBlockedState = false;
+            let heartbeatTimer = null;
+            let lastBlurTimestamp = 0;
+
+            let profile = {
+                device_type: 'Desktop',
+                os_name: '-',
+                browser_name: '-',
+                screen_res: '-',
+                network_type: '-',
+                ip_address: '-',
+                city_region: '-',
+                isp_org: '-',
+                user_agent: navigator.userAgent || '-'
+            };
+
+            function parseUserAgentFallback() {
+                const ua = navigator.userAgent || '';
+                let devType = 'Desktop';
+                if (/iPad|Tablet|PlayBook|Silk/i.test(ua) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1)) {
+                    devType = 'Tablet';
+                } else if (/Mobile|Android|iPhone|iPod|IEMobile|Opera Mini/i.test(ua)) {
+                    devType = 'Mobile';
+                }
+
+                let os = 'Unknown OS';
+                if (/Windows NT 10\.0/i.test(ua)) os = 'Windows 10/11';
+                else if (/Windows NT 6\./i.test(ua)) os = 'Windows 7/8';
+                else if (/Android\s+([0-9.]+)/i.test(ua)) os = 'Android ' + RegExp.$1;
+                else if (/iPhone OS\s+([0-9_]+)/i.test(ua)) os = 'iOS ' + RegExp.$1.replace(/_/g, '.');
+                else if (/CPU OS\s+([0-9_]+)/i.test(ua)) os = 'iPadOS ' + RegExp.$1.replace(/_/g, '.');
+                else if (/Mac OS X\s+([0-9_]+)/i.test(ua)) os = 'macOS ' + RegExp.$1.replace(/_/g, '.');
+                else if (/Linux/i.test(ua)) os = 'Linux';
+
+                let browser = 'Browser';
+                if (/Edg\/([0-9]+)/i.test(ua)) browser = 'Edge ' + RegExp.$1;
+                else if (/OPR\/([0-9]+)/i.test(ua)) browser = 'Opera ' + RegExp.$1;
+                else if (/SamsungBrowser\/([0-9.]+)/i.test(ua)) browser = 'Samsung Internet ' + RegExp.$1;
+                else if (/Firefox\/([0-9]+)/i.test(ua)) browser = 'Firefox ' + RegExp.$1;
+                else if (/Chrome\/([0-9]+)/i.test(ua)) browser = 'Chrome ' + RegExp.$1;
+                else if (/Version\/([0-9.]+).*Safari/i.test(ua)) browser = 'Safari ' + RegExp.$1;
+
+                profile.device_type = devType;
+                profile.os_name = os;
+                profile.browser_name = browser;
+                profile.screen_res = `${window.screen.width}x${window.screen.height} (VP ${window.innerWidth}x${window.innerHeight})`;
+                const conn = navigator.connection || navigator.mozConnection || navigator.webkitConnection;
+                profile.network_type = conn && conn.effectiveType ? String(conn.effectiveType).toUpperCase() : (navigator.onLine ? 'ONLINE' : 'OFFLINE');
+            }
+
+            async function enrichClientHints() {
+                try {
+                    if (navigator.userAgentData && navigator.userAgentData.getHighEntropyValues) {
+                        const hints = await navigator.userAgentData.getHighEntropyValues(['platform', 'platformVersion', 'model', 'mobile']);
+                        if (hints.platform === 'Windows' && hints.platformVersion) {
+                            const major = parseInt(String(hints.platformVersion).split('.')[0], 10);
+                            if (!isNaN(major)) {
+                                profile.os_name = major >= 13 ? 'Windows 11' : 'Windows 10';
+                            }
+                        } else if (hints.platform === 'Android') {
+                            const ver = hints.platformVersion ? String(hints.platformVersion).split('.')[0] : '';
+                            const mdl = hints.model ? ` (${hints.model})` : '';
+                            profile.os_name = `Android ${ver}${mdl}`.trim();
+                        }
+                    }
+                } catch (_) {}
+            }
+
+            async function generateStableDeviceId() {
+                if (deviceId && deviceId.startsWith('DEV-')) return deviceId;
+                const rawSeed = [
+                    navigator.userAgent || '',
+                    navigator.language || '',
+                    window.screen.width + 'x' + window.screen.height,
+                    window.screen.colorDepth || 24,
+                    Intl.DateTimeFormat().resolvedOptions().timeZone || '',
+                    navigator.hardwareConcurrency || 4,
+                    localStorage.getItem('cat_device_install_salt') || (() => {
+                        const s = Math.random().toString(36).slice(2, 10) + Date.now().toString(36);
+                        localStorage.setItem('cat_device_install_salt', s);
+                        return s;
+                    })()
+                ].join('||');
+
+                const fullHash = await computeSha256(rawSeed);
+                deviceId = 'DEV-' + fullHash.substring(0, 12).toUpperCase();
+                localStorage.setItem('cat_device_fingerprint_id', deviceId);
+                return deviceId;
+            }
+
+            async function fetchGeoIpNonBlocking() {
+                const cached = sessionStorage.getItem('cat_geoip_cache');
+                if (cached) {
+                    try {
+                        const parsed = JSON.parse(cached);
+                        profile.ip_address = parsed.ip || '-';
+                        profile.city_region = parsed.loc || '-';
+                        profile.isp_org = parsed.isp || '-';
+                        return;
+                    } catch (_) {}
+                }
+
+                const fetchWithTimeout = async (url, ms = 2800) => {
+                    const ctrl = new AbortController();
+                    const tid = setTimeout(() => ctrl.abort(), ms);
+                    try {
+                        const res = await fetch(url, { signal: ctrl.signal });
+                        clearTimeout(tid);
+                        return res.ok ? await res.json() : null;
+                    } catch (_) {
+                        clearTimeout(tid);
+                        return null;
+                    }
+                };
+
+                let geo = await fetchWithTimeout('https://ipwho.is/');
+                if (geo && geo.success !== false && geo.ip) {
+                    profile.ip_address = geo.ip;
+                    profile.city_region = [geo.city, geo.region, geo.country_code].filter(Boolean).join(', ') || '-';
+                    profile.isp_org = (geo.connection && (geo.connection.isp || geo.connection.org)) || '-';
+                } else {
+                    geo = await fetchWithTimeout('https://ipapi.co/json/');
+                    if (geo && geo.ip) {
+                        profile.ip_address = geo.ip;
+                        profile.city_region = [geo.city, geo.region, geo.country_code].filter(Boolean).join(', ') || '-';
+                        profile.isp_org = geo.org || '-';
+                    } else {
+                        profile.ip_address = 'Terproteksi / Privat';
+                        profile.city_region = Intl.DateTimeFormat().resolvedOptions().timeZone || 'Indonesia';
+                        profile.isp_org = '-';
+                    }
+                }
+
+                sessionStorage.setItem('cat_geoip_cache', JSON.stringify({
+                    ip: profile.ip_address,
+                    loc: profile.city_region,
+                    isp: profile.isp_org
+                }));
+            }
+
+            function computeExamProgressLabel() {
+                if (currentViewName !== 'viewExam') return '-';
+                if (!isExamStarted) return 'Ruang Persiapan (100:00)';
+                if (isExamFinished) return 'Ujian Selesai';
+                const answered = Object.keys(userAnswers || {}).length;
+                const mm = String(Math.floor(examTimeRemaining / 60)).padStart(2, '0');
+                const ss = String(examTimeRemaining % 60).padStart(2, '0');
+                return `Soal ${currentQuestionIndex + 1}/110 • Dijawab ${answered} • Sisa ${mm}:${ss}`;
+            }
+
+            function enforceBlockedScreen(blockedFlag = true) {
+                isBlockedState = Boolean(blockedFlag);
+                const overlay = document.getElementById('deviceBlockedOverlay');
+                const idSpan = document.getElementById('blockedOverlayDeviceId');
+                if (idSpan) idSpan.textContent = deviceId || '-';
+
+                if (isBlockedState) {
+                    if (examTimerInterval) {
+                        clearInterval(examTimerInterval);
+                        examTimerInterval = null;
+                    }
+                    if (overlay) overlay.style.display = 'flex';
+                } else {
+                    if (overlay) overlay.style.display = 'none';
+                }
+            }
+
+            async function syncNow() {
+                if (!deviceId) await generateStableDeviceId();
+                profile.screen_res = `${window.screen.width}x${window.screen.height} (VP ${window.innerWidth}x${window.innerHeight})`;
+
+                const payload = {
+                    device_id: deviceId,
+                    device_type: profile.device_type,
+                    os_name: profile.os_name,
+                    browser_name: profile.browser_name,
+                    screen_res: profile.screen_res,
+                    network_type: profile.network_type,
+                    ip_address: profile.ip_address,
+                    city_region: profile.city_region,
+                    isp_org: profile.isp_org,
+                    username: currentUser && currentUser.username ? currentUser.username : null,
+                    email: currentUser && currentUser.email ? currentUser.email : null,
+                    current_view: currentViewName,
+                    exam_progress: computeExamProgressLabel(),
+                    tab_switches: tabSwitchCount,
+                    visit_count: visitCount,
+                    host_origin: window.location.hostname || 'localhost',
+                    user_agent: (navigator.userAgent || '-').substring(0, 280),
+                    last_seen_at: new Date().toISOString()
+                };
+
+                // Simpan snapshot lokal sebagai cadangan
+                localStorage.setItem('cat_local_self_device', JSON.stringify(payload));
+
+                if (!supabaseClient) return;
+                try {
+                    // Cek dulu status blokir perangkat ini di cloud agar tidak menimpa kolom is_blocked milik admin
+                    const { data: existing } = await supabaseClient
+                        .from('cat_device_sessions')
+                        .select('device_id, is_blocked')
+                        .eq('device_id', deviceId)
+                        .maybeSingle();
+
+                    if (existing) {
+                        enforceBlockedScreen(existing.is_blocked === true);
+                        await supabaseClient
+                            .from('cat_device_sessions')
+                            .update(payload)
+                            .eq('device_id', deviceId);
+                    } else {
+                        await supabaseClient
+                            .from('cat_device_sessions')
+                            .insert([{ ...payload, is_blocked: false, first_seen_at: new Date().toISOString() }]);
+                    }
+                } catch (err) {
+                    console.warn("Device telemetry sync notice:", err);
+                }
+            }
+
+            async function logEvent(eventType, detailText) {
+                if (!supabaseClient) return;
+                if (!deviceId) await generateStableDeviceId();
+                try {
+                    await supabaseClient.from('cat_device_logs').insert([{
+                        device_id: deviceId,
+                        event_type: eventType,
+                        username: currentUser && currentUser.username ? currentUser.username : null,
+                        detail: String(detailText || '-').substring(0, 240),
+                        ip_address: profile.ip_address || '-'
+                    }]);
+                } catch (_) {}
+            }
+
+            function handleExamTabLeave() {
+                if (currentViewName !== 'viewExam' || !isExamStarted || isExamFinished || isBlockedState) return;
+                // Jangan hitung jika modal developer Ctrl+Alt+S sedang dibuka oleh admin sendiri
+                const devModal = document.getElementById('modalDeveloperSecurity');
+                if (devModal && devModal.classList.contains('active')) return;
+
+                const now = Date.now();
+                if (now - lastBlurTimestamp < 1800) return; // debounce agar blur + visibilitychange tidak dihitung ganda
+                lastBlurTimestamp = now;
+
+                tabSwitchCount += 1;
+                sessionStorage.setItem('cat_exam_tab_switches', String(tabSwitchCount));
+
+                showToast(`⚠️ Peringatan Pengawas CAT: Terdeteksi keluar dari lembar ujian (${tabSwitchCount}x)! Aktivitas tercatat di sistem.`, "warning");
+                logEvent('tab_switch_exam', `Keluar tab/jendela saat ujian berlangsung (Peringatan ke-${tabSwitchCount}, Soal ${currentQuestionIndex + 1})`);
+                syncNow();
+            }
+
+            async function init() {
+                parseUserAgentFallback();
+                await generateStableDeviceId();
+
+                if (!sessionStorage.getItem('cat_visit_counted_session')) {
+                    visitCount += 1;
+                    localStorage.setItem('cat_device_visit_count', String(visitCount));
+                    sessionStorage.setItem('cat_visit_counted_session', '1');
+                }
+
+                // Jalankan pengayaan Client Hints & Geo-IP tanpa memblokir UI utama
+                enrichClientHints().then(() => fetchGeoIpNonBlocking()).then(() => {
+                    syncNow();
+                    logEvent('session_open', `Membuka aplikasi dari ${profile.device_type} (${profile.os_name} • ${profile.browser_name})`);
+                });
+
+                // Deteksi pindah tab / aplikasi selama ujian berlangsung
+                document.addEventListener('visibilitychange', () => {
+                    if (document.hidden) handleExamTabLeave();
+                    else syncNow();
+                });
+                window.addEventListener('blur', () => {
+                    handleExamTabLeave();
+                });
+
+                // Heartbeat rutin tiap 25 detik untuk status Online real-time & cek blokir jarak jauh
+                if (heartbeatTimer) clearInterval(heartbeatTimer);
+                heartbeatTimer = setInterval(syncNow, 25000);
+            }
+
+            return {
+                init,
+                syncNow,
+                logEvent,
+                enforceBlockedScreen,
+                getDeviceId: () => deviceId,
+                get isBlocked() { return isBlockedState; },
+                onNavigate: (viewId) => {
+                    currentViewName = viewId;
+                    syncNow();
+                },
+                resetTabSwitches: () => {
+                    tabSwitchCount = 0;
+                    sessionStorage.setItem('cat_exam_tab_switches', '0');
+                },
+                setLocalBlockedState: (flag) => {
+                    enforceBlockedScreen(flag);
+                },
+                checkBlockStatusNow: async () => {
+                    await syncNow();
+                    if (!isBlockedState) {
+                        showToast("✅ Akses perangkat Anda telah dipulihkan!", "success");
+                    } else {
+                        showToast("🚫 Perangkat ini masih dalam status diblokir oleh pengawas.", "danger");
+                    }
+                }
+            };
+        })();
+
+        // --- CTRL+ALT+S DEVICE MONITOR DASHBOARD CONTROLLER ---
+        let devMonitoredDevicesCache = [];
+        let activeDevDeviceFilter = 'all';
+
+        function setDevDeviceFilter(filterKey, btnEl) {
+            activeDevDeviceFilter = filterKey;
+            document.querySelectorAll('#devDeviceFilterPills .dev-filter-pill').forEach(b => {
+                const isAct = (b === btnEl);
+                b.style.background = isAct ? '#0284C7' : '#F8FAFC';
+                b.style.color = isAct ? '#FFFFFF' : '#475569';
+                b.style.border = isAct ? 'none' : '1px solid #CBD5E1';
+            });
+            renderDevMonitoredDevices();
+        }
+
+        function isDeviceCurrentlyOnline(lastSeenIso) {
+            if (!lastSeenIso) return false;
+            const diffSec = (Date.now() - new Date(lastSeenIso).getTime()) / 1000;
+            return diffSec <= 65;
+        }
+
+        function formatRelativeSeen(lastSeenIso) {
+            if (!lastSeenIso) return '-';
+            const diffSec = Math.max(0, Math.floor((Date.now() - new Date(lastSeenIso).getTime()) / 1000));
+            if (diffSec <= 65) return 'Baru saja (Live)';
+            if (diffSec < 3600) return `${Math.floor(diffSec / 60)} mnt lalu`;
+            if (diffSec < 86400) return `${Math.floor(diffSec / 3600)} jam lalu`;
+            return new Date(lastSeenIso).toLocaleString('id-ID', { day: '2-digit', month: 'short', hour: '2-digit', minute: '2-digit' });
+        }
+
+        function formatFriendlyViewName(v) {
+            const map = {
+                viewDashboard: '🏠 Beranda / Formasi',
+                viewLogin: '🔐 Halaman Login',
+                viewRegister: '📝 Pendaftaran Akun',
+                viewVerifyEmail: '📩 Verifikasi OTP',
+                viewExam: '⏱️ Ruang Ujian CAT',
+                viewResult: '📊 Hasil Ujian'
+            };
+            return map[v] || v || '-';
+        }
+
+        async function loadDevMonitoredDevices(silent = false) {
+            const container = document.getElementById('devMonitoredDevicesContainer');
+            if (!silent && container) {
+                container.innerHTML = '<div style="padding:22px; text-align:center; color:#64748B; font-size:12.5px;">⏳ Memuat telemetri perangkat real-time dari Supabase Cloud...</div>';
+            }
+
+            await DeviceMonitor.syncNow();
+
+            let rows = [];
+            if (supabaseClient) {
+                try {
+                    const { data, error } = await supabaseClient
+                        .from('cat_device_sessions')
+                        .select('*')
+                        .order('last_seen_at', { ascending: false })
+                        .limit(200);
+                    if (!error && Array.isArray(data)) {
+                        rows = data;
+                    }
+                } catch (err) {
+                    console.warn("Gagal mengambil cat_device_sessions:", err);
+                }
+            }
+
+            if (rows.length === 0) {
+                const selfSnap = JSON.parse(localStorage.getItem('cat_local_self_device') || 'null');
+                if (selfSnap) rows = [{ ...selfSnap, is_blocked: DeviceMonitor.isBlocked }];
+            }
+
+            // Deteksi Multi-Device Login (1 akun dipakai pada >= 2 device berbeda dalam 10 menit terakhir atau aktif bersamaan)
+            const activeUserDeviceCount = {};
+            rows.forEach(r => {
+                if (r.username) {
+                    const uKey = r.username.toLowerCase();
+                    activeUserDeviceCount[uKey] = (activeUserDeviceCount[uKey] || 0) + 1;
+                }
+            });
+
+            devMonitoredDevicesCache = rows.map(r => {
+                const uKey = r.username ? r.username.toLowerCase() : '';
+                const multiCount = uKey ? (activeUserDeviceCount[uKey] || 1) : 1;
+                return {
+                    ...r,
+                    _isOnline: isDeviceCurrentlyOnline(r.last_seen_at),
+                    _multiDeviceCount: multiCount,
+                    _hasAnomaly: (r.tab_switches > 0) || (multiCount > 1) || Boolean(r.is_blocked)
+                };
+            });
+
+            // Update 4 KPI Cards
+            const onlineCnt = devMonitoredDevicesCache.filter(d => d._isOnline).length;
+            const totalCnt = devMonitoredDevicesCache.length;
+            const mobileCnt = devMonitoredDevicesCache.filter(d => d.device_type === 'Mobile' || d.device_type === 'Tablet').length;
+            const desktopCnt = totalCnt - mobileCnt;
+            const examCnt = devMonitoredDevicesCache.filter(d => d._isOnline && d.current_view === 'viewExam').length;
+            const anomalyCnt = devMonitoredDevicesCache.filter(d => d._hasAnomaly).length;
+            const blockedCnt = devMonitoredDevicesCache.filter(d => d.is_blocked).length;
+
+            const setKpi = (id, val) => { const el = document.getElementById(id); if (el) el.textContent = val; };
+            setKpi('kpiDevOnlineCount', onlineCnt);
+            setKpi('kpiDevTotalCount', totalCnt);
+            setKpi('kpiDevSplitSub', `${mobileCnt} HP/Tablet • ${desktopCnt} Laptop/PC`);
+            setKpi('kpiDevExamCount', examCnt);
+            setKpi('kpiDevAnomalyCount', anomalyCnt);
+            setKpi('kpiDevBlockedSub', `${blockedCnt} Diblokir • ${anomalyCnt - blockedCnt >= 0 ? anomalyCnt - blockedCnt : 0} Peringatan`);
+
+            renderDevMonitoredDevices();
+        }
+
+        function renderDevMonitoredDevices() {
+            const container = document.getElementById('devMonitoredDevicesContainer');
+            if (!container) return;
+
+            const q = (document.getElementById('devSearchDeviceInput')?.value || '').trim().toLowerCase();
+            const myDeviceId = DeviceMonitor.getDeviceId();
+
+            const filtered = devMonitoredDevicesCache.filter(d => {
+                if (activeDevDeviceFilter === 'online' && !d._isOnline) return false;
+                if (activeDevDeviceFilter === 'exam' && !(d._isOnline && d.current_view === 'viewExam')) return false;
+                if (activeDevDeviceFilter === 'mobile' && !(d.device_type === 'Mobile' || d.device_type === 'Tablet')) return false;
+                if (activeDevDeviceFilter === 'anomaly' && !((d.tab_switches > 0) || (d._multiDeviceCount > 1))) return false;
+                if (activeDevDeviceFilter === 'blocked' && !d.is_blocked) return false;
+
+                if (!q) return true;
+                const hay = [
+                    d.device_id, d.device_type, d.os_name, d.browser_name,
+                    d.ip_address, d.city_region, d.isp_org, d.username, d.email, d.current_view
+                ].join(' ').toLowerCase();
+                return hay.includes(q);
+            });
+
+            if (filtered.length === 0) {
+                container.innerHTML = '<div style="padding:26px; text-align:center; color:#94A3B8; font-size:13px;">📭 Tidak ada perangkat yang sesuai dengan filter saat ini.</div>';
+                return;
+            }
+
+            let html = `
+                <table class="custom-table" style="width:100%; border-collapse:collapse; font-size:12px;">
+                    <thead>
+                        <tr style="background:#F8FAFC; border-bottom:1px solid #E2E8F0; text-align:left;">
+                            <th style="padding:9px 10px;">Status &amp; Perangkat</th>
+                            <th style="padding:9px 10px;">IP &amp; Lokasi Jaringan</th>
+                            <th style="padding:9px 10px;">Akun &amp; Aktivitas Live</th>
+                            <th style="padding:9px 10px;">Pengawasan Ujian</th>
+                            <th style="padding:9px 10px; text-align:right;">Kontrol Device</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+            `;
+
+            filtered.forEach(d => {
+                const devIcon = d.device_type === 'Mobile' ? '📱' : (d.device_type === 'Tablet' ? '📟' : '💻');
+                const isSelf = (d.device_id === myDeviceId);
+
+                const liveBadge = d.is_blocked
+                    ? '<span style="background:#FEE2E2; color:#991B1B; font-size:10.5px; font-weight:800; padding:2px 7px; border-radius:999px;">🚫 DIBLOKIR</span>'
+                    : (d._isOnline
+                        ? '<span style="background:#DCFCE7; color:#15803D; font-size:10.5px; font-weight:800; padding:2px 7px; border-radius:999px;">🟢 ONLINE</span>'
+                        : '<span style="background:#F1F5F9; color:#64748B; font-size:10.5px; font-weight:700; padding:2px 7px; border-radius:999px;">⚪ OFFLINE</span>');
+
+                const selfBadge = isSelf
+                    ? '<span style="background:#DBEAFE; color:#1D4ED8; font-size:10px; font-weight:800; padding:1px 6px; border-radius:4px; margin-left:4px;">Perangkat Anda</span>'
+                    : '';
+
+                const userLine = d.username
+                    ? `<div style="font-weight:800; color:#0F172A;">👤 ${escapeDevHtml(d.username)}</div><div style="font-size:11px; color:#64748B;">${escapeDevHtml(d.email || '')}</div>`
+                    : `<div style="font-weight:700; color:#64748B;">🕵️ Pengunjung Anonim</div><div style="font-size:11px; color:#94A3B8;">Belum login</div>`;
+
+                const warnings = [];
+                if (d.tab_switches > 0) {
+                    warnings.push(`<span style="display:inline-block; background:#FEF3C7; color:#B45309; font-size:10.5px; font-weight:800; padding:2px 7px; border-radius:6px; margin-bottom:3px;">⚠️ Pindah Tab: ${d.tab_switches}x</span>`);
+                }
+                if (d._multiDeviceCount > 1) {
+                    warnings.push(`<span style="display:inline-block; background:#FFE4E6; color:#BE123C; font-size:10.5px; font-weight:800; padding:2px 7px; border-radius:6px;">🚨 Multi-Device (${d._multiDeviceCount} unit)</span>`);
+                }
+                if (warnings.length === 0) {
+                    warnings.push('<span style="color:#059669; font-size:11px; font-weight:700;">✓ Aman / Normal</span>');
+                }
+
+                const safeId = escapeDevHtml(d.device_id);
+                const blockBtn = d.is_blocked
+                    ? `<button type="button" onclick="devToggleBlockDevice('${safeId}', false)" style="padding:5px 9px; background:#ECFDF5; color:#059669; border:1px solid #A7F3D0; border-radius:6px; font-size:11px; font-weight:800; cursor:pointer;">✓ Buka Blokir</button>`
+                    : `<button type="button" onclick="devToggleBlockDevice('${safeId}', true)" style="padding:5px 9px; background:#FEF2F2; color:#DC2626; border:1px solid #FECACA; border-radius:6px; font-size:11px; font-weight:800; cursor:pointer;">🚫 Blokir</button>`;
+
+                html += `
+                    <tr style="border-bottom:1px solid #F1F5F9; ${d.is_blocked ? 'background:#FFF5F5;' : ''}">
+                        <td style="padding:9px 10px; vertical-align:top;">
+                            <div style="display:flex; align-items:center; gap:5px; flex-wrap:wrap; margin-bottom:4px;">
+                                ${liveBadge} ${selfBadge}
+                            </div>
+                            <div style="font-weight:800; color:#0F172A;">${devIcon} ${escapeDevHtml(d.os_name)} • ${escapeDevHtml(d.browser_name)}</div>
+                            <div style="font-size:11px; color:#64748B; font-family:var(--font-mono); margin-top:2px;">
+                                ${safeId} • ${escapeDevHtml(d.screen_res || '-')} • ${d.visit_count || 1}x kunjungan
+                            </div>
+                        </td>
+                        <td style="padding:9px 10px; vertical-align:top;">
+                            <div style="font-weight:800; color:#0F172A; font-family:var(--font-mono);">${escapeDevHtml(d.ip_address || '-')}</div>
+                            <div style="font-size:11px; color:#475569; margin-top:2px;">📍 ${escapeDevHtml(d.city_region || '-')}</div>
+                            <div style="font-size:10.5px; color:#94A3B8; margin-top:1px;">${escapeDevHtml(d.isp_org || '-')} (${escapeDevHtml(d.network_type || '-')})</div>
+                        </td>
+                        <td style="padding:9px 10px; vertical-align:top;">
+                            ${userLine}
+                            <div style="font-size:11px; color:#0284C7; font-weight:700; margin-top:4px;">${formatFriendlyViewName(d.current_view)}</div>
+                            ${d.exam_progress && d.exam_progress !== '-' ? `<div style="font-size:10.5px; color:#0F172A; background:#F0F9FF; border:1px solid #BAE6FD; padding:2px 6px; border-radius:4px; margin-top:3px; display:inline-block;">${escapeDevHtml(d.exam_progress)}</div>` : ''}
+                            <div style="font-size:10.5px; color:#94A3B8; margin-top:2px;">Terlihat: ${formatRelativeSeen(d.last_seen_at)}</div>
+                        </td>
+                        <td style="padding:9px 10px; vertical-align:top;">
+                            <div style="display:flex; flex-direction:column; align-items:flex-start; gap:3px;">
+                                ${warnings.join('')}
+                            </div>
+                        </td>
+                        <td style="padding:9px 10px; vertical-align:top; text-align:right; white-space:nowrap;">
+                            <div style="display:inline-flex; gap:5px; align-items:center;">
+                                <button type="button" onclick="devInspectDeviceLogs('${safeId}')" style="padding:5px 8px; background:#F8FAFC; color:#334155; border:1px solid #CBD5E1; border-radius:6px; font-size:11px; font-weight:700; cursor:pointer;" title="Lihat riwayat aktivitas perangkat ini">📜 Log</button>
+                                ${blockBtn}
+                                <button type="button" onclick="devDeleteDeviceRecord('${safeId}')" style="padding:5px 7px; background:#FFFFFF; color:#94A3B8; border:1px solid #E2E8F0; border-radius:6px; font-size:11px; cursor:pointer;" title="Hapus catatan perangkat ini">✕</button>
+                            </div>
+                        </td>
+                    </tr>
+                `;
+            });
+
+            html += '</tbody></table>';
+            container.innerHTML = html;
+        }
+
+        async function devToggleBlockDevice(targetDeviceId, shouldBlock) {
+            if (!supabaseClient) {
+                showToast("⚠️ Koneksi Supabase diperlukan untuk memblokir perangkat jarak jauh.", "warning");
+                return;
+            }
+            try {
+                const { error } = await supabaseClient
+                    .from('cat_device_sessions')
+                    .update({ is_blocked: shouldBlock })
+                    .eq('device_id', targetDeviceId);
+
+                if (error) {
+                    showToast("❌ Gagal mengubah status blokir: " + error.message, "danger");
+                    return;
+                }
+
+                await DeviceMonitor.logEvent(
+                    shouldBlock ? 'admin_block_device' : 'admin_unblock_device',
+                    `${shouldBlock ? 'Memblokir' : 'Membuka blokir'} perangkat ${targetDeviceId}`
+                );
+
+                if (targetDeviceId === DeviceMonitor.getDeviceId()) {
+                    DeviceMonitor.setLocalBlockedState(shouldBlock);
+                }
+
+                showToast(
+                    shouldBlock
+                        ? `🚫 Perangkat ${targetDeviceId} berhasil DIBLOKIR secara real-time!`
+                        : `✅ Blokir perangkat ${targetDeviceId} telah DIBUKA!`,
+                    shouldBlock ? "warning" : "success"
+                );
+                await loadDevMonitoredDevices(true);
+            } catch (err) {
+                showToast("❌ Kesalahan jaringan saat memperbarui status blokir.", "danger");
+            }
+        }
+
+        async function devInspectDeviceLogs(targetDeviceId) {
+            const box = document.getElementById('devDeviceLogsBox');
+            const titleEl = document.getElementById('devDeviceLogsTitle');
+            const contentEl = document.getElementById('devDeviceLogsContent');
+            if (!box || !contentEl) return;
+
+            box.style.display = 'block';
+            if (titleEl) titleEl.textContent = `📜 Riwayat Aktivitas Perangkat: ${targetDeviceId}`;
+            contentEl.innerHTML = '<div style="color:#94A3B8;">⏳ Mengambil log kejadian dari Supabase...</div>';
+
+            if (!supabaseClient) {
+                contentEl.innerHTML = '<div style="color:#FCD34D;">Mode lokal aktif — log cloud belum tersedia.</div>';
+                return;
+            }
+
+            try {
+                const { data, error } = await supabaseClient
+                    .from('cat_device_logs')
+                    .select('*')
+                    .eq('device_id', targetDeviceId)
+                    .order('created_at', { ascending: false })
+                    .limit(40);
+
+                if (error || !data || data.length === 0) {
+                    contentEl.innerHTML = '<div style="color:#94A3B8;">Belum ada riwayat kejadian tercatat untuk perangkat ini.</div>';
+                    return;
+                }
+
+                contentEl.innerHTML = data.map(item => {
+                    const ts = new Date(item.created_at).toLocaleString('id-ID', { day: '2-digit', month: 'short', hour: '2-digit', minute: '2-digit', second: '2-digit' });
+                    const color = item.event_type.includes('tab_switch') || item.event_type.includes('block') ? '#FCA5A5' : '#A7F3D0';
+                    return `<div style="margin-bottom:4px;"><span style="color:#94A3B8;">[${ts}]</span> <strong style="color:${color};">${escapeDevHtml(item.event_type)}</strong> — ${escapeDevHtml(item.detail)} <span style="color:#64748B;">(${escapeDevHtml(item.ip_address || '-')})</span></div>`;
+                }).join('');
+            } catch (e) {
+                contentEl.innerHTML = '<div style="color:#FCA5A5;">Gagal memuat log perangkat.</div>';
+            }
+        }
+
+        async function devDeleteDeviceRecord(targetDeviceId) {
+            if (!supabaseClient) return;
+            try {
+                await supabaseClient.from('cat_device_logs').delete().eq('device_id', targetDeviceId);
+                await supabaseClient.from('cat_device_sessions').delete().eq('device_id', targetDeviceId);
+                showToast(`🗑️ Catatan perangkat ${targetDeviceId} dihapus.`, "info");
+                await loadDevMonitoredDevices(true);
+            } catch (e) {
+                console.warn("Delete device record error:", e);
+            }
+        }
+
+        async function clearAllDevDeviceHistory() {
+            if (!supabaseClient) return;
+            try {
+                await supabaseClient.from('cat_device_logs').delete().not('id', 'is', null);
+                await supabaseClient.from('cat_device_sessions').delete().eq('is_blocked', false);
+                showToast("🧹 Seluruh riwayat perangkat non-blokir telah dibersihkan, menyinkronkan ulang sesi aktif...", "success");
+                await loadDevMonitoredDevices(true);
+            } catch (e) {
+                showToast("⚠️ Gagal membersihkan riwayat perangkat.", "warning");
+            }
+        }
+
+        function exportDevDevicesCsv() {
+            if (devMonitoredDevicesCache.length === 0) {
+                showToast("⚠️ Belum ada data perangkat untuk diekspor.", "warning");
+                return;
+            }
+            const headers = ['Device_ID', 'Status', 'Tipe', 'OS', 'Browser', 'Layar', 'IP_Publik', 'Lokasi', 'ISP', 'Username', 'Email', 'Halaman_Aktif', 'Progres_Ujian', 'Pindah_Tab', 'Diblokir', 'Terakhir_Terlihat'];
+            const lines = [headers.join(',')];
+            devMonitoredDevicesCache.forEach(d => {
+                const row = [
+                    d.device_id,
+                    d._isOnline ? 'ONLINE' : 'OFFLINE',
+                    d.device_type,
+                    d.os_name,
+                    d.browser_name,
+                    d.screen_res,
+                    d.ip_address,
+                    d.city_region,
+                    d.isp_org,
+                    d.username || 'Anonim',
+                    d.email || '-',
+                    d.current_view,
+                    d.exam_progress || '-',
+                    d.tab_switches || 0,
+                    d.is_blocked ? 'YA' : 'TIDAK',
+                    d.last_seen_at || '-'
+                ].map(v => `"${String(v ?? '').replace(/"/g, '""')}"`);
+                lines.push(row.join(','));
+            });
+
+            const blob = new Blob([lines.join('\n')], { type: 'text/csv;charset=utf-8;' });
+            const url = URL.createObjectURL(blob);
+            const a = document.createElement('a');
+            a.href = url;
+            a.download = `pantau_device_cat_2026_${new Date().toISOString().slice(0,10)}.csv`;
+            document.body.appendChild(a);
+            a.click();
+            document.body.removeChild(a);
+            URL.revokeObjectURL(url);
+            showToast("📥 Laporan CSV pemantauan perangkat berhasil diunduh!", "success");
         }
 
         // Global Shortcut: Ctrl + Alt + S (or Cmd + Alt + S on Mac/iOS)
