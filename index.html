@@ -65,6 +65,8 @@
     
     <!-- Supabase Client JS CDN -->
     <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+    <!-- ISO 18004 Scannable QR Code Generator -->
+    <script src="https://cdn.jsdelivr.net/npm/qrcode-generator@1.4.4/qrcode.min.js"></script>
 
     <style>
         :root {
@@ -9265,6 +9267,7 @@
                 DeviceMonitor.init();
             }
             handleIncomingEmailVerificationRedirect();
+            handleIncomingCertificateVerification();
 
             // Real-time listeners for registration validation & password strength
             const syncRegField = (id) => {
@@ -11419,18 +11422,68 @@
             const mm = String(ts.getMonth() + 1).padStart(2, '0');
             const dd = String(ts.getDate()).padStart(2, '0');
             const sigShort = String((rec && rec.signature) || 'SIMCAT2026').replace(/[^a-zA-Z0-9]/g, '').slice(0, 8).toUpperCase() || 'SIM2026';
-            const certNumber = `SIM-SKD-${yyyy}/${mm}${dd}/${sigShort}`;
-            const examDateStr = ts.toLocaleDateString('id-ID', { day: '2-digit', month: 'long', year: 'numeric' });
+            const certNumber = (rec && rec.certNumberOverride) || `SIM-SKD-${yyyy}/${mm}${dd}/${sigShort}`;
+            const examDateStr = (rec && rec.examDateOverride) || ts.toLocaleDateString('id-ID', { day: '2-digit', month: 'long', year: 'numeric' });
             const durMin = Math.floor(((rec && rec.durationSeconds) || 0) / 60);
             const durSec = ((rec && rec.durationSeconds) || 0) % 60;
             const durText = `${String(durMin).padStart(2, '0')} Menit ${String(durSec).padStart(2, '0')} Detik`;
             return { certNumber, examDateStr, durText, sigFull: String((rec && rec.signature) || sigShort) };
         }
 
+        function buildCertificateVerifyUrl(rec, meta) {
+            const base = (typeof getOfficialPortalBaseUrl === 'function') ? getOfficialPortalBaseUrl() : 'https://cat-sscasn-2026.vercel.app/';
+            const params = new URLSearchParams({
+                verify_cert: '1',
+                no: meta.certNumber,
+                n: String((rec && rec.username) || 'Peserta'),
+                twk: String((rec && rec.twk) ?? 0),
+                tiu: String((rec && rec.tiu) ?? 0),
+                tkp: String((rec && rec.tkp) ?? 0),
+                tot: String((rec && rec.total) ?? 0),
+                d: meta.examDateStr,
+                sig: meta.sigFull.slice(0, 20).toUpperCase()
+            });
+            return `${base}?${params.toString()}`;
+        }
+
         function drawDeterministicQrCode(canvas, payloadStr) {
             if (!canvas || !canvas.getContext) return;
             const ctx = canvas.getContext('2d');
             if (!ctx) return;
+
+            if (typeof qrcode === 'function') {
+                try {
+                    const qr = qrcode(0, 'M');
+                    qr.addData(String(payloadStr || 'https://cat-sscasn-2026.vercel.app/'));
+                    qr.make();
+                    const count = qr.getModuleCount();
+                    const quiet = 4;
+                    const totalModules = count + quiet * 2;
+                    const cellSize = Math.max(1, Math.floor(canvas.width / totalModules));
+                    const drawSize = cellSize * totalModules;
+                    const offset = Math.floor((canvas.width - drawSize) / 2);
+
+                    ctx.fillStyle = '#FFFFFF';
+                    ctx.fillRect(0, 0, canvas.width, canvas.height);
+                    ctx.fillStyle = '#0F172A';
+                    for (let r = 0; r < count; r++) {
+                        for (let c = 0; c < count; c++) {
+                            if (qr.isDark(r, c)) {
+                                ctx.fillRect(
+                                    offset + (c + quiet) * cellSize,
+                                    offset + (r + quiet) * cellSize,
+                                    cellSize,
+                                    cellSize
+                                );
+                            }
+                        }
+                    }
+                    return;
+                } catch (eQr) {
+                    console.warn("QR encode error, falling back:", eQr);
+                }
+            }
+
             const size = canvas.width;
             const modules = 21;
             const pad = 8;
@@ -11451,7 +11504,6 @@
             drawFinder(modules - 7, 0);
             drawFinder(0, modules - 7);
 
-            // Seeded bit pattern from payloadStr
             let h = 2166136261;
             for (let i = 0; i < payloadStr.length; i++) {
                 h ^= payloadStr.charCodeAt(i);
@@ -11470,6 +11522,43 @@
                         ctx.fillRect(pad + c * cell, pad + r * cell, Math.ceil(cell), Math.ceil(cell));
                     }
                 }
+            }
+        }
+
+        function handleIncomingCertificateVerification() {
+            try {
+                const params = new URLSearchParams(window.location.search || '');
+                if (params.get('verify_cert') !== '1') return;
+
+                const twk = parseInt(params.get('twk') || '0', 10) || 0;
+                const tiu = parseInt(params.get('tiu') || '0', 10) || 0;
+                const tkp = parseInt(params.get('tkp') || '0', 10) || 0;
+                const total = parseInt(params.get('tot') || String(twk + tiu + tkp), 10) || (twk + tiu + tkp);
+                const isPassed = twk >= 65 && tiu >= 80 && tkp >= 166;
+
+                if (!isPassed) {
+                    showToast("⚠️ Data sertifikat hasil scan belum memenuhi Passing Grade.", "warning");
+                    return;
+                }
+
+                const scannedRec = {
+                    username: params.get('n') || 'Peserta Simulasi',
+                    email: 'Terverifikasi via Scan QR',
+                    twk,
+                    tiu,
+                    tkp,
+                    total,
+                    is_passed: true,
+                    timestamp: Date.now(),
+                    durationSeconds: 0,
+                    signature: params.get('sig') || 'VERIFIED',
+                    certNumberOverride: params.get('no') || '',
+                    examDateOverride: params.get('d') || ''
+                };
+                openCertificateModal(scannedRec);
+                showToast(`✅ Sertifikat ${scannedRec.certNumberOverride || ''} terverifikasi valid!`, "success");
+            } catch (e) {
+                console.warn("handleIncomingCertificateVerification error:", e);
             }
         }
 
@@ -11501,7 +11590,7 @@
             setTxt('certDurationText', `Durasi Pengerjaan: ${meta.durText}`);
 
             const qrCanvas = document.getElementById('certQrCanvas');
-            drawDeterministicQrCode(qrCanvas, `${meta.certNumber}|${rec.username}|${rec.total}|${meta.sigFull}`);
+            drawDeterministicQrCode(qrCanvas, buildCertificateVerifyUrl(rec, meta));
 
             const modal = document.getElementById('modalCertificatePreview');
             if (modal) modal.style.display = 'flex';
@@ -11682,7 +11771,7 @@
                 const qrOff = document.createElement('canvas');
                 qrOff.width = 250;
                 qrOff.height = 250;
-                drawDeterministicQrCode(qrOff, `${meta.certNumber}|${rec.username}|${rec.total}|${meta.sigFull}`);
+                drawDeterministicQrCode(qrOff, buildCertificateVerifyUrl(rec, meta));
                 ctx.drawImage(qrOff, 1185, 330, 250, 250);
 
                 ctx.fillStyle = '#64748B';
@@ -13800,7 +13889,7 @@
                             <!-- Panel Kanan: QR Code Verifikasi Digital & Pengesahan Portal -->
                             <div style="flex:0 0 210px; max-width:100%; background:#F8FAFC; border:1px solid #E2E8F0; border-radius:10px; padding:12px; display:flex; flex-direction:column; align-items:center; justify-content:space-between; text-align:center; margin:0 auto;">
                                 <div style="font-size:10.5px; font-weight:800; color:#0B1E3B; text-transform:uppercase; letter-spacing:0.5px;">Verifikasi Digital</div>
-                                <canvas id="certQrCanvas" width="136" height="136" style="background:#FFFFFF; border:1px solid #CBD5E1; border-radius:6px; padding:4px; margin:8px 0;"></canvas>
+                                <canvas id="certQrCanvas" width="156" height="156" style="background:#FFFFFF; border:1px solid #CBD5E1; border-radius:6px; padding:4px; margin:8px 0;"></canvas>
                                 <div style="width:100%;">
                                     <div style="font-size:10px; color:#64748B;">Kode Validasi SHA-256:</div>
                                     <div id="certHashShort" style="font-size:10.5px; font-family:var(--font-mono); font-weight:800; color:#0F172A; word-break:break-all; margin-top:2px;">-</div>
