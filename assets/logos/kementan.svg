@@ -1,0 +1,18 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 120 120" width="120" height="120">
+  <defs>
+    <linearGradient id="kmtGreen" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#15803D"/>
+      <stop offset="100%" stop-color="#065F46"/>
+    </linearGradient>
+    <linearGradient id="kmtGold" x1="0%" y1="0%" x2="0%" y2="100%">
+      <stop offset="0%" stop-color="#FBBF24"/>
+      <stop offset="100%" stop-color="#D97706"/>
+    </linearGradient>
+  </defs>
+  <circle cx="60" cy="60" r="56" fill="#ECFDF5" stroke="#15803D" stroke-width="4"/>
+  <path d="M60 14 L98 29 V58 C98 81 80 99 60 107 C40 99 22 81 22 58 V29 Z" fill="url(#kmtGreen)" stroke="#F59E0B" stroke-width="3"/>
+  <path d="M60 28 C47 38 42 54 48 68 C53 60 58 55 60 49 C62 55 67 60 72 68 C78 54 73 38 60 28 Z" fill="url(#kmtGold)"/>
+  <path d="M35 66 C44 64 52 70 57 79 C47 80 39 75 35 66 Z" fill="#A7F3D0"/>
+  <path d="M85 66 C76 64 68 70 63 79 C73 80 81 75 85 66 Z" fill="#A7F3D0"/>
+  <rect x="57" y="48" width="6" height="39" rx="3" fill="#FEF3C7"/>
+</svg>
