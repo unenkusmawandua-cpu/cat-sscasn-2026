@@ -3490,9 +3490,9 @@
                         <div id="sscasnCardList" class="space-y-3" style="display:none;"></div>
                     </div>
 
-                    <!-- Right Column: col-span-3 (Sticky Detail Panel) -->
-                    <div class="col-span-1 lg:col-span-3" id="formasiDetailColumn">
-                        <div class="sticky top-24 max-h-[calc(100vh-7rem)] overflow-y-auto overscroll-contain rounded-2xl [scrollbar-width:thin] [scrollbar-color:#cbd5e1_transparent] [&::-webkit-scrollbar]:w-1.5 [&::-webkit-scrollbar-thumb]:rounded-full [&::-webkit-scrollbar-thumb]:bg-slate-300 [&::-webkit-scrollbar-track]:bg-transparent">
+                    <!-- Right Column: col-span-3 (Full Height Detail Panel - Page Scrolls Only) -->
+                    <div class="col-span-1 lg:col-span-3" id="formasiDetailColumn" style="scroll-margin-top: 96px; overflow: visible; max-height: none;">
+                        <div class="rounded-2xl" style="overflow: visible; max-height: none; height: auto;">
                             <!-- Placeholder -->
                             <div class="rounded-2xl border border-slate-200 bg-white p-10 text-center" id="sscasnDetailPlaceholder" style="display:block;">
                                 <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-file-text w-12 h-12 text-slate-300 mx-auto mb-3" aria-hidden="true">
@@ -8261,8 +8261,13 @@
             if (placeholder) placeholder.style.display = 'none';
             if (detailContent) {
                 detailContent.style.display = 'block';
+                detailContent.style.maxHeight = 'none';
+                detailContent.style.overflow = 'visible';
+                const detailCol = document.getElementById('formasiDetailColumn');
                 if (window.innerWidth < 1024) {
-                    detailContent.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+                    detailContent.scrollIntoView({ behavior: 'smooth', block: 'start' });
+                } else if (detailCol && detailCol.getBoundingClientRect().top < 80) {
+                    detailCol.scrollIntoView({ behavior: 'smooth', block: 'start' });
                 }
                 if (window.innerWidth < 1024) {
                     const detailCol = document.getElementById('formasiDetailColumn');
