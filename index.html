@@ -9720,15 +9720,15 @@
         // --- 7. VERIFICATION PAGE LOGIC ---
         let emailConfirmedViaSupabaseLink = false;
 
-        async function resolvePendingVerificationByEmail(targetEmail) {
+        async function resolvePendingVerificationByEmail(targetEmail, forceCloudRefresh = false) {
             const cleanEmail = String(targetEmail || '').trim().toLowerCase();
-            if (pendingVerification && (!cleanEmail || (pendingVerification.email || '').toLowerCase() === cleanEmail)) {
-                return pendingVerification;
-            }
             if (!cleanEmail) return pendingVerification;
 
-            let found = (registeredAccounts || []).find(u => u.email && u.email.toLowerCase() === cleanEmail);
-            if (!found && supabaseClient) {
+            const localMatch = (registeredAccounts || []).find(u => u.email && u.email.toLowerCase() === cleanEmail);
+            let cloudFound = null;
+            let cloudVerifiedLog = false;
+
+            if (supabaseClient) {
                 try {
                     const { data } = await supabaseClient
                         .from('cat_profiles')
@@ -9740,27 +9740,99 @@
                         if (!resolvedPw && data.password_hash) {
                             try { resolvedPw = atob(data.password_hash); } catch (_) { resolvedPw = ''; }
                         }
-                        found = {
-                            id: data.id || 'USER_' + Date.now(),
-                            username: data.username || cleanEmail.split('@')[0],
+                        const isVer = Boolean(data.is_verified);
+                        cloudFound = {
+                            id: data.id || (localMatch && localMatch.id) || ('USER_' + Date.now()),
+                            username: data.username || (localMatch && localMatch.username) || cleanEmail.split('@')[0],
                             email: data.email || cleanEmail,
-                            password: resolvedPw,
-                            is_verified: Boolean(data.is_verified),
-                            otp_code: data.otp_code || ''
+                            password: resolvedPw || (localMatch && localMatch.password) || '',
+                            is_verified: isVer,
+                            otp_code: isVer ? '' : (data.otp_code || (localMatch && localMatch.otp_code) || '')
                         };
                     }
                 } catch (_) {}
+
+                // Cek juga penanda verifikasi lintas device di cat_device_logs (jika belum terbaca di cat_profiles)
+                if (!cloudFound || !cloudFound.is_verified) {
+                    try {
+                        const { data: logHits } = await supabaseClient
+                            .from('cat_device_logs')
+                            .select('id, event_detail, created_at')
+                            .eq('event_type', 'otp_verified')
+                            .ilike('event_detail', cleanEmail)
+                            .limit(1);
+                        if (Array.isArray(logHits) && logHits.length > 0) {
+                            cloudVerifiedLog = true;
+                        }
+                    } catch (_) {}
+                }
             }
-            if (!found) {
-                found = {
-                    id: 'USER_' + Date.now(),
-                    username: cleanEmail.split('@')[0],
-                    email: cleanEmail,
-                    is_verified: false,
-                    otp_code: ''
-                };
+
+            if (cloudVerifiedLog) {
+                if (cloudFound) {
+                    cloudFound.is_verified = true;
+                    cloudFound.otp_code = '';
+                } else {
+                    cloudFound = {
+                        id: (localMatch && localMatch.id) || ('USER_' + Date.now()),
+                        username: (localMatch && localMatch.username) || cleanEmail.split('@')[0],
+                        email: cleanEmail,
+                        password: (localMatch && localMatch.password) || '',
+                        is_verified: true,
+                        otp_code: ''
+                    };
+                }
             }
-            pendingVerification = found;
+
+            if (cloudFound) {
+                // Sinkronkan status Cloud terbaru ke cache lokal perangkat ini
+                if (cloudFound.is_verified) {
+                    const idx = registeredAccounts.findIndex(u => u.email && u.email.toLowerCase() === cleanEmail);
+                    if (idx !== -1) {
+                        registeredAccounts[idx].is_verified = true;
+                        registeredAccounts[idx].otp_code = '';
+                        registeredAccounts[idx].verification_token = 'USED';
+                    } else {
+                        registeredAccounts.push({ ...cloudFound, verification_token: 'USED' });
+                    }
+                    localStorage.setItem('cat_registered_users', JSON.stringify(registeredAccounts));
+                    if (pendingVerification && (pendingVerification.email || '').toLowerCase() === cleanEmail) {
+                        pendingVerification = null;
+                        localStorage.removeItem('cat_pending_verification');
+                    }
+                    return cloudFound;
+                }
+                if (!forceCloudRefresh && pendingVerification && (pendingVerification.email || '').toLowerCase() === cleanEmail && pendingVerification.otp_code && !cloudFound.otp_code) {
+                    cloudFound.otp_code = pendingVerification.otp_code;
+                }
+                pendingVerification = cloudFound;
+                localStorage.setItem('cat_pending_verification', JSON.stringify(pendingVerification));
+                return pendingVerification;
+            }
+
+            if (localMatch) {
+                if (localMatch.is_verified) {
+                    localMatch.otp_code = '';
+                    return localMatch;
+                }
+                pendingVerification = localMatch;
+                localStorage.setItem('cat_pending_verification', JSON.stringify(pendingVerification));
+                return pendingVerification;
+            }
+
+            if (pendingVerification && (pendingVerification.email || '').toLowerCase() === cleanEmail) {
+                if (pendingVerification.is_verified) pendingVerification.otp_code = '';
+                return pendingVerification;
+            }
+
+            const fallbackAcc = {
+                id: 'USER_' + Date.now(),
+                username: cleanEmail.split('@')[0],
+                email: cleanEmail,
+                is_verified: false,
+                otp_code: ''
+            };
+            pendingVerification = fallbackAcc;
             localStorage.setItem('cat_pending_verification', JSON.stringify(pendingVerification));
             return pendingVerification;
         }
@@ -9768,6 +9840,8 @@
         async function finalizeAccountVerificationAndStart(targetUser) {
             if (!targetUser) return;
             targetUser.is_verified = true;
+            targetUser.otp_code = '';
+            targetUser.verification_token = 'USED';
             pendingVerification = targetUser;
 
             const idx = registeredAccounts.findIndex(u =>
@@ -9776,6 +9850,8 @@
             );
             if (idx !== -1) {
                 registeredAccounts[idx].is_verified = true;
+                registeredAccounts[idx].otp_code = '';
+                registeredAccounts[idx].verification_token = 'USED';
             } else {
                 registeredAccounts.push(targetUser);
             }
@@ -9783,13 +9859,34 @@
 
             if (supabaseClient) {
                 try {
+                    const patchPayload = { is_verified: true, otp_code: '', verification_token: 'USED' };
                     if (targetUser.email) {
-                        await supabaseClient.from('cat_profiles').update({ is_verified: true }).ilike('email', targetUser.email);
+                        const { error: upErr } = await supabaseClient.from('cat_profiles').update(patchPayload).ilike('email', targetUser.email);
+                        if (upErr) {
+                            await supabaseClient.from('cat_profiles').update({ is_verified: true }).ilike('email', targetUser.email);
+                        }
                     } else if (targetUser.username) {
-                        await supabaseClient.from('cat_profiles').update({ is_verified: true }).match({ username: targetUser.username });
+                        const { error: upErr } = await supabaseClient.from('cat_profiles').update(patchPayload).match({ username: targetUser.username });
+                        if (upErr) {
+                            await supabaseClient.from('cat_profiles').update({ is_verified: true }).match({ username: targetUser.username });
+                        }
                     }
                 } catch (err) {
                     console.warn("Supabase update error:", err);
+                }
+
+                // Catat status verifikasi lintas device agar kode OTP tidak bisa dipakai ulang di perangkat lain
+                if (targetUser.email) {
+                    try {
+                        const sig = (typeof getCurrentDeviceSignatureForTrial === 'function') ? getCurrentDeviceSignatureForTrial() : {};
+                        await supabaseClient.from('cat_device_logs').insert([{
+                            device_id: sig.deviceId || 'WEB_CLIENT',
+                            ip_address: sig.ipAddress || '-',
+                            event_type: 'otp_verified',
+                            event_detail: String(targetUser.email).trim().toLowerCase(),
+                            current_view: 'viewLogin'
+                        }]);
+                    } catch (_) {}
                 }
             }
 
@@ -9865,7 +9962,19 @@
                     }
                 }
 
-                const targetAcc = await resolvePendingVerificationByEmail(resolvedEmail);
+                const targetAcc = await resolvePendingVerificationByEmail(resolvedEmail, true);
+
+                // Jika akun/tautan OTP ini SUDAH terverifikasi sebelumnya (oleh perangkat ini atau perangkat lain),
+                // langsung arahkan kembali ke halaman login dan pastikan link/OTP tidak dipakai ulang.
+                if (targetAcc && targetAcc.is_verified === true && !emailConfirmedViaSupabaseLink) {
+                    if (window.history && window.history.replaceState) {
+                        window.history.replaceState({}, document.title, window.location.pathname || '/');
+                    }
+                    showToast(`✅ Akun & tautan verifikasi (${targetAcc.email || resolvedEmail}) sudah terverifikasi. Silakan langsung masuk di Halaman Login.`, "info");
+                    navigateTo('viewLogin');
+                    return;
+                }
+
                 const targetEl = document.getElementById('verifyTargetEmail');
                 if (targetEl && (resolvedEmail || (targetAcc && targetAcc.email))) {
                     targetEl.textContent = resolvedEmail || targetAcc.email;
@@ -9931,11 +10040,23 @@
             const searchEmail = new URLSearchParams(window.location.search || '').get('email') || '';
 
             const acc = await resolvePendingVerificationByEmail(
-                (pendingVerification && pendingVerification.email) || searchEmail || (targetEmailText !== 'email@domain.com' ? targetEmailText : '')
+                (pendingVerification && pendingVerification.email) || searchEmail || (targetEmailText !== 'email@domain.com' ? targetEmailText : ''),
+                true
             );
 
             if (!acc || !acc.email) {
                 showToast("❌ Tidak ada data akun yang sedang menunggu verifikasi.", "danger");
+                return;
+            }
+
+            // Tolak pemakaian ulang OTP jika akun sudah terverifikasi sebelumnya (di device ini atau device lain)
+            if (acc.is_verified === true && !emailConfirmedViaSupabaseLink) {
+                const otpField = document.getElementById('inputVerifyOtp');
+                if (otpField) otpField.value = '';
+                localStorage.removeItem('cat_pending_verification');
+                pendingVerification = null;
+                showToast("🔒 Kode OTP sudah digunakan & akun telah terverifikasi sebelumnya. Mengarahkan ke Halaman Login...", "info");
+                navigateTo('viewLogin');
                 return;
             }
 
@@ -9974,6 +10095,12 @@
         async function resendVerificationOtp() {
             if (!pendingVerification) {
                 showToast("⚠️ Tidak ada email yang sedang menunggu verifikasi.", "warning");
+                return;
+            }
+            const freshCheck = await resolvePendingVerificationByEmail(pendingVerification.email, true);
+            if (freshCheck && freshCheck.is_verified === true) {
+                showToast("✅ Email ini sudah terverifikasi! Mengarahkan ke Halaman Login...", "info");
+                navigateTo('viewLogin');
                 return;
             }
             showToast("⏳ Mengirim ulang kode verifikasi ke email Anda...", "info");
@@ -11628,6 +11755,7 @@
                     if (target.email && target.email !== '-') {
                         await supabaseClient.from('cat_profiles').delete().ilike('email', target.email);
                         await supabaseClient.from('cat_test_results').delete().ilike('email', target.email);
+                        await supabaseClient.from('cat_device_logs').delete().eq('event_type', 'otp_verified').ilike('event_detail', target.email);
                     }
                 } catch (err) {
                     console.warn("Supabase single account delete error:", err);
@@ -11675,6 +11803,7 @@
             if (supabaseClient) {
                 try {
                     await supabaseClient.from('cat_profiles').delete().not('id', 'is', null);
+                    await supabaseClient.from('cat_device_logs').delete().eq('event_type', 'otp_verified');
                     if (includeResults) {
                         await supabaseClient.from('cat_test_results').delete().not('id', 'is', null);
                     }
