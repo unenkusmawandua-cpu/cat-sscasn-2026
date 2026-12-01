@@ -3556,14 +3556,24 @@
                     <h2 class="login-form-title" id="loginTitle">Masuk Peserta CAT</h2>
                     <p class="login-form-sub" id="loginSub">Masukkan kredensial akun Anda untuk mengakses sistem ujian dan riwayat nilai.</p>
 
-                    <form id="formLogin" onsubmit="handleLoginSubmit(event)">
+                    <form id="formLogin" onsubmit="handleLoginSubmit(event)" autocomplete="off">
+                        <!-- Anti-Browser-Autofill Decoy Inputs (keeps login fields strictly blank) -->
+                        <div style="position:absolute; left:-9999px; top:-9999px; width:1px; height:1px; overflow:hidden; opacity:0; pointer-events:none;" aria-hidden="true">
+                            <input type="text" name="fake_login_user_x" tabindex="-1" autocomplete="username">
+                            <input type="password" name="fake_login_pw_x" tabindex="-1" autocomplete="current-password">
+                        </div>
+
+                        <!-- Live Database Check & Cached Account Suggestions (Form tetap kosong) -->
+                        <div id="loginDbAccountSuggestionsBox" style="display:none; margin-bottom:14px; padding:10px 12px; border-radius:10px; border:1px solid #E2E8F0; background:#F8FAFC; font-size:12px; color:#475569;"></div>
+
                         <!-- Username / Email -->
                         <div class="input-group-item">
                             <label class="input-group-label" for="loginUsername">
                                 <span><span id="lblLoginUser">Username atau Alamat Email</span> <span class="req">*</span></span>
                             </label>
                             <div class="input-with-icon">
-                                <input type="text" id="loginUsername" class="field-input-iconic" placeholder="masukan username atau email" required autocomplete="username" oninput="checkLoginFormValidity()" onchange="checkLoginFormValidity()">
+                                <input type="text" id="loginUsername" name="cat_login_user_x" list="dlLoginCachedAccounts" class="field-input-iconic" placeholder="masukan username atau email" value="" required autocomplete="off" data-lpignore="true" data-form-type="other" readonly onfocus="this.removeAttribute('readonly');" onpointerdown="this.removeAttribute('readonly');" oninput="checkLoginFormValidity()" onchange="checkLoginFormValidity()">
+                                <datalist id="dlLoginCachedAccounts"></datalist>
                                 <svg class="field-svg-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
                                     <path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"></path>
                                     <circle cx="12" cy="7" r="4"></circle>
@@ -3577,7 +3587,7 @@
                                 <span><span id="lblLoginPass">Password Akun</span> <span class="req">*</span></span>
                             </label>
                             <div class="input-with-icon">
-                                <input type="password" id="loginPassword" class="field-input-iconic" placeholder="masukan password" required autocomplete="current-password" oninput="checkLoginFormValidity()" onchange="checkLoginFormValidity()">
+                                <input type="password" id="loginPassword" name="cat_login_pw_x" class="field-input-iconic" placeholder="masukan password" value="" required autocomplete="new-password" data-lpignore="true" data-form-type="other" readonly onfocus="this.removeAttribute('readonly');" onpointerdown="this.removeAttribute('readonly');" oninput="checkLoginFormValidity()" onchange="checkLoginFormValidity()">
                                 <svg class="field-svg-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
                                     <rect x="3" y="11" width="18" height="11" rx="2" ry="2"></rect>
                                     <path d="M7 11V7a5 5 0 0 1 10 0v4"></path>
@@ -3591,8 +3601,8 @@
                         <!-- Action Row: Remember Me & Forgot Password -->
                         <div class="form-action-row">
                             <label class="remember-checkbox-label">
-                                <input type="checkbox" id="loginRememberMe" checked>
-                                <span id="lblRememberMe">Ingat saya</span>
+                                <input type="checkbox" id="loginRememberMe">
+                                <span id="lblRememberMe">Simpan saran akun di cache</span>
                             </label>
                             <a class="link-forgot-pw" onclick="openForgotPasswordModal()" id="linkForgotPw">Lupa password?</a>
                         </div>
@@ -4484,9 +4494,13 @@
                     </div>
                 </div>
 
-                <!-- Search Input -->
-                <div style="margin-bottom:10px;">
-                    <input type="text" id="devSearchDeviceInput" oninput="renderDevMonitoredDevices()" placeholder="🔍 Cari berdasarkan IP, Kota, ISP, OS, Browser, Username, atau ID Device..." style="width:100%; padding:9px 12px; border:1px solid #CBD5E1; border-radius:8px; font-size:12.5px; outline:none;">
+                <!-- Search Input + Privacy Note for Browser MAC -->
+                <div style="margin-bottom:8px;">
+                    <input type="text" id="devSearchDeviceInput" oninput="renderDevMonitoredDevices()" placeholder="🔍 Cari berdasarkan IP, Virtual MAC, Kota, ISP, OS, Browser, Username, atau ID Device..." style="width:100%; padding:9px 12px; border:1px solid #CBD5E1; border-radius:8px; font-size:12.5px; outline:none;">
+                </div>
+                <div style="margin-bottom:10px; padding:7px 10px; background:#F8FAFC; border:1px solid #E2E8F0; border-radius:8px; font-size:11px; color:#64748B; display:flex; align-items:center; gap:6px;">
+                    <span>ℹ️</span>
+                    <span>Browser modern memblokir akses <strong>MAC Address fisik kartu jaringan (NIC)</strong> demi privasi OS; sistem menampilkan <strong>Virtual MAC (LAA)</strong> deterministik unik per sidik jari perangkat bersama IP Publik &amp; lokasi ISP.</span>
                 </div>
 
                 <!-- Monitored Devices Table -->
@@ -4548,19 +4562,7 @@
             }
         ];
         let registeredAccounts = JSON.parse(localStorage.getItem('cat_registered_users') || '[]');
-        const wasManuallyReset = localStorage.getItem('cat_accounts_manually_reset') === '1';
-        if (!wasManuallyReset) {
-            if (registeredAccounts.length === 0) {
-                registeredAccounts = JSON.parse(JSON.stringify(DEFAULT_SEED_ACCOUNTS));
-                localStorage.setItem('cat_registered_users', JSON.stringify(registeredAccounts));
-            } else {
-                const hasUnen14 = registeredAccounts.some(u => u.username && u.username.toLowerCase() === 'unen14');
-                if (!hasUnen14) {
-                    registeredAccounts.push(JSON.parse(JSON.stringify(DEFAULT_SEED_ACCOUNTS[1])));
-                    localStorage.setItem('cat_registered_users', JSON.stringify(registeredAccounts));
-                }
-            }
-        }
+        if (!Array.isArray(registeredAccounts)) registeredAccounts = [];
         let testHistory = JSON.parse(localStorage.getItem('cat_exam_history') || '[]');
         let pendingVerification = JSON.parse(localStorage.getItem('cat_pending_verification') || 'null');
 
@@ -4615,7 +4617,7 @@
                 loginSub: "Masukkan kredensial akun Anda untuk mengakses sistem ujian dan riwayat nilai.",
                 lblLoginUser: "Username atau Alamat Email",
                 lblLoginPass: "Password Akun",
-                lblRememberMe: "Ingat saya",
+                lblRememberMe: "Simpan saran akun di cache",
                 linkForgotPw: "Lupa password?",
                 lblCaptcha: "Verifikasi:",
                 btnSubmitLogin: "Masuk & Mulai Simulasi Ujian",
@@ -4662,7 +4664,7 @@
                 loginSub: "Enter your account credentials to access the examination platform and score history.",
                 lblLoginUser: "Username or Email Address",
                 lblLoginPass: "Account Password",
-                lblRememberMe: "Remember me",
+                lblRememberMe: "Save account suggestion in cache",
                 linkForgotPw: "Forgot password?",
                 lblCaptcha: "Verification:",
                 btnSubmitLogin: "Sign In & Start Simulation",
@@ -8785,8 +8787,18 @@
             }
 
             if (viewId === 'viewLogin') {
-                generateLoginCaptcha();
+                clearLoginForm();
+                // Sapu ulang jika browser password manager mencoba menyuntikkan autofill terlambat (kolom kuning)
+                setTimeout(() => {
+                    const activeId = document.activeElement ? document.activeElement.id : '';
+                    if (!activeId.startsWith('login')) clearLoginForm(true);
+                }, 120);
+                setTimeout(() => {
+                    const activeId = document.activeElement ? document.activeElement.id : '';
+                    if (!activeId.startsWith('login')) clearLoginForm(true);
+                }, 380);
                 renderHistoryTable();
+                checkLoginDatabaseAndRenderSuggestions();
             } else if (viewId === 'viewRegister') {
                 clearRegisterForm();
                 // Sapu ulang jika browser password manager mencoba menyuntikkan autofill terlambat
@@ -8945,7 +8957,7 @@
             });
 
             applyLanguage();
-            generateLoginCaptcha();
+            clearLoginForm();
             clearRegisterForm();
             renderHistoryTable();
             checkRememberedUser();
@@ -9376,6 +9388,7 @@
                 // "perbaiki ketika sudah mendapatkan akun harusnya ke laman mengisi soal simulasi cat"
                 // Jangan lempar ke form login! Langsung loginkan dan mulai simulasi tes CAT 110 soal!
                 currentUser = pendingVerification;
+                saveAccountToLoginCache(currentUser.username, currentUser.email);
                 localStorage.setItem('cat_remembered_user', JSON.stringify({
                     username: currentUser.username,
                     email: currentUser.email
@@ -9503,6 +9516,7 @@
             }
 
             currentUser = matchedUser;
+            saveAccountToLoginCache(matchedUser.username, matchedUser.email);
             if (rememberMe) {
                 localStorage.setItem('cat_remembered_user', JSON.stringify({
                     username: matchedUser.username,
@@ -9520,11 +9534,251 @@
             startExamSession();
         }
 
-        function checkRememberedUser() {
-            const remembered = JSON.parse(localStorage.getItem('cat_remembered_user') || 'null');
-            if (remembered) {
-                document.getElementById('loginUsername').value = remembered.username;
+        function getCachedLoginSuggestions() {
+            const out = [];
+            const seen = new Set();
+            const addUnique = (username, email) => {
+                const u = String(username || '').trim();
+                const e = String(email || '').trim().toLowerCase();
+                if (!u && !e) return;
+                const key = (u || e).toLowerCase();
+                if (seen.has(key)) return;
+                seen.add(key);
+                out.push({ username: u, email: e });
+            };
+
+            try {
+                const list = JSON.parse(localStorage.getItem('cat_login_cached_accounts') || '[]');
+                if (Array.isArray(list)) list.forEach(item => addUnique(item && item.username, item && item.email));
+            } catch (_) {}
+
+            try {
+                const rem = JSON.parse(localStorage.getItem('cat_remembered_user') || 'null');
+                if (rem) addUnique(rem.username, rem.email);
+            } catch (_) {}
+
+            if (Array.isArray(registeredAccounts)) {
+                registeredAccounts.forEach(acc => addUnique(acc && acc.username, acc && acc.email));
             }
+            return out;
+        }
+
+        function saveAccountToLoginCache(username, email) {
+            const u = String(username || '').trim();
+            const e = String(email || '').trim().toLowerCase();
+            if (!u && !e) return;
+            let list = [];
+            try {
+                list = JSON.parse(localStorage.getItem('cat_login_cached_accounts') || '[]');
+                if (!Array.isArray(list)) list = [];
+            } catch (_) { list = []; }
+
+            list = list.filter(item => {
+                if (!item) return false;
+                const sameU = u && item.username && item.username.toLowerCase() === u.toLowerCase();
+                const sameE = e && item.email && item.email.toLowerCase() === e;
+                return !sameU && !sameE;
+            });
+            list.unshift({ username: u, email: e, cached_at: new Date().toISOString() });
+            localStorage.setItem('cat_login_cached_accounts', JSON.stringify(list.slice(0, 10)));
+        }
+
+        function removeAccountFromLoginCache(username, email) {
+            const uLower = String(username || '').trim().toLowerCase();
+            const eLower = String(email || '').trim().toLowerCase();
+            try {
+                let list = JSON.parse(localStorage.getItem('cat_login_cached_accounts') || '[]');
+                if (Array.isArray(list)) {
+                    list = list.filter(item => {
+                        if (!item) return false;
+                        const matchU = uLower && item.username && item.username.toLowerCase() === uLower;
+                        const matchE = eLower && item.email && item.email.toLowerCase() === eLower;
+                        return !matchU && !matchE;
+                    });
+                    localStorage.setItem('cat_login_cached_accounts', JSON.stringify(list));
+                }
+            } catch (_) {}
+        }
+
+        function clearLoginForm(keepCaptchaQuestion = false) {
+            const uEl = document.getElementById('loginUsername');
+            const pEl = document.getElementById('loginPassword');
+            const cEl = document.getElementById('loginCaptchaAnswer');
+            const remEl = document.getElementById('loginRememberMe');
+
+            if (uEl) {
+                uEl.value = '';
+                uEl.setAttribute('readonly', 'readonly');
+            }
+            if (pEl) {
+                pEl.value = '';
+                pEl.type = 'password';
+                pEl.setAttribute('readonly', 'readonly');
+            }
+            if (cEl) cEl.value = '';
+            if (remEl) remEl.checked = false;
+
+            if (!keepCaptchaQuestion) {
+                generateLoginCaptcha();
+            } else {
+                checkLoginFormValidity();
+            }
+        }
+
+        function selectLoginCachedSuggestion(usernameVal) {
+            const uEl = document.getElementById('loginUsername');
+            const pEl = document.getElementById('loginPassword');
+            if (uEl) {
+                uEl.removeAttribute('readonly');
+                uEl.value = usernameVal || '';
+            }
+            checkLoginFormValidity();
+            if (pEl) {
+                pEl.removeAttribute('readonly');
+                pEl.focus();
+            }
+        }
+
+        async function checkLoginDatabaseAndRenderSuggestions() {
+            const box = document.getElementById('loginDbAccountSuggestionsBox');
+            const dl = document.getElementById('dlLoginCachedAccounts');
+            if (!box) return;
+
+            // Pastikan form selalu tetap kosong saat pengecekan DB dimulai
+            const activeId = document.activeElement ? document.activeElement.id : '';
+            if (!activeId.startsWith('login')) clearLoginForm(true);
+
+            box.style.display = 'block';
+            box.style.background = '#F8FAFC';
+            box.style.borderColor = '#E2E8F0';
+            box.style.color = '#64748B';
+            box.innerHTML = '<span>⏳ Mengecek status akun terdaftar di database...</span>';
+            if (dl) dl.innerHTML = '';
+
+            let dbAccounts = [];
+            let dbCheckedOnline = false;
+
+            if (supabaseClient) {
+                try {
+                    const { data, error } = await supabaseClient
+                        .from('cat_profiles')
+                        .select('id, username, email, is_verified')
+                        .order('created_at', { ascending: false })
+                        .limit(50);
+                    if (!error && Array.isArray(data)) {
+                        dbCheckedOnline = true;
+                        dbAccounts = data;
+                    }
+                } catch (err) {
+                    console.warn("Login DB availability check error:", err);
+                }
+            }
+
+            if (dbCheckedOnline) {
+                if (dbAccounts.length === 0) {
+                    // Database kosong / telah dihapus: bersihkan seluruh cache saran & akun hantu
+                    registeredAccounts = [];
+                    localStorage.setItem('cat_registered_users', '[]');
+                    localStorage.setItem('cat_accounts_manually_reset', '1');
+                    localStorage.removeItem('cat_remembered_user');
+                    localStorage.removeItem('cat_login_cached_accounts');
+                    localStorage.removeItem('cat_pending_verification');
+                    pendingVerification = null;
+
+                    if (dl) dl.innerHTML = '';
+                    box.style.background = '#FFFBEB';
+                    box.style.borderColor = '#FDE68A';
+                    box.style.color = '#92400E';
+                    box.innerHTML = '📭 <strong>Database akun kosong:</strong> Belum ada akun terdaftar. Form login dikosongkan — silakan klik <strong>Daftar sekarang</strong>.';
+                    return;
+                }
+
+                // Ada akun di database: sinkronkan dengan cache lokal yang tersimpan di perangkat
+                const dbMap = new Map();
+                dbAccounts.forEach(row => {
+                    if (row.username) dbMap.set(row.username.toLowerCase(), row);
+                    if (row.email) dbMap.set(row.email.toLowerCase(), row);
+                });
+
+                // Bersihkan cache saran dari akun yang sudah dihapus di DB
+                const rawCache = getCachedLoginSuggestions();
+                const validCached = [];
+                const seenUser = new Set();
+                rawCache.forEach(item => {
+                    const uKey = (item.username || '').toLowerCase();
+                    const eKey = (item.email || '').toLowerCase();
+                    const dbMatch = dbMap.get(uKey) || dbMap.get(eKey);
+                    if (dbMatch && !seenUser.has(dbMatch.username.toLowerCase())) {
+                        seenUser.add(dbMatch.username.toLowerCase());
+                        validCached.push({ username: dbMatch.username, email: dbMatch.email });
+                    }
+                });
+
+                // Pastikan saran cache terbaru disimpan ulang yang masih valid saja
+                localStorage.setItem('cat_login_cached_accounts', JSON.stringify(validCached));
+
+                // Jika registeredAccounts lokal punya sisa akun yang sudah dihapus di cloud, sinkronkan
+                registeredAccounts = registeredAccounts.filter(acc => {
+                    const uKey = (acc.username || '').toLowerCase();
+                    const eKey = (acc.email || '').toLowerCase();
+                    return dbMap.has(uKey) || dbMap.has(eKey);
+                });
+                localStorage.setItem('cat_registered_users', JSON.stringify(registeredAccounts));
+
+                renderLoginSuggestionChips(box, dl, validCached, dbAccounts.length);
+                return;
+            }
+
+            // Fallback mode lokal/offline
+            const localCached = getCachedLoginSuggestions();
+            if (localCached.length === 0) {
+                box.style.background = '#FFFBEB';
+                box.style.borderColor = '#FDE68A';
+                box.style.color = '#92400E';
+                box.innerHTML = '📭 <strong>Belum ada akun tersimpan:</strong> Silakan klik <strong>Daftar sekarang</strong> untuk membuat akun baru.';
+                return;
+            }
+            renderLoginSuggestionChips(box, dl, localCached, localCached.length);
+        }
+
+        function renderLoginSuggestionChips(box, dl, cachedList, dbCount) {
+            if (dl) {
+                dl.innerHTML = cachedList.map(acc => {
+                    const uSafe = escapeDevHtml(acc.username || '');
+                    const eSafe = escapeDevHtml(acc.email || '');
+                    return `<option value="${uSafe}">${uSafe}${eSafe ? ' (' + eSafe + ')' : ''}</option>`;
+                }).join('');
+            }
+
+            box.style.background = '#F0F9FF';
+            box.style.borderColor = '#BAE6FD';
+            box.style.color = '#0369A1';
+
+            if (cachedList.length === 0) {
+                box.innerHTML = `✅ Terdeteksi <strong>${dbCount} akun</strong> terdaftar di database. Belum ada riwayat saran cache di browser ini — silakan ketik username &amp; password secara manual.`;
+                return;
+            }
+
+            const chipsHtml = cachedList.slice(0, 5).map(acc => {
+                const uEsc = escapeDevHtml(acc.username || acc.email);
+                const eEsc = escapeDevHtml(acc.email || '');
+                const jsArg = JSON.stringify(acc.username || acc.email || '').replace(/"/g, '&quot;');
+                return `<button type="button" onclick="selectLoginCachedSuggestion(${jsArg})" style="display:inline-flex; align-items:center; gap:5px; padding:4px 10px; border-radius:999px; border:1px solid #93C5FD; background:#FFFFFF; color:#1D4ED8; font-size:11.5px; font-weight:700; cursor:pointer;" title="Klik untuk mengisi username (form tetap aman &amp; password diketik manual)"><span>👤</span><span>${uEsc}</span>${eEsc ? `<span style="color:#64748B; font-weight:500;">(${eEsc})</span>` : ''}</button>`;
+            }).join('');
+
+            box.innerHTML = `
+                <div style="font-weight:700; margin-bottom:6px; display:flex; align-items:center; gap:6px; flex-wrap:wrap;">
+                    <span>💾</span>
+                    <span>Terdeteksi ${dbCount} akun di database • Saran akun tersimpan di cache (klik untuk isi username):</span>
+                </div>
+                <div style="display:flex; flex-wrap:wrap; gap:6px;">${chipsHtml}</div>
+            `;
+        }
+
+        function checkRememberedUser() {
+            // Form login selalu kosong saat dibuka; pengecekan DB & saran cache ditangani oleh checkLoginDatabaseAndRenderSuggestions()
+            clearLoginForm(true);
+            checkLoginDatabaseAndRenderSuggestions();
         }
 
         // --- 9. CAT EXAM LOGIC (110 QUESTIONS) ---
@@ -10585,9 +10839,9 @@
             const remembered = JSON.parse(localStorage.getItem('cat_remembered_user') || 'null');
             if (remembered && ((remembered.username && remembered.username.toLowerCase() === uLower) || (remembered.email && remembered.email.toLowerCase() === eLower))) {
                 localStorage.removeItem('cat_remembered_user');
-                const loginU = document.getElementById('loginUsername');
-                if (loginU) loginU.value = '';
             }
+            removeAccountFromLoginCache(target.username, target.email);
+            clearLoginForm(true);
 
             if (pendingVerification && ((pendingVerification.username && pendingVerification.username.toLowerCase() === uLower) || (pendingVerification.email && pendingVerification.email.toLowerCase() === eLower))) {
                 pendingVerification = null;
@@ -10620,6 +10874,7 @@
             renderHistoryTable();
             showToast(`🗑️ Akun "${target.username}" (${target.email}) telah berhasil di-reset dari database!`, "success");
             await loadDevRegisteredAccounts();
+            checkLoginDatabaseAndRenderSuggestions();
         }
 
         function toggleConfirmResetAllAccounts(show) {
@@ -10640,14 +10895,12 @@
             registeredAccounts = [];
             localStorage.setItem('cat_registered_users', '[]');
             localStorage.removeItem('cat_remembered_user');
+            localStorage.removeItem('cat_login_cached_accounts');
             localStorage.removeItem('cat_pending_verification');
             pendingVerification = null;
             currentUser = null;
 
-            const loginU = document.getElementById('loginUsername');
-            const loginP = document.getElementById('loginPassword');
-            if (loginU) loginU.value = '';
-            if (loginP) loginP.value = '';
+            clearLoginForm(true);
             clearRegisterForm(true);
 
             if (includeResults) {
@@ -10675,6 +10928,7 @@
             renderHistoryTable();
             showToast("✅ Seluruh akun terdaftar di database Cloud & Lokal berhasil dikosongkan!", "success");
             await loadDevRegisteredAccounts();
+            checkLoginDatabaseAndRenderSuggestions();
         }
 
         async function restoreDefaultAdminAccounts() {
@@ -10688,6 +10942,7 @@
             localStorage.setItem('cat_registered_users', JSON.stringify(registeredAccounts));
             showToast("♻️ Akun default (UNEN KUSMAWAN & unen14) berhasil dipulihkan!", "success");
             await loadDevRegisteredAccounts();
+            checkLoginDatabaseAndRenderSuggestions();
         }
 
         function runSecurityAuditScan() {
@@ -10905,7 +11160,10 @@
                 isBlockedState = Boolean(blockedFlag);
                 const overlay = document.getElementById('deviceBlockedOverlay');
                 const idSpan = document.getElementById('blockedOverlayDeviceId');
-                if (idSpan) idSpan.textContent = deviceId || '-';
+                if (idSpan) {
+                    const vMac = formatVirtualMacFromDeviceId(deviceId);
+                    idSpan.textContent = deviceId ? `${deviceId} (Virtual MAC: ${vMac})` : '-';
+                }
 
                 if (isBlockedState) {
                     if (examTimerInterval) {
@@ -11173,6 +11431,14 @@
             renderDevMonitoredDevices();
         }
 
+        function formatVirtualMacFromDeviceId(deviceId) {
+            const hex = String(deviceId || '').replace(/^DEV-/i, '').replace(/[^0-9A-Fa-f]/g, '').toUpperCase().padEnd(12, '0').slice(0, 12);
+            // Set IEEE 802 Locally Administered Unicast bit (bit 1 = 1, bit 0 = 0 on first octet)
+            const firstByte = (parseInt(hex.slice(0, 2), 16) & 0xFC) | 0x02;
+            const b0 = firstByte.toString(16).toUpperCase().padStart(2, '0');
+            return [b0, hex.slice(2, 4), hex.slice(4, 6), hex.slice(6, 8), hex.slice(8, 10), hex.slice(10, 12)].join(':');
+        }
+
         function renderDevMonitoredDevices() {
             const container = document.getElementById('devMonitoredDevicesContainer');
             if (!container) return;
@@ -11188,8 +11454,9 @@
                 if (activeDevDeviceFilter === 'blocked' && !d.is_blocked) return false;
 
                 if (!q) return true;
+                const vMac = formatVirtualMacFromDeviceId(d.device_id);
                 const hay = [
-                    d.device_id, d.device_type, d.os_name, d.browser_name,
+                    d.device_id, vMac, d.device_type, d.os_name, d.browser_name,
                     d.ip_address, d.city_region, d.isp_org, d.username, d.email, d.current_view
                 ].join(' ').toLowerCase();
                 return hay.includes(q);
@@ -11244,6 +11511,7 @@
                 }
 
                 const safeId = escapeDevHtml(d.device_id);
+                const virtualMac = formatVirtualMacFromDeviceId(d.device_id);
                 const blockBtn = d.is_blocked
                     ? `<button type="button" onclick="devToggleBlockDevice('${safeId}', false)" style="padding:5px 9px; background:#ECFDF5; color:#059669; border:1px solid #A7F3D0; border-radius:6px; font-size:11px; font-weight:800; cursor:pointer;">✓ Buka Blokir</button>`
                     : `<button type="button" onclick="devToggleBlockDevice('${safeId}', true)" style="padding:5px 9px; background:#FEF2F2; color:#DC2626; border:1px solid #FECACA; border-radius:6px; font-size:11px; font-weight:800; cursor:pointer;">🚫 Blokir</button>`;
@@ -11257,6 +11525,9 @@
                             <div style="font-weight:800; color:#0F172A;">${devIcon} ${escapeDevHtml(d.os_name)} • ${escapeDevHtml(d.browser_name)}</div>
                             <div style="font-size:11px; color:#64748B; font-family:var(--font-mono); margin-top:2px;">
                                 ${safeId} • ${escapeDevHtml(d.screen_res || '-')} • ${d.visit_count || 1}x kunjungan
+                            </div>
+                            <div style="font-size:11px; color:#0F766E; font-family:var(--font-mono); font-weight:700; margin-top:2px;" title="MAC Address fisik NIC diblokir oleh keamanan browser; ini adalah alamat MAC Virtual deterministik (LAA) dari sidik jari perangkat">
+                                Virtual MAC: ${virtualMac}
                             </div>
                         </td>
                         <td style="padding:9px 10px; vertical-align:top;">
@@ -11394,11 +11665,12 @@
                 showToast("⚠️ Belum ada data perangkat untuk diekspor.", "warning");
                 return;
             }
-            const headers = ['Device_ID', 'Status', 'Tipe', 'OS', 'Browser', 'Layar', 'IP_Publik', 'Lokasi', 'ISP', 'Username', 'Email', 'Halaman_Aktif', 'Progres_Ujian', 'Pindah_Tab', 'Diblokir', 'Terakhir_Terlihat'];
+            const headers = ['Device_ID', 'Virtual_MAC_LAA', 'Status', 'Tipe', 'OS', 'Browser', 'Layar', 'IP_Publik', 'Lokasi', 'ISP', 'Username', 'Email', 'Halaman_Aktif', 'Progres_Ujian', 'Pindah_Tab', 'Diblokir', 'Terakhir_Terlihat'];
             const lines = [headers.join(',')];
             devMonitoredDevicesCache.forEach(d => {
                 const row = [
                     d.device_id,
+                    formatVirtualMacFromDeviceId(d.device_id),
                     d._isOnline ? 'ONLINE' : 'OFFLINE',
                     d.device_type,
                     d.os_name,
