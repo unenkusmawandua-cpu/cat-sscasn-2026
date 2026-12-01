@@ -2678,26 +2678,78 @@
             }
         }
 
+            .ematerai-cards-grid {
+                display: grid;
+                grid-template-columns: repeat(auto-fit, minmax(min(100%, 340px), 1fr));
+                gap: 10px;
+                width: 100%;
+            }
+            @media (max-width: 768px) {
+                .modal-overlay-panduan {
+                    padding: 10px !important;
+                }
+                .modal-panduan-box {
+                    width: 100% !important;
+                    max-width: 100% !important;
+                    max-height: 92vh !important;
+                    border-radius: 14px !important;
+                    margin: 0 !important;
+                    box-sizing: border-box !important;
+                    overflow-x: hidden !important;
+                }
+                .modal-panduan-header {
+                    padding: 12px 14px !important;
+                    gap: 10px;
+                }
+                .modal-panduan-title {
+                    font-size: 13.5px !important;
+                    line-height: 1.35;
+                    min-width: 0;
+                }
+                .modal-panduan-close {
+                    flex-shrink: 0;
+                }
+                .modal-panduan-body {
+                    padding: 14px !important;
+                    width: 100% !important;
+                    box-sizing: border-box !important;
+                    overflow-x: hidden !important;
+                }
+                .ematerai-cards-grid {
+                    grid-template-columns: minmax(0, 1fr) !important;
+                    gap: 10px !important;
+                }
+                .ematerai-card {
+                    flex-direction: column !important;
+                    align-items: stretch !important;
+                    justify-content: flex-start !important;
+                    gap: 10px !important;
+                    padding: 12px !important;
+                    width: 100% !important;
+                    box-sizing: border-box !important;
+                    grid-column: auto !important;
+                }
+                .ematerai-card-info {
+                    width: 100% !important;
+                    min-width: 0 !important;
+                    flex: none !important;
+                }
+                .ematerai-card-btn {
+                    width: 100% !important;
+                    display: flex !important;
+                    text-align: center !important;
+                    justify-content: center !important;
+                    align-items: center !important;
+                    padding: 9px 12px !important;
+                    box-sizing: border-box !important;
+                }
+            }
         @media (max-width: 640px) {
             .gov-header {
                 padding: 10px 12px;
             }
             .gov-nav-right {
                 gap: 6px;
-            }
-            .modal-panduan-box {
-                max-height: 94vh;
-                border-radius: 14px;
-                margin: 8px;
-            }
-            .modal-panduan-header {
-                padding: 14px 16px;
-            }
-            .modal-panduan-title {
-                font-size: 13.5px;
-            }
-            .modal-panduan-body {
-                padding: 16px 12px;
             }
             .panduan-step-card {
                 padding: 12px 10px;
@@ -12925,81 +12977,81 @@
                     Untuk pendaftaran SSCASN BKN, Surat Lamaran &amp; Surat Pernyataan wajib dibubuhi <strong>E-Materai Resmi Rp10.000</strong>. Berikut 5 kanal distributor resmi berlisensi Peruri paling terpercaya:
                 </p>
 
-                <!-- Compact 2-Column Grid (Tanpa Harus Scroll) -->
-                <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(360px, 1fr)); gap: 10px;">
+                <!-- Compact 2-Column Grid (Responsif Desktop & HP) -->
+                <div class="ematerai-cards-grid">
                     <!-- 1. Meterai-Elektronik.com -->
-                    <div style="background:#F8FAFC; border:1px solid #E2E8F0; border-radius:10px; padding:10px 14px; display:flex; justify-content:space-between; align-items:center; gap:10px;">
-                        <div style="display:flex; align-items:center; gap:10px;">
+                    <div class="ematerai-card" style="background:#F8FAFC; border:1px solid #E2E8F0; border-radius:10px; padding:10px 14px; display:flex; justify-content:space-between; align-items:center; gap:10px; min-width:0;">
+                        <div class="ematerai-card-info" style="display:flex; align-items:center; gap:10px; min-width:0;">
                             <div style="width:34px; height:34px; min-width:34px; border-radius:8px; background:#EFF6FF; color:#1D4ED8; font-size:15px; display:flex; align-items:center; justify-content:center; font-weight:800; border:1px solid #DBEAFE;">1</div>
-                            <div>
-                                <div style="display:flex; align-items:center; gap:6px;">
-                                    <span style="font-size:13.5px; font-weight:800; color:#0F172A;">Meterai-Elektronik.com</span>
-                                    <span style="background:#DCFCE7; color:#166534; font-size:10px; font-weight:800; padding:1px 6px; border-radius:4px;">Utama Peruri</span>
+                            <div style="min-width:0;">
+                                <div style="display:flex; align-items:center; gap:6px; flex-wrap:wrap;">
+                                    <span style="font-size:13.5px; font-weight:800; color:#0F172A; word-break:break-word;">Meterai-Elektronik.com</span>
+                                    <span style="background:#DCFCE7; color:#166534; font-size:10px; font-weight:800; padding:1px 6px; border-radius:4px; white-space:nowrap;">Utama Peruri</span>
                                 </div>
                                 <div style="font-size:11px; color:#64748B;">Portal Utama Perum PERURI &amp; SSCASN BKN</div>
                             </div>
                         </div>
-                        <a href="https://www.meterai-elektronik.com" target="_blank" rel="noopener noreferrer" style="background:#0284C7; color:white; padding:6px 12px; border-radius:6px; font-size:11.5px; font-weight:700; text-decoration:none; white-space:nowrap;">Kunjungi ↗</a>
+                        <a href="https://www.meterai-elektronik.com" target="_blank" rel="noopener noreferrer" class="ematerai-card-btn" style="background:#0284C7; color:white; padding:6px 12px; border-radius:6px; font-size:11.5px; font-weight:700; text-decoration:none; white-space:nowrap; flex-shrink:0;">Kunjungi ↗</a>
                     </div>
 
                     <!-- 2. Pos Digi (PT Pos Indonesia) -->
-                    <div style="background:#F8FAFC; border:1px solid #E2E8F0; border-radius:10px; padding:10px 14px; display:flex; justify-content:space-between; align-items:center; gap:10px;">
-                        <div style="display:flex; align-items:center; gap:10px;">
+                    <div class="ematerai-card" style="background:#F8FAFC; border:1px solid #E2E8F0; border-radius:10px; padding:10px 14px; display:flex; justify-content:space-between; align-items:center; gap:10px; min-width:0;">
+                        <div class="ematerai-card-info" style="display:flex; align-items:center; gap:10px; min-width:0;">
                             <div style="width:34px; height:34px; min-width:34px; border-radius:8px; background:#FEF3C7; color:#B45309; font-size:15px; display:flex; align-items:center; justify-content:center; font-weight:800; border:1px solid #FDE68A;">2</div>
-                            <div>
-                                <div style="display:flex; align-items:center; gap:6px;">
-                                    <span style="font-size:13.5px; font-weight:800; color:#0F172A;">POS DIGI (Pos Indonesia)</span>
-                                    <span style="background:#FEF3C7; color:#B45309; font-size:10px; font-weight:800; padding:1px 6px; border-radius:4px;">BUMN Resmi</span>
+                            <div style="min-width:0;">
+                                <div style="display:flex; align-items:center; gap:6px; flex-wrap:wrap;">
+                                    <span style="font-size:13.5px; font-weight:800; color:#0F172A; word-break:break-word;">POS DIGI (Pos Indonesia)</span>
+                                    <span style="background:#FEF3C7; color:#B45309; font-size:10px; font-weight:800; padding:1px 6px; border-radius:4px; white-space:nowrap;">BUMN Resmi</span>
                                 </div>
                                 <div style="font-size:11px; color:#64748B;">Kanal BUMN PT Pos Indonesia - Cepat &amp; Stabil</div>
                             </div>
                         </div>
-                        <a href="https://emeterai.posdigi.co.id" target="_blank" rel="noopener noreferrer" style="background:#D97706; color:white; padding:6px 12px; border-radius:6px; font-size:11.5px; font-weight:700; text-decoration:none; white-space:nowrap;">Kunjungi ↗</a>
+                        <a href="https://emeterai.posdigi.co.id" target="_blank" rel="noopener noreferrer" class="ematerai-card-btn" style="background:#D97706; color:white; padding:6px 12px; border-radius:6px; font-size:11.5px; font-weight:700; text-decoration:none; white-space:nowrap; flex-shrink:0;">Kunjungi ↗</a>
                     </div>
 
                     <!-- 3. Skill Academy (Ruangguru) -->
-                    <div style="background:#F8FAFC; border:1px solid #E2E8F0; border-radius:10px; padding:10px 14px; display:flex; justify-content:space-between; align-items:center; gap:10px;">
-                        <div style="display:flex; align-items:center; gap:10px;">
+                    <div class="ematerai-card" style="background:#F8FAFC; border:1px solid #E2E8F0; border-radius:10px; padding:10px 14px; display:flex; justify-content:space-between; align-items:center; gap:10px; min-width:0;">
+                        <div class="ematerai-card-info" style="display:flex; align-items:center; gap:10px; min-width:0;">
                             <div style="width:34px; height:34px; min-width:34px; border-radius:8px; background:#ECFCCB; color:#4D7C0F; font-size:15px; display:flex; align-items:center; justify-content:center; font-weight:800; border:1px solid #D9F99D;">3</div>
-                            <div>
-                                <div style="display:flex; align-items:center; gap:6px;">
-                                    <span style="font-size:13.5px; font-weight:800; color:#0F172A;">Skill Academy (Ruangguru)</span>
-                                    <span style="background:#ECFCCB; color:#4D7C0F; font-size:10px; font-weight:800; padding:1px 6px; border-radius:4px;">Mitra Cepat</span>
+                            <div style="min-width:0;">
+                                <div style="display:flex; align-items:center; gap:6px; flex-wrap:wrap;">
+                                    <span style="font-size:13.5px; font-weight:800; color:#0F172A; word-break:break-word;">Skill Academy (Ruangguru)</span>
+                                    <span style="background:#ECFCCB; color:#4D7C0F; font-size:10px; font-weight:800; padding:1px 6px; border-radius:4px; white-space:nowrap;">Mitra Cepat</span>
                                 </div>
                                 <div style="font-size:11px; color:#64748B;">Mitra Resmi Peruri dengan Pembayaran QRIS</div>
                             </div>
                         </div>
-                        <a href="https://skillacademy.com/e-materai" target="_blank" rel="noopener noreferrer" style="background:#16A34A; color:white; padding:6px 12px; border-radius:6px; font-size:11.5px; font-weight:700; text-decoration:none; white-space:nowrap;">Kunjungi ↗</a>
+                        <a href="https://skillacademy.com/e-materai" target="_blank" rel="noopener noreferrer" class="ematerai-card-btn" style="background:#16A34A; color:white; padding:6px 12px; border-radius:6px; font-size:11.5px; font-weight:700; text-decoration:none; white-space:nowrap; flex-shrink:0;">Kunjungi ↗</a>
                     </div>
 
                     <!-- 4. Materai.ID -->
-                    <div style="background:#F8FAFC; border:1px solid #E2E8F0; border-radius:10px; padding:10px 14px; display:flex; justify-content:space-between; align-items:center; gap:10px;">
-                        <div style="display:flex; align-items:center; gap:10px;">
+                    <div class="ematerai-card" style="background:#F8FAFC; border:1px solid #E2E8F0; border-radius:10px; padding:10px 14px; display:flex; justify-content:space-between; align-items:center; gap:10px; min-width:0;">
+                        <div class="ematerai-card-info" style="display:flex; align-items:center; gap:10px; min-width:0;">
                             <div style="width:34px; height:34px; min-width:34px; border-radius:8px; background:#EDE9FE; color:#6D28D9; font-size:15px; display:flex; align-items:center; justify-content:center; font-weight:800; border:1px solid #DDD6FE;">4</div>
-                            <div>
-                                <div style="display:flex; align-items:center; gap:6px;">
-                                    <span style="font-size:13.5px; font-weight:800; color:#0F172A;">Materai.ID</span>
-                                    <span style="background:#EDE9FE; color:#6D28D9; font-size:10px; font-weight:800; padding:1px 6px; border-radius:4px;">Distributor</span>
+                            <div style="min-width:0;">
+                                <div style="display:flex; align-items:center; gap:6px; flex-wrap:wrap;">
+                                    <span style="font-size:13.5px; font-weight:800; color:#0F172A; word-break:break-word;">Materai.ID</span>
+                                    <span style="background:#EDE9FE; color:#6D28D9; font-size:10px; font-weight:800; padding:1px 6px; border-radius:4px; white-space:nowrap;">Distributor</span>
                                 </div>
                                 <div style="font-size:11px; color:#64748B;">Distributor Resmi Berlisensi Validasi Format BKN</div>
                             </div>
                         </div>
-                        <a href="https://materai.id" target="_blank" rel="noopener noreferrer" style="background:#7C3AED; color:white; padding:6px 12px; border-radius:6px; font-size:11.5px; font-weight:700; text-decoration:none; white-space:nowrap;">Kunjungi ↗</a>
+                        <a href="https://materai.id" target="_blank" rel="noopener noreferrer" class="ematerai-card-btn" style="background:#7C3AED; color:white; padding:6px 12px; border-radius:6px; font-size:11.5px; font-weight:700; text-decoration:none; white-space:nowrap; flex-shrink:0;">Kunjungi ↗</a>
                     </div>
 
                     <!-- 5. Toko Gramedia Digital -->
-                    <div style="background:#F8FAFC; border:1px solid #E2E8F0; border-radius:10px; padding:10px 14px; display:flex; justify-content:space-between; align-items:center; gap:10px; grid-column: 1 / -1;">
-                        <div style="display:flex; align-items:center; gap:10px;">
+                    <div class="ematerai-card" style="background:#F8FAFC; border:1px solid #E2E8F0; border-radius:10px; padding:10px 14px; display:flex; justify-content:space-between; align-items:center; gap:10px; grid-column: 1 / -1; min-width:0;">
+                        <div class="ematerai-card-info" style="display:flex; align-items:center; gap:10px; min-width:0;">
                             <div style="width:34px; height:34px; min-width:34px; border-radius:8px; background:#FCE7F3; color:#BE185D; font-size:15px; display:flex; align-items:center; justify-content:center; font-weight:800; border:1px solid #FBCFE8;">5</div>
-                            <div>
-                                <div style="display:flex; align-items:center; gap:6px;">
-                                    <span style="font-size:13.5px; font-weight:800; color:#0F172A;">Toko Gramedia Digital</span>
-                                    <span style="background:#FCE7F3; color:#BE185D; font-size:10px; font-weight:800; padding:1px 6px; border-radius:4px;">Retail Terverifikasi</span>
+                            <div style="min-width:0;">
+                                <div style="display:flex; align-items:center; gap:6px; flex-wrap:wrap;">
+                                    <span style="font-size:13.5px; font-weight:800; color:#0F172A; word-break:break-word;">Toko Gramedia Digital</span>
+                                    <span style="background:#FCE7F3; color:#BE185D; font-size:10px; font-weight:800; padding:1px 6px; border-radius:4px; white-space:nowrap;">Retail Terverifikasi</span>
                                 </div>
                                 <div style="font-size:11px; color:#64748B;">Layanan e-Meterai resmi jaringan Gramedia Digital bekerjasama dengan Peruri</div>
                             </div>
                         </div>
-                        <a href="https://tokogramedia.com/e-meterai" target="_blank" rel="noopener noreferrer" style="background:#DB2777; color:white; padding:6px 12px; border-radius:6px; font-size:11.5px; font-weight:700; text-decoration:none; white-space:nowrap;">Kunjungi ↗</a>
+                        <a href="https://tokogramedia.com/e-meterai" target="_blank" rel="noopener noreferrer" class="ematerai-card-btn" style="background:#DB2777; color:white; padding:6px 12px; border-radius:6px; font-size:11.5px; font-weight:700; text-decoration:none; white-space:nowrap; flex-shrink:0;">Kunjungi ↗</a>
                     </div>
                 </div>
 
@@ -13300,7 +13352,7 @@
                 </div>
 
                 <!-- TAB 1: TIU -->
-                <div id="panelRumusTIU" style="display: grid; grid-template-columns: repeat(auto-fit, minmax(340px, 1fr)); gap: 12px; font-size: 12.5px; color: #1E293B;">
+                <div id="panelRumusTIU" style="display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 320px), 1fr)); gap: 12px; font-size: 12.5px; color: #1E293B;">
                     <div style="background:#F8FAFC; border:1px solid #E2E8F0; border-radius:12px; padding:12px 14px;">
                         <div style="font-weight:800; color:#0284C7; margin-bottom:6px;">1. Pecahan Istimewa & Trik Desimal</div>
                         <div>• <b>KABATAKU:</b> Kurung → Pangkat → Kali/Bagi (kiri ke kanan) → Tambah/Kurang.</div>
@@ -13341,7 +13393,7 @@
                 </div>
 
                 <!-- TAB 2: TWK -->
-                <div id="panelRumusTWK" style="display: none; grid-template-columns: repeat(auto-fit, minmax(340px, 1fr)); gap: 12px; font-size: 12.5px; color: #1E293B;">
+                <div id="panelRumusTWK" style="display: none; grid-template-columns: repeat(auto-fit, minmax(min(100%, 320px), 1fr)); gap: 12px; font-size: 12.5px; color: #1E293B;">
                     <div style="background:#F8FAFC; border:1px solid #E2E8F0; border-radius:12px; padding:12px 14px;">
                         <div style="font-weight:800; color:#0284C7; margin-bottom:6px;">1. Bedah 5 Sila Pancasila (Implementasi)</div>
                         <div>• <b>Sila 1:</b> Toleransi umat beragama, kebebasan ibadah, anti-pemaksaan keyakinan.</div>
@@ -13370,7 +13422,7 @@
                 </div>
 
                 <!-- TAB 3: TKP -->
-                <div id="panelRumusTKP" style="display: none; grid-template-columns: repeat(auto-fit, minmax(340px, 1fr)); gap: 12px; font-size: 12.5px; color: #1E293B;">
+                <div id="panelRumusTKP" style="display: none; grid-template-columns: repeat(auto-fit, minmax(min(100%, 320px), 1fr)); gap: 12px; font-size: 12.5px; color: #1E293B;">
                     <div style="background:#F0FDF4; border:1px solid #BBF7D0; border-radius:12px; padding:12px 14px;">
                         <div style="font-weight:800; color:#15803D; margin-bottom:4px;">1. Pelayanan Publik</div>
                         <div><b>Kata Kunci Skor 5:</b> Sopan, empatik, cepat, responsif, transparan, adil tanpa diskriminasi, dan <b>memberi solusi konkret sesuai SOP</b> (tolak pungli/jalan pintas ilegal).</div>
