@@ -3563,9 +3563,6 @@
                             <input type="password" name="fake_login_pw_x" tabindex="-1" autocomplete="current-password">
                         </div>
 
-                        <!-- Live Database Check & Cached Account Suggestions (Form tetap kosong) -->
-                        <div id="loginDbAccountSuggestionsBox" style="display:none; margin-bottom:14px; padding:10px 12px; border-radius:10px; border:1px solid #E2E8F0; background:#F8FAFC; font-size:12px; color:#475569;"></div>
-
                         <!-- Username / Email -->
                         <div class="input-group-item">
                             <label class="input-group-label" for="loginUsername">
@@ -3636,18 +3633,10 @@
                                 <span id="simTrialStatusBadge" style="font-size:10.5px; font-weight:800; padding:2px 8px; border-radius:999px; background:#DCFCE7; color:#15803D;">● Tersedia 1x</span>
                             </div>
 
-                            <div style="background:#FFFFFF; border:1px solid #DBEAFE; border-radius:8px; padding:8px 10px; font-size:12px; color:#1E293B; display:flex; flex-wrap:wrap; gap:10px; justify-content:space-between; margin-bottom:8px;">
+                            <div style="background:#FFFFFF; border:1px solid #DBEAFE; border-radius:8px; padding:8px 10px; font-size:12px; color:#1E293B; display:flex; flex-wrap:wrap; gap:10px; justify-content:space-between; margin-bottom:10px;">
                                 <span>Username: <strong style="font-family:var(--font-mono); color:#1D4ED8;">simulasi</strong></span>
                                 <span>Password: <strong style="font-family:var(--font-mono); color:#1D4ED8;">Simulasi2026</strong></span>
                             </div>
-
-                            <div id="simTrialDeviceMeta" style="font-size:11px; font-family:var(--font-mono); color:#475569; margin-bottom:6px; word-break:break-word;">
-                                🖥️ Membaca IP &amp; Virtual MAC perangkat dari cache...
-                            </div>
-
-                            <p id="simTrialPolicyText" style="font-size:11.5px; color:#334155; line-height:1.45; margin:0 0 10px 0;">
-                                Fasilitas ini hanya dapat digunakan <strong>1 kali</strong> per IP/MAC Device yang terbaca otomatis dari cache browser. Untuk penggunaan ke-2 kalinya, Anda wajib mendaftar akun Simulator CAT.
-                            </p>
 
                             <button type="button" id="btnStartSimulationTrial" onclick="activateSimulationTrialMode()" style="width:100%; padding:10px 14px; border:none; border-radius:9px; background:#0284C7; color:#FFFFFF; font-size:13px; font-weight:800; cursor:pointer; display:flex; align-items:center; justify-content:center; gap:6px;">
                                 <span>🧪 Masuk Mode Akun Simulasi (1x Pakai)</span>
@@ -10041,31 +10030,13 @@
             }
         }
 
-        function selectLoginCachedSuggestion(usernameVal) {
-            const uEl = document.getElementById('loginUsername');
-            const pEl = document.getElementById('loginPassword');
-            if (uEl) {
-                uEl.removeAttribute('readonly');
-                uEl.value = usernameVal || '';
-            }
-            checkLoginFormValidity();
-            if (pEl) {
-                pEl.removeAttribute('readonly');
-                pEl.focus();
-            }
-        }
-
         async function checkLoginDatabaseAndRenderSuggestions() {
-            const box = document.getElementById('loginDbAccountSuggestionsBox');
             const dl = document.getElementById('dlLoginCachedAccounts');
-            if (!box) return;
 
             // Pastikan form selalu tetap kosong saat pengecekan DB dimulai
             const activeId = document.activeElement ? document.activeElement.id : '';
             if (!activeId.startsWith('login')) clearLoginForm(true);
 
-            box.style.display = 'none';
-            box.innerHTML = '';
             if (dl) dl.innerHTML = '';
 
             let dbAccounts = [];
@@ -10099,8 +10070,6 @@
                     pendingVerification = null;
 
                     if (dl) dl.innerHTML = '';
-                    box.style.display = 'none';
-                    box.innerHTML = '';
                     return;
                 }
 
@@ -10136,54 +10105,22 @@
                 });
                 localStorage.setItem('cat_registered_users', JSON.stringify(registeredAccounts));
 
-                renderLoginSuggestionChips(box, dl, validCached, dbAccounts.length);
+                renderLoginSuggestionChips(dl, validCached);
                 return;
             }
 
             // Fallback mode lokal/offline
             const localCached = getCachedLoginSuggestions();
-            if (localCached.length === 0) {
-                box.style.display = 'none';
-                box.innerHTML = '';
-                return;
-            }
-            renderLoginSuggestionChips(box, dl, localCached, localCached.length);
+            renderLoginSuggestionChips(dl, localCached);
         }
 
-        function renderLoginSuggestionChips(box, dl, cachedList, dbCount) {
-            if (dl) {
-                dl.innerHTML = cachedList.map(acc => {
-                    const uSafe = escapeDevHtml(acc.username || '');
-                    const eSafe = escapeDevHtml(acc.email || '');
-                    return `<option value="${uSafe}">${uSafe}${eSafe ? ' (' + eSafe + ')' : ''}</option>`;
-                }).join('');
-            }
-
-            if (cachedList.length === 0) {
-                box.style.display = 'none';
-                box.innerHTML = '';
-                return;
-            }
-
-            box.style.display = 'block';
-            box.style.background = '#F0F9FF';
-            box.style.borderColor = '#BAE6FD';
-            box.style.color = '#0369A1';
-
-            const chipsHtml = cachedList.slice(0, 5).map(acc => {
-                const uEsc = escapeDevHtml(acc.username || acc.email);
-                const eEsc = escapeDevHtml(acc.email || '');
-                const jsArg = JSON.stringify(acc.username || acc.email || '').replace(/"/g, '&quot;');
-                return `<button type="button" onclick="selectLoginCachedSuggestion(${jsArg})" style="display:inline-flex; align-items:center; gap:5px; padding:4px 10px; border-radius:999px; border:1px solid #93C5FD; background:#FFFFFF; color:#1D4ED8; font-size:11.5px; font-weight:700; cursor:pointer;" title="Klik untuk mengisi username (form tetap aman &amp; password diketik manual)"><span>👤</span><span>${uEsc}</span>${eEsc ? `<span style="color:#64748B; font-weight:500;">(${eEsc})</span>` : ''}</button>`;
+        function renderLoginSuggestionChips(dl, cachedList) {
+            if (!dl) return;
+            dl.innerHTML = (cachedList || []).map(acc => {
+                const uSafe = escapeDevHtml(acc.username || '');
+                const eSafe = escapeDevHtml(acc.email || '');
+                return `<option value="${uSafe}">${uSafe}${eSafe ? ' (' + eSafe + ')' : ''}</option>`;
             }).join('');
-
-            box.innerHTML = `
-                <div style="font-weight:700; margin-bottom:6px; display:flex; align-items:center; gap:6px; flex-wrap:wrap;">
-                    <span>💾</span>
-                    <span>Terdeteksi ${dbCount} akun di database • Saran akun tersimpan di cache (klik untuk isi username):</span>
-                </div>
-                <div style="display:flex; flex-wrap:wrap; gap:6px;">${chipsHtml}</div>
-            `;
         }
 
         const SIMULATION_MODE_ACCOUNT = {
@@ -10336,17 +10273,10 @@
         async function renderSimulationTrialCard() {
             const card = document.getElementById('simulationTrialModeCard');
             const badge = document.getElementById('simTrialStatusBadge');
-            const meta = document.getElementById('simTrialDeviceMeta');
-            const policy = document.getElementById('simTrialPolicyText');
             const btn = document.getElementById('btnStartSimulationTrial');
             if (!card) return;
 
             const cacheCheck = getSimulationTrialCacheRecord();
-            const sig = cacheCheck.sig;
-
-            if (meta) {
-                meta.textContent = `🖥️ Device: ${sig.deviceId || 'Menunggu...'} • Virtual MAC: ${sig.virtualMac || '-'} • IP: ${sig.ipAddress || '-'}`;
-            }
 
             let isUsed = cacheCheck.matched;
             if (!isUsed) {
@@ -10362,10 +10292,6 @@
                     badge.style.color = '#991B1B';
                     badge.textContent = '🔒 Sudah Terpakai (1/1)';
                 }
-                if (policy) {
-                    policy.style.color = '#7F1D1D';
-                    policy.innerHTML = '🚫 Mode Akun Simulasi sudah pernah dipakai <strong>1 kali</strong> pada IP / Virtual MAC perangkat ini. Untuk penggunaan ke-2 kalinya, silakan daftar akun Simulator CAT baru.';
-                }
                 if (btn) {
                     btn.style.background = '#DC2626';
                     btn.onclick = () => navigateTo('viewRegister');
@@ -10378,10 +10304,6 @@
                     badge.style.background = '#DCFCE7';
                     badge.style.color = '#15803D';
                     badge.textContent = '● Tersedia 1x';
-                }
-                if (policy) {
-                    policy.style.color = '#334155';
-                    policy.innerHTML = 'Fasilitas ini hanya dapat digunakan <strong>1 kali</strong> per IP/MAC Device yang terbaca otomatis dari cache browser. Untuk penggunaan ke-2 kalinya, Anda wajib mendaftar akun Simulator CAT.';
                 }
                 if (btn) {
                     btn.style.background = '#0284C7';
