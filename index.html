@@ -3620,9 +3620,6 @@
                             <span>Masuk & Mulai Simulasi Ujian</span>
                             <span>→</span>
                         </button>
-                        <div id="loginFormRequirementHint" style="font-size:11.5px; color:#94a3b8; text-align:center; margin-top:8px; font-weight:600; line-height:1.4;">
-                            🔒 Masukkan username/email, password, dan jawaban captcha yang benar untuk masuk.
-                        </div>
 
                         <div class="auth-switch-link-box">
                             <span id="textNoAccount">Belum memiliki akun?</span>
@@ -4385,7 +4382,7 @@
                         <input type="text" id="devEmailJsTemplateId" class="field-input-iconic" style="padding-left:10px; font-size:11.5px; font-family:var(--font-mono);" placeholder="EmailJS Template ID (opsional)">
                         <input type="text" id="devEmailJsPublicKey" class="field-input-iconic" style="padding-left:10px; font-size:11.5px; font-family:var(--font-mono);" placeholder="EmailJS Public Key (opsional)">
                     </div>
-                    <div style="display:flex; flex-wrap:wrap; gap:8px;">
+                    <div style="display:flex; flex-wrap:wrap; gap:8px; margin-bottom:12px;">
                         <button type="button" onclick="saveEmailTransportConfig()" style="padding:8px 13px; background:#0284C7; color:#FFFFFF; border:none; border-radius:8px; font-size:12px; font-weight:700; cursor:pointer;">
                             💾 Simpan Pengaturan Email
                         </button>
@@ -4395,6 +4392,11 @@
                         <button type="button" onclick="openSimulatedEmailModal()" style="padding:8px 13px; background:#FFFFFF; color:#334155; border:1px solid #CBD5E1; border-radius:8px; font-size:12px; font-weight:700; cursor:pointer;">
                             👁️ Pratinjau Desain Email
                         </button>
+                    </div>
+                    <div style="background:#FFFBEB; border:1px solid #FDE68A; border-radius:8px; padding:10px 12px; font-size:11.5px; color:#92400E; line-height:1.55;">
+                        <strong>⚠️ Agar tombol di email tidak mentok ke <code>localhost</code> &amp; menampilkan Kode OTP resmi:</strong><br>
+                        1. Buka <strong>Supabase Dashboard → Authentication → URL Configuration</strong>: ubah <em>Site URL</em> menjadi <code>https://cat-sscasn-2026.vercel.app</code> &amp; tambahkan <code>https://cat-sscasn-2026.vercel.app/**</code> di <em>Redirect URLs</em>.<br>
+                        2. Buka <strong>Authentication → Email Templates</strong> (<em>Confirm signup</em> &amp; <em>Magic Link</em>): klik tombol <strong>Salin Template HTML Email</strong> di atas lalu tempelkan ke kedua template agar email menampilkan kode 6 digit <code>{{ .Token }}</code> &amp; tombol langsung ke halaman input OTP Simulasi CPNS.
                     </div>
                 </div>
             </div>
@@ -8990,6 +8992,7 @@
             if (typeof DeviceMonitor !== 'undefined') {
                 DeviceMonitor.init();
             }
+            handleIncomingEmailVerificationRedirect();
 
             // Real-time listeners for registration validation & password strength
             const syncRegField = (id) => {
@@ -9145,7 +9148,6 @@
 
         function checkLoginFormValidity() {
             const btnLogin = document.getElementById('btnSubmitLogin');
-            const hintEl = document.getElementById('loginFormRequirementHint');
             if (!btnLogin) return;
 
             const userInput = document.getElementById('loginUsername') ? document.getElementById('loginUsername').value.trim() : '';
@@ -9163,26 +9165,8 @@
             // Tombol selalu dapat diklik agar interaktif dan memberikan respon jelas
             btnLogin.removeAttribute('disabled');
             btnLogin.style.cursor = 'pointer';
-
-            if (hintEl) {
-                if (allValid) {
-                    btnLogin.style.opacity = '1';
-                    btnLogin.style.background = '#0284C7';
-                    hintEl.style.display = 'block';
-                    hintEl.style.color = '#10B981';
-                    hintEl.innerHTML = '✓ Kredensial & Captcha terisi benar. Siap masuk!';
-                } else {
-                    btnLogin.style.opacity = '0.9';
-                    hintEl.style.display = 'block';
-                    let pending = [];
-                    if (!isUserFilled) pending.push("Username/Email");
-                    if (!isPassFilled) pending.push("Password");
-                    if (!isCaptchaCorrect) pending.push("Hitungan Captcha benar");
-
-                    hintEl.style.color = '#f59e0b';
-                    hintEl.innerHTML = 'ℹ️ Masukkan ' + pending.join(' • ') + ' untuk masuk simulasi ujian.';
-                }
-            }
+            btnLogin.style.opacity = allValid ? '1' : '0.9';
+            btnLogin.style.background = allValid ? '#0284C7' : '';
         }
 
         function generateLoginCaptcha() {
@@ -9343,12 +9327,23 @@
             if (otpField) setTimeout(() => otpField.focus(), 180);
         }
 
+        function getOfficialPortalBaseUrl() {
+            const host = (window.location && window.location.hostname) ? window.location.hostname : '';
+            const isLocal = !host || host === 'localhost' || host === '127.0.0.1' || window.location.protocol === 'file:';
+            return isLocal
+                ? 'https://cat-sscasn-2026.vercel.app/'
+                : `${window.location.origin}${window.location.pathname || '/'}`;
+        }
+
         function buildOfficialSscasnEmailHtml({ username, email, otpCode, ipAddress, timestampStr, useSupabaseTokenPlaceholder = false }) {
             const safeUser = escapeDevHtml(String(username || 'PESERTA').toUpperCase());
             const safeEmail = escapeDevHtml(String(email || ''));
             const safeIp = escapeDevHtml(String(ipAddress || '-'));
             const safeTime = escapeDevHtml(String(timestampStr || ''));
             const otpTokenText = useSupabaseTokenPlaceholder ? '{{ .Token }}' : escapeDevHtml(String(otpCode || ''));
+            const portalVerifyLink = useSupabaseTokenPlaceholder
+                ? 'https://cat-sscasn-2026.vercel.app/?view=verify&amp;email={{ .Email }}'
+                : `${getOfficialPortalBaseUrl()}?view=verify&amp;email=${encodeURIComponent(String(email || ''))}`;
 
             return `<div style="font-family:Arial,Helvetica,sans-serif;max-width:620px;margin:0 auto;border:1px solid #E2E8F0;border-radius:14px;overflow:hidden;background:#FFFFFF;color:#334155;">
   <div style="background:#1E293B;color:#F8FAFC;padding:14px 20px;font-size:14px;font-weight:700;">📧 SSCASN BKN 2026 — Konfirmasi Pendaftaran &amp; Verifikasi Email</div>
@@ -9358,7 +9353,7 @@
   </div>
   <div style="padding:22px;font-size:13.5px;line-height:1.6;">
     <p>Yth. Calon Peserta Seleksi CPNS 2026,<br><strong>Sdr/i. ${safeUser}</strong>,</p>
-    <p>Terima kasih telah mendaftar pada <strong>Portal Simulasi CAT SSCASN BKN 2026</strong>. Masukkan kode verifikasi 6 digit di bawah ini pada halaman verifikasi Simulasi CAT untuk mengaktifkan akun dan memulai ujian.</p>
+    <p>Terima kasih telah mendaftar pada <strong>Portal Simulasi CAT SSCASN BKN 2026</strong>. Gunakan kode verifikasi 6 digit di bawah ini untuk mengaktifkan akun Anda di halaman Simulasi CAT CPNS.</p>
     <div style="background:#F1F5F9;border-radius:8px;padding:12px 14px;margin:14px 0;font-size:12.5px;">
       <div><strong>Username:</strong> ${safeUser}</div>
       <div><strong>Alamat Email:</strong> ${safeEmail}</div>
@@ -9369,7 +9364,11 @@
       <div style="font-size:12px;color:#64748B;margin-bottom:6px;">KODE VERIFIKASI (OTP) RESMI:</div>
       <div style="display:inline-block;background:#0B1E3B;color:#F59E0B;font-family:monospace;font-size:28px;font-weight:800;letter-spacing:8px;padding:10px 22px;border-radius:10px;">${otpTokenText}</div>
     </div>
-    <p style="font-size:12px;color:#64748B;">Salin kode OTP di atas ke kolom verifikasi di halaman <strong>Portal Simulasi CAT 2026</strong>. Jangan pernah membagikan kode OTP ini kepada siapapun.</p>
+    <div style="text-align:center;margin:22px 0;">
+      <a href="${portalVerifyLink}" style="display:inline-block;background:#1D4ED8;color:#FFFFFF;text-decoration:none;padding:13px 24px;border-radius:10px;font-size:14px;font-weight:800;">📝 BUKA HALAMAN INPUT KODE OTP SIMULASI CPNS</a>
+      <div style="font-size:11px;color:#64748B;margin-top:8px;">Klik tombol di atas untuk langsung menuju form pengisian kode OTP pada Portal Simulasi CAT 2026.</div>
+    </div>
+    <p style="font-size:11.5px;color:#64748B;border-top:1px solid #E2E8F0;padding-top:12px;"><strong>PERINGATAN KEAMANAN:</strong> Panitia Seleksi Nasional BKN tidak pernah meminta kata sandi atau biaya apapun. Jangan bagikan kode OTP ini kepada siapapun.</p>
   </div>
 </div>`;
         }
@@ -9431,13 +9430,15 @@
                 }
             }
 
-            // 3. Default: Supabase Auth OTP (mengirim token 6 digit ke email pengguna)
+            // 3. Default: Supabase Auth OTP (mengirim token 6 digit & redirect ke halaman input OTP Simulasi CPNS)
             if (supabaseClient) {
                 try {
+                    const verifyRedirectUrl = `${getOfficialPortalBaseUrl()}?view=verify&email=${encodeURIComponent(email)}`;
                     const { error } = await supabaseClient.auth.signInWithOtp({
                         email: email,
                         options: {
                             shouldCreateUser: true,
+                            emailRedirectTo: verifyRedirectUrl,
                             data: { username: username, app: 'CAT_SSCASN_2026' }
                         }
                     });
@@ -9525,78 +9526,251 @@
         }
 
         // --- 7. VERIFICATION PAGE LOGIC ---
+        let emailConfirmedViaSupabaseLink = false;
+
+        async function resolvePendingVerificationByEmail(targetEmail) {
+            const cleanEmail = String(targetEmail || '').trim().toLowerCase();
+            if (pendingVerification && (!cleanEmail || (pendingVerification.email || '').toLowerCase() === cleanEmail)) {
+                return pendingVerification;
+            }
+            if (!cleanEmail) return pendingVerification;
+
+            let found = (registeredAccounts || []).find(u => u.email && u.email.toLowerCase() === cleanEmail);
+            if (!found && supabaseClient) {
+                try {
+                    const { data } = await supabaseClient
+                        .from('cat_profiles')
+                        .select('*')
+                        .ilike('email', cleanEmail)
+                        .maybeSingle();
+                    if (data) {
+                        let resolvedPw = data.password || '';
+                        if (!resolvedPw && data.password_hash) {
+                            try { resolvedPw = atob(data.password_hash); } catch (_) { resolvedPw = ''; }
+                        }
+                        found = {
+                            id: data.id || 'USER_' + Date.now(),
+                            username: data.username || cleanEmail.split('@')[0],
+                            email: data.email || cleanEmail,
+                            password: resolvedPw,
+                            is_verified: Boolean(data.is_verified),
+                            otp_code: data.otp_code || ''
+                        };
+                    }
+                } catch (_) {}
+            }
+            if (!found) {
+                found = {
+                    id: 'USER_' + Date.now(),
+                    username: cleanEmail.split('@')[0],
+                    email: cleanEmail,
+                    is_verified: false,
+                    otp_code: ''
+                };
+            }
+            pendingVerification = found;
+            localStorage.setItem('cat_pending_verification', JSON.stringify(pendingVerification));
+            return pendingVerification;
+        }
+
+        async function finalizeAccountVerificationAndStart(targetUser) {
+            if (!targetUser) return;
+            targetUser.is_verified = true;
+            pendingVerification = targetUser;
+
+            const idx = registeredAccounts.findIndex(u =>
+                (u.username && targetUser.username && u.username.toLowerCase() === targetUser.username.toLowerCase()) ||
+                (u.email && targetUser.email && u.email.toLowerCase() === targetUser.email.toLowerCase())
+            );
+            if (idx !== -1) {
+                registeredAccounts[idx].is_verified = true;
+            } else {
+                registeredAccounts.push(targetUser);
+            }
+            localStorage.setItem('cat_registered_users', JSON.stringify(registeredAccounts));
+
+            if (supabaseClient) {
+                try {
+                    if (targetUser.email) {
+                        await supabaseClient.from('cat_profiles').update({ is_verified: true }).ilike('email', targetUser.email);
+                    } else if (targetUser.username) {
+                        await supabaseClient.from('cat_profiles').update({ is_verified: true }).match({ username: targetUser.username });
+                    }
+                } catch (err) {
+                    console.warn("Supabase update error:", err);
+                }
+            }
+
+            const badge = document.getElementById('badgeVerifyStatus');
+            if (badge) {
+                badge.textContent = "✅ Terverifikasi (Active)";
+                badge.style.color = "#15803D";
+                badge.style.background = "#DCFCE7";
+            }
+
+            const succBox = document.getElementById('verifySuccessBox');
+            if (succBox) succBox.style.display = 'block';
+
+            currentUser = targetUser;
+            saveAccountToLoginCache(currentUser.username, currentUser.email);
+            localStorage.setItem('cat_remembered_user', JSON.stringify({
+                username: currentUser.username,
+                email: currentUser.email
+            }));
+
+            showToast(`🎉 Akun ${currentUser.username} berhasil diverifikasi! Langsung memulai ujian simulasi CAT 110 soal...`, "success");
+            setTimeout(() => {
+                startExamSession();
+            }, 800);
+        }
+
+        async function handleIncomingEmailVerificationRedirect() {
+            try {
+                const searchParams = new URLSearchParams(window.location.search || '');
+                const hashParams = new URLSearchParams((window.location.hash || '').replace(/^#/, ''));
+
+                const viewParam = (searchParams.get('view') || '').toLowerCase();
+                const emailParam = (searchParams.get('email') || '').trim().toLowerCase();
+                const otpParam = (searchParams.get('otp') || searchParams.get('token') || '').trim();
+                const tokenHash = searchParams.get('token_hash') || '';
+                const typeParam = searchParams.get('type') || hashParams.get('type') || '';
+                const codeParam = searchParams.get('code') || '';
+                const accessToken = hashParams.get('access_token') || '';
+                const errDesc = searchParams.get('error_description') || hashParams.get('error_description') || '';
+
+                const isVerifyRedirect = viewParam === 'verify' || Boolean(tokenHash || codeParam || accessToken);
+                if (!isVerifyRedirect) return;
+
+                let resolvedEmail = emailParam;
+
+                // Proses token_hash atau PKCE code dari tautan konfirmasi Supabase Auth
+                if (supabaseClient && (tokenHash || codeParam || accessToken)) {
+                    try {
+                        if (tokenHash && typeParam) {
+                            const { data } = await supabaseClient.auth.verifyOtp({ token_hash: tokenHash, type: typeParam });
+                            if (data && data.user && data.user.email) {
+                                resolvedEmail = data.user.email.toLowerCase();
+                                emailConfirmedViaSupabaseLink = true;
+                            }
+                        } else if (codeParam && supabaseClient.auth.exchangeCodeForSession) {
+                            const { data } = await supabaseClient.auth.exchangeCodeForSession(codeParam);
+                            if (data && data.user && data.user.email) {
+                                resolvedEmail = data.user.email.toLowerCase();
+                                emailConfirmedViaSupabaseLink = true;
+                            }
+                        } else if (accessToken) {
+                            const { data } = await supabaseClient.auth.getUser(accessToken);
+                            if (data && data.user && data.user.email) {
+                                resolvedEmail = data.user.email.toLowerCase();
+                                emailConfirmedViaSupabaseLink = true;
+                            }
+                        }
+                    } catch (authEx) {
+                        console.warn("Auth callback notice:", authEx);
+                    }
+                }
+
+                const targetAcc = await resolvePendingVerificationByEmail(resolvedEmail);
+                const targetEl = document.getElementById('verifyTargetEmail');
+                if (targetEl && (resolvedEmail || (targetAcc && targetAcc.email))) {
+                    targetEl.textContent = resolvedEmail || targetAcc.email;
+                }
+
+                navigateTo('viewVerifyEmail');
+
+                const otpInput = document.getElementById('inputVerifyOtp');
+                if (otpInput) {
+                    otpInput.value = otpParam || '';
+                    setTimeout(() => otpInput.focus(), 200);
+                }
+
+                const banner = document.getElementById('verifyEmailDeliveryBanner');
+                if (banner) {
+                    if (errDesc) {
+                        banner.style.color = '#991B1B';
+                        banner.style.background = '#FEF2F2';
+                        banner.style.border = '1px solid #FECACA';
+                        banner.style.padding = '10px 12px';
+                        banner.style.borderRadius = '8px';
+                        banner.innerHTML = `⚠️ Tautan verifikasi melaporkan: <strong>${escapeDevHtml(errDesc)}</strong>. Silakan tekan <em>Kirim Ulang Kode ke Email</em> atau masukkan kode 6 digit terbaru.`;
+                    } else if (emailConfirmedViaSupabaseLink) {
+                        banner.style.color = '#065F46';
+                        banner.style.background = '#ECFDF5';
+                        banner.style.border = '1px solid #A7F3D0';
+                        banner.style.padding = '10px 12px';
+                        banner.style.borderRadius = '8px';
+                        banner.innerHTML = `✅ Email <strong>${escapeDevHtml(resolvedEmail || targetAcc?.email || '')}</strong> terkonfirmasi melalui tautan resmi! Masukkan kode OTP 6 digit di atas atau klik tombol di bawah untuk langsung masuk ujian:<div style="margin-top:8px;"><button type="button" onclick="confirmFromEmailLinkNow()" style="padding:8px 14px;background:#15803D;color:#FFFFFF;border:none;border-radius:8px;font-weight:800;font-size:12px;cursor:pointer;">🚀 Aktifkan &amp; Masuk Simulasi Ujian CAT</button></div>`;
+                    } else if (resolvedEmail || (targetAcc && targetAcc.email)) {
+                        const shown = escapeDevHtml(resolvedEmail || targetAcc.email);
+                        banner.style.color = '#1E40AF';
+                        banner.style.background = '#EFF6FF';
+                        banner.style.border = '1px solid #BFDBFE';
+                        banner.style.padding = '10px 12px';
+                        banner.style.borderRadius = '8px';
+                        banner.innerHTML = `📩 Silakan masukkan <strong>Kode OTP 6 digit</strong> yang dikirim ke <strong>${shown}</strong> pada kolom di atas untuk mengaktifkan akun Simulasi CAT.`;
+                    }
+                }
+
+                // Rapikan URL bar agar tidak meninggalkan token sensitif
+                if (window.history && window.history.replaceState) {
+                    const cleanUrl = `${window.location.pathname || '/'}?view=verify${resolvedEmail ? '&email=' + encodeURIComponent(resolvedEmail) : ''}`;
+                    window.history.replaceState({}, document.title, cleanUrl);
+                }
+            } catch (e) {
+                console.warn("handleIncomingEmailVerificationRedirect error:", e);
+            }
+        }
+
+        async function confirmFromEmailLinkNow() {
+            if (!emailConfirmedViaSupabaseLink) return;
+            const targetEmail = (document.getElementById('verifyTargetEmail')?.textContent || '').trim();
+            const acc = await resolvePendingVerificationByEmail(targetEmail);
+            await finalizeAccountVerificationAndStart(acc);
+        }
+
         async function handleVerifyOtpSubmit(e) {
             if (e && e.preventDefault) e.preventDefault();
 
-            const inputOtp = document.getElementById('inputVerifyOtp').value.trim();
-            if (!pendingVerification) {
+            const inputOtp = (document.getElementById('inputVerifyOtp')?.value || '').trim();
+            const targetEmailText = (document.getElementById('verifyTargetEmail')?.textContent || '').trim();
+            const searchEmail = new URLSearchParams(window.location.search || '').get('email') || '';
+
+            const acc = await resolvePendingVerificationByEmail(
+                (pendingVerification && pendingVerification.email) || searchEmail || (targetEmailText !== 'email@domain.com' ? targetEmailText : '')
+            );
+
+            if (!acc || !acc.email) {
                 showToast("❌ Tidak ada data akun yang sedang menunggu verifikasi.", "danger");
                 return;
             }
 
-            let isValidToken = (inputOtp === pendingVerification.otp_code);
+            let isValidToken = Boolean(acc.otp_code && inputOtp === acc.otp_code);
 
-            // Periksa juga validasi token dari Supabase Auth jika menggunakan token email sesungguhnya
-            if (!isValidToken && supabaseClient) {
-                try {
-                    const { data: supaVerify, error: supaErr } = await supabaseClient.auth.verifyOtp({
-                        email: pendingVerification.email,
-                        token: inputOtp,
-                        type: 'email'
-                    });
-                    if (supaVerify && !supaErr) {
-                        isValidToken = true;
+            if (!isValidToken && emailConfirmedViaSupabaseLink && !inputOtp) {
+                isValidToken = true;
+            }
+
+            // Validasi token OTP 6 digit ke Supabase Auth (mendukung tipe email, signup, maupun magiclink)
+            if (!isValidToken && supabaseClient && inputOtp) {
+                for (const otpType of ['email', 'signup', 'magiclink']) {
+                    try {
+                        const { data: supaVerify, error: supaErr } = await supabaseClient.auth.verifyOtp({
+                            email: acc.email,
+                            token: inputOtp,
+                            type: otpType
+                        });
+                        if (supaVerify && !supaErr) {
+                            isValidToken = true;
+                            break;
+                        }
+                    } catch (vErr) {
+                        console.warn(`Supabase verifyOtp (${otpType}) notice:`, vErr);
                     }
-                } catch(vErr) {
-                    console.warn("Supabase token verification check notice:", vErr);
                 }
             }
 
             if (isValidToken) {
-                pendingVerification.is_verified = true;
-                
-                const idx = registeredAccounts.findIndex(u => u.username === pendingVerification.username);
-                if (idx !== -1) {
-                    registeredAccounts[idx].is_verified = true;
-                    localStorage.setItem('cat_registered_users', JSON.stringify(registeredAccounts));
-                }
-
-                if (supabaseClient) {
-                    try {
-                        await supabaseClient.from('cat_profiles')
-                            .update({ is_verified: true })
-                            .match({ username: pendingVerification.username });
-                    } catch(err) {
-                        console.warn("Supabase update error:", err);
-                    }
-                }
-
-                const badge = document.getElementById('badgeVerifyStatus');
-                if (badge) {
-                    badge.textContent = "✅ Terverifikasi (Active)";
-                    badge.style.color = "#15803D";
-                    badge.style.background = "#DCFCE7";
-                }
-
-                const succBox = document.getElementById('verifySuccessBox');
-                if (succBox) succBox.style.display = 'block';
-
-                // USER REQUIREMENT:
-                // "perbaiki ketika sudah mendapatkan akun harusnya ke laman mengisi soal simulasi cat"
-                // Jangan lempar ke form login! Langsung loginkan dan mulai simulasi tes CAT 110 soal!
-                currentUser = pendingVerification;
-                saveAccountToLoginCache(currentUser.username, currentUser.email);
-                localStorage.setItem('cat_remembered_user', JSON.stringify({
-                    username: currentUser.username,
-                    email: currentUser.email
-                }));
-
-                showToast(`🎉 Akun ${currentUser.username} berhasil diverifikasi! Langsung memulai ujian simulasi CAT 110 soal...`, "success");
-
-                // Langsung luncurkan ujian simulasi CAT
-                setTimeout(() => {
-                    startExamSession();
-                }, 800);
+                await finalizeAccountVerificationAndStart(acc);
             } else {
                 showToast("❌ Kode verifikasi OTP tidak cocok atau kedaluwarsa. Periksa kotak masuk/spam email Anda.", "danger");
             }
@@ -9846,11 +10020,8 @@
             const activeId = document.activeElement ? document.activeElement.id : '';
             if (!activeId.startsWith('login')) clearLoginForm(true);
 
-            box.style.display = 'block';
-            box.style.background = '#F8FAFC';
-            box.style.borderColor = '#E2E8F0';
-            box.style.color = '#64748B';
-            box.innerHTML = '<span>⏳ Mengecek status akun terdaftar di database...</span>';
+            box.style.display = 'none';
+            box.innerHTML = '';
             if (dl) dl.innerHTML = '';
 
             let dbAccounts = [];
@@ -9884,10 +10055,8 @@
                     pendingVerification = null;
 
                     if (dl) dl.innerHTML = '';
-                    box.style.background = '#FFFBEB';
-                    box.style.borderColor = '#FDE68A';
-                    box.style.color = '#92400E';
-                    box.innerHTML = '📭 <strong>Database akun kosong:</strong> Belum ada akun terdaftar. Form login dikosongkan — silakan klik <strong>Daftar sekarang</strong>.';
+                    box.style.display = 'none';
+                    box.innerHTML = '';
                     return;
                 }
 
@@ -9930,10 +10099,8 @@
             // Fallback mode lokal/offline
             const localCached = getCachedLoginSuggestions();
             if (localCached.length === 0) {
-                box.style.background = '#FFFBEB';
-                box.style.borderColor = '#FDE68A';
-                box.style.color = '#92400E';
-                box.innerHTML = '📭 <strong>Belum ada akun tersimpan:</strong> Silakan klik <strong>Daftar sekarang</strong> untuk membuat akun baru.';
+                box.style.display = 'none';
+                box.innerHTML = '';
                 return;
             }
             renderLoginSuggestionChips(box, dl, localCached, localCached.length);
@@ -9948,14 +10115,16 @@
                 }).join('');
             }
 
+            if (cachedList.length === 0) {
+                box.style.display = 'none';
+                box.innerHTML = '';
+                return;
+            }
+
+            box.style.display = 'block';
             box.style.background = '#F0F9FF';
             box.style.borderColor = '#BAE6FD';
             box.style.color = '#0369A1';
-
-            if (cachedList.length === 0) {
-                box.innerHTML = `✅ Terdeteksi <strong>${dbCount} akun</strong> terdaftar di database. Belum ada riwayat saran cache di browser ini — silakan ketik username &amp; password secara manual.`;
-                return;
-            }
 
             const chipsHtml = cachedList.slice(0, 5).map(acc => {
                 const uEsc = escapeDevHtml(acc.username || acc.email);
