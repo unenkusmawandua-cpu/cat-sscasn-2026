@@ -3394,8 +3394,23 @@
                 <div class="sscasn-logo-slider-wrap">
                     <button type="button" class="sscasn-slider-btn" onclick="scrollAgencyLogos(-180)" aria-label="Geser Kiri" title="Sebelumnya">❮</button>
                     <div class="sscasn-logo-track" id="agencyLogoTrack">
-                        <div class="sscasn-logo-item active" id="logoBGN" onclick="filterByAgencyLogo('Badan Gizi Nasional', this)" title="Badan Gizi Nasional (BGN)">
+                        <div class="sscasn-logo-item" id="logoBGN" onclick="filterByAgencyLogo('Badan Gizi Nasional', this)" title="Badan Gizi Nasional (BGN)">
                             <img src="assets/logos/bgn.svg" alt="Badan Gizi Nasional" class="sscasn-logo-img">
+                        </div>
+                        <div class="sscasn-logo-item" id="logoBPS" onclick="filterByAgencyLogo('Badan Pusat Statistik', this)" title="Badan Pusat Statistik (BPS) - 7.285 Formasi">
+                            <img src="assets/logos/bps.svg" alt="Badan Pusat Statistik" class="sscasn-logo-img">
+                        </div>
+                        <div class="sscasn-logo-item" id="logoKemenkes" onclick="filterByAgencyLogo('Kementerian Kesehatan', this)" title="Kementerian Kesehatan RI - 12.612 Formasi">
+                            <img src="assets/logos/kemenkes.svg" alt="Kementerian Kesehatan" class="sscasn-logo-img">
+                        </div>
+                        <div class="sscasn-logo-item" id="logoKemendikdasmen" onclick="filterByAgencyLogo('Kementerian Pendidikan Dasar', this)" title="Kementerian Pendidikan Dasar dan Menengah - 3.187 Formasi">
+                            <img src="assets/logos/kemendikbud.svg" alt="Kemendikdasmen" class="sscasn-logo-img">
+                        </div>
+                        <div class="sscasn-logo-item" id="logoKemenag" onclick="filterByAgencyLogo('Kementerian Agama', this)" title="Kementerian Agama RI - 2.317+ Formasi">
+                            <img src="assets/logos/kemenag.svg" alt="Kementerian Agama" class="sscasn-logo-img">
+                        </div>
+                        <div class="sscasn-logo-item" id="logoBIN" onclick="filterByAgencyLogo('Badan Intelijen Negara', this)" title="Badan Intelijen Negara (BIN)">
+                            <img src="assets/logos/bin.svg" alt="Badan Intelijen Negara" class="sscasn-logo-img">
                         </div>
                         <div class="sscasn-logo-item" id="logoKemenkumham" onclick="filterByAgencyLogo('Kementerian Hukum', this)" title="Kementerian Hukum Republik Indonesia">
                             <img src="assets/logos/kemenkumham.svg" alt="Kementerian Hukum" class="sscasn-logo-img">
@@ -3495,7 +3510,7 @@
 
                 <!-- 5. Status Count Bar (Exact Match with SSCASN BKN) -->
                 <div class="sscasn-count-row-wrap" style="display: flex; align-items: center; gap: 10px; margin: 18px 0 16px 0;">
-                    <span class="sscasn-badge-total-pill">Total <strong id="formasiResultCount" style="margin: 0 4px;">20.200</strong> formasi</span>
+                    <span class="sscasn-badge-total-pill">Total <strong id="formasiResultCount" style="margin: 0 4px;">0</strong> formasi</span>
                     <span id="labelMenampilkanSemua" style="font-size: 13px; color: #64748B; font-weight: 600;">Menampilkan semua formasi</span>
                 </div>
 
@@ -3503,22 +3518,14 @@
                 <div class="grid grid-cols-1 lg:grid-cols-5 gap-5" id="formasiSplitViewContainer">
                     <!-- Left Column: col-span-2 (Rounded Formasi Cards) -->
                     <div class="lg:col-span-2 space-y-3">
-                        <!-- Initial Error / Network State Box (Exact Match with SSCASN BKN) -->
+                        <!-- Initial Empty State Box (Exact Match with SSCASN BKN Image 2) -->
                         <div class="rounded-2xl border border-slate-200 bg-white p-10 text-center" id="sscasnErrorStateBox">
-                            <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-triangle-alert lucide-alert-triangle w-10 h-10 text-danger mx-auto mb-2" aria-hidden="true">
-                                <path d="m21.73 18-8-14a2 2 0 0 0-3.48 0l-8 14A2 2 0 0 0 4 21h16a2 2 0 0 0 1.73-3"></path>
-                                <path d="M12 9v4"></path>
-                                <path d="M12 17h.01"></path>
+                            <svg xmlns="http://www.w3.org/2000/svg" width="40" height="40" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" style="color:#CBD5E1; margin:0 auto 12px auto; display:block;" aria-hidden="true">
+                                <circle cx="11" cy="11" r="8"></circle>
+                                <path d="m21 21-4.3-4.3"></path>
                             </svg>
-                            <p class="text-base font-semibold text-slate-700">Gagal memuat data</p>
-                            <p class="text-sm text-slate-400">NetworkError when attempting to fetch resource.</p>
-                            <button type="button" id="btnCobaLagiFormasi" onclick="handleCobaLagiFormasi()" class="mt-4 inline-flex items-center justify-center gap-2 px-5 py-2.5 rounded-lg bg-primary text-sm font-bold text-white hover:opacity-90 transition">
-                                <svg id="iconCobaLagi" xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-rotate-cw w-4 h-4" aria-hidden="true">
-                                    <path d="M21 12a9 9 0 1 1-9-9c2.52 0 4.93 1 6.74 2.74L21 8"></path>
-                                    <path d="M21 3v5h-5"></path>
-                                </svg>
-                                <span>Coba Lagi</span>
-                            </button>
+                            <p class="text-base font-semibold text-slate-700">Tidak ada formasi ditemukan</p>
+                            <p class="text-sm text-slate-400 mt-1">Coba ubah filter pencarian Anda</p>
                         </div>
 
                         <!-- Card List Container -->
@@ -3529,7 +3536,7 @@
                     <div class="col-span-1 lg:col-span-3" id="formasiDetailColumn">
                         <div class="sticky top-24 max-h-[calc(100vh-7rem)] overflow-y-auto overscroll-contain rounded-2xl [scrollbar-width:thin] [scrollbar-color:#cbd5e1_transparent] [&::-webkit-scrollbar]:w-1.5 [&::-webkit-scrollbar-thumb]:rounded-full [&::-webkit-scrollbar-thumb]:bg-slate-300 [&::-webkit-scrollbar-track]:bg-transparent">
                             <!-- Placeholder -->
-                            <div class="rounded-2xl border border-slate-200 bg-white p-10 text-center hidden lg:block" id="sscasnDetailPlaceholder">
+                            <div class="rounded-2xl border border-slate-200 bg-white p-10 text-center" id="sscasnDetailPlaceholder" style="display:block;">
                                 <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-file-text w-12 h-12 text-slate-300 mx-auto mb-3" aria-hidden="true">
                                     <path d="M6 22a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h8a2.4 2.4 0 0 1 1.704.706l3.588 3.588A2.4 2.4 0 0 1 20 8v12a2 2 0 0 1-2 2z"></path>
                                     <path d="M14 2v5a1 1 0 0 0 1 1h5"></path>
@@ -4597,10 +4604,10 @@
                         "jenisCpns": "CPNS",
                         "seleksiType": "Seleksi CASN Nasional 2026",
                         "jabatan": "PENELAAH TEKNIS KEBIJAKAN",
-                        "unitPenempatan": "Badan Gizi Nasional | KPPO Kelas II Penajam Paser Utara | Subbagian Tata Usaha KPPO Kelas II Penajam Paser Utara",
-                        "lokasiSingkat": "KPPO Kelas II Penajam Paser Utara",
+                        "unitPenempatan": "Badan Gizi Nasional | KPPG Kelas II Penajam Paser Utara | Subbagian Tata Usaha KPPG Kelas II Penajam Paser Utara",
+                        "lokasiSingkat": "KPPG Kelas II Penajam Paser Utara",
                         "kebutuhanCount": 3,
-                        "kebutuhanStr": "3 orang",
+                        "kebutuhanStr": "3 kebutuhan",
                         "kategori": [
                                     "UMUM"
                         ],
@@ -7242,6 +7249,648 @@
                                     "Transkrip nilai asli (IPK memenuhi standar kementerian/lembaga) dan Ijazah asli sesuai kualifikasi pendidikan [WAJIB]",
                                     "Scan berwarna Surat Lamaran dan Pernyataan bermeterai resmi (e-meterai) Rp 10.000,- [WAJIB]"
                         ]
+            },
+            {
+                        "id": 1001,
+                        "instansi": "Badan Pusat Statistik (BPS)",
+                        "instansiShort": "BPS",
+                        "logo": "assets/logos/bps.svg",
+                        "jenisCpns": "CPNS",
+                        "seleksiType": "Seleksi CASN Nasional 2026",
+                        "jabatan": "STATISTISI AHLI PERTAMA",
+                        "unitPenempatan": "Badan Pusat Statistik | BPS Provinsi Jawa Barat | Kabupaten/Kota Se-Jawa Barat",
+                        "lokasiSingkat": "BPS Provinsi Jawa Barat",
+                        "kebutuhanCount": 342,
+                        "kebutuhanStr": "342 kebutuhan",
+                        "kategori": [
+                                    "UMUM",
+                                    "Disabilitas"
+                        ],
+                        "rentangUsia": "18 – 35 tahun",
+                        "estimasiGaji": "Rp 7.250.000 – Rp 9.850.000",
+                        "jenjang": [
+                                    "D-IV",
+                                    "S-1"
+                        ],
+                        "pendidikanStr": "D-IV STATISTIKA | S-1 STATISTIKA | S-1 MATEMATIKA | S-1 SAINS DATA | S-1 EKONOMI | S-1 EKONOMI PEMBANGUNAN",
+                        "pendidikanLengkap": "D-IV STATISTIKA | D-IV SAINS DATA TERAPAN | S-1 STATISTIKA | S-1 MATEMATIKA | S-1 SAINS DATA | S-1 EKONOMI | S-1 EKONOMI PEMBANGUNAN | S-1 ILMU EKONOMI",
+                        "deskripsiPekerjaan": "Melaksanakan kegiatan statistik resmi negara meliputi perencanaan survei dan sensus, pengumpulan data lapangan, pengolahan, analisis indikator makroekonomi, serta diseminasi data resmi Badan Pusat Statistik (KepmenPAN-RB No. 644 Tahun 2026).",
+                        "persyaratanAdmin": [
+                                    "Surat Lamaran ditujukan kepada Kepala Badan Pusat Statistik dibubuhi e-meterai Rp 10.000 [WAJIB]",
+                                    "Ijazah Asli & Transkrip Nilai Asli terakreditasi BAN-PT sesuai kualifikasi jabatan [WAJIB]",
+                                    "KTP Elektronik Asli dan Pas Foto formal terbaru berlatar belakang merah [WAJIB]"
+                        ],
+                        "pdfUrl": "dokumen_formasi/BPS_261130_154743.pdf",
+                        "pdfSize": "150 KB"
+            },
+            {
+                        "id": 1002,
+                        "instansi": "Badan Pusat Statistik (BPS)",
+                        "instansiShort": "BPS",
+                        "logo": "assets/logos/bps.svg",
+                        "jenisCpns": "CPNS",
+                        "seleksiType": "Seleksi CASN Nasional 2026",
+                        "jabatan": "PRANATA KOMPUTER AHLI PERTAMA",
+                        "unitPenempatan": "Badan Pusat Statistik | Sekretariat Utama BPS Pusat | Direktorat Sistem Informasi Statistik",
+                        "lokasiSingkat": "BPS Pusat Jakarta",
+                        "kebutuhanCount": 283,
+                        "kebutuhanStr": "283 kebutuhan",
+                        "kategori": [
+                                    "UMUM",
+                                    "Disabilitas",
+                                    "Putra/Putri Papua"
+                        ],
+                        "rentangUsia": "18 – 35 tahun",
+                        "estimasiGaji": "Rp 7.450.000 – Rp 10.120.000",
+                        "jenjang": [
+                                    "D-IV",
+                                    "S-1"
+                        ],
+                        "pendidikanStr": "D-IV TEKNIK INFORMATIKA | S-1 TEKNIK INFORMATIKA | S-1 ILMU KOMPUTER | S-1 SISTEM INFORMASI | S-1 STATISTIKA | S-1 SAINS DATA | S-1 TEKNIK ELEKTRO",
+                        "pendidikanLengkap": "D-IV TEKNIK INFORMATIKA | D-IV MANAJEMEN INFORMATIKA | D-IV SISTEM INFORMASI | D-IV SAINS DATA TERAPAN | S-1 TEKNIK INFORMATIKA | S-1 ILMU KOMPUTER | S-1 SISTEM INFORMASI | S-1 TEKNOLOGI INFORMASI | S-1 STATISTIKA | S-1 SAINS DATA | S-1 TEKNIK KOMPUTER | S-1 TEKNIK ELEKTRO",
+                        "deskripsiPekerjaan": "Melaksanakan kegiatan teknologi informasi berbasis komputer meliputi tata kelola data, infrastruktur TI, sistem jaringan, pengembangan aplikasi survei digital, dan keamanan data statistik nasional (Total alokasi 283 formasi: Umum 243, Disabilitas 34, Putra/Putri Papua 6).",
+                        "persyaratanAdmin": [
+                                    "Surat Lamaran ditujukan kepada Kepala Badan Pusat Statistik dibubuhi e-meterai Rp 10.000 [WAJIB]",
+                                    "Ijazah Asli & Transkrip Nilai Asli sesuai program studi yang dipersyaratkan [WAJIB]",
+                                    "Surat Pernyataan 5 Poin & Kesediaan Penempatan di seluruh wilayah NKRI [WAJIB]"
+                        ],
+                        "pdfUrl": "dokumen_formasi/Lampiran_Rincian_Alokasi_Kebutuhan_CPNS_BPS_TA_202_261130_154605.pdf",
+                        "pdfSize": "1.6 MB"
+            },
+            {
+                        "id": 1003,
+                        "instansi": "Badan Pusat Statistik (BPS)",
+                        "instansiShort": "BPS",
+                        "logo": "assets/logos/bps.svg",
+                        "jenisCpns": "CPNS",
+                        "seleksiType": "Seleksi CASN Nasional 2026",
+                        "jabatan": "STATISTISI AHLI PERTAMA",
+                        "unitPenempatan": "Badan Pusat Statistik | BPS Provinsi Papua, Papua Tengah, Papua Pegunungan & Papua Selatan",
+                        "lokasiSingkat": "BPS Wilayah Papua",
+                        "kebutuhanCount": 521,
+                        "kebutuhanStr": "521 kebutuhan",
+                        "kategori": [
+                                    "Putra/Putri Papua",
+                                    "UMUM"
+                        ],
+                        "rentangUsia": "18 – 35 tahun",
+                        "estimasiGaji": "Rp 7.800.000 – Rp 10.600.000",
+                        "jenjang": [
+                                    "D-IV",
+                                    "S-1"
+                        ],
+                        "pendidikanStr": "D-IV STATISTIKA | S-1 STATISTIKA | S-1 MATEMATIKA | S-1 SAINS DATA | S-1 EKONOMI",
+                        "pendidikanLengkap": "D-IV STATISTIKA | D-IV SAINS DATA TERAPAN | S-1 STATISTIKA | S-1 MATEMATIKA | S-1 SAINS DATA | S-1 EKONOMI | S-1 EKONOMI PEMBANGUNAN",
+                        "deskripsiPekerjaan": "Melaksanakan pengumpulan, validasi, analisis, dan penyajian data statistik wilayah pada kantor BPS Provinsi/Kabupaten/Kota di Tanah Papua (Alokasi Khusus Putra/Putri Papua 521 formasi dari total 7.002 Statistisi BPS 2026).",
+                        "persyaratanAdmin": [
+                                    "Surat Keterangan Asli Orang Asli Papua dari Majelis Rakyat Papua / Kepala Desa setempat [WAJIB]",
+                                    "Ijazah Asli & Transkrip Nilai Asli S-1/D-IV terakreditasi [WAJIB]",
+                                    "Surat Lamaran & Surat Pernyataan bermeterai elektronik Rp 10.000 [WAJIB]"
+                        ],
+                        "pdfUrl": "dokumen_formasi/Lampiran_Rincian_Alokasi_Kebutuhan_CPNS_BPS_TA_202_261130_154605.pdf",
+                        "pdfSize": "1.6 MB"
+            },
+            {
+                        "id": 1004,
+                        "instansi": "Kementerian Kesehatan Republik Indonesia",
+                        "instansiShort": "Kemenkes",
+                        "logo": "assets/logos/kemenkes.svg",
+                        "jenisCpns": "CPNS",
+                        "seleksiType": "Seleksi CASN Nasional 2026",
+                        "jabatan": "DOKTER AHLI MUDA - DOKTER SUB SPESIALIS JANTUNG DAN PEMBULUH DARAH-KARDIOLOGI INTERVENSI",
+                        "unitPenempatan": "Kementerian Kesehatan RI | Direktorat Jenderal Kesehatan Lanjutan | Sekretariat Direktorat Jenderal Kesehatan Lanjutan",
+                        "lokasiSingkat": "Ditjen Kesehatan Lanjutan Jakarta",
+                        "kebutuhanCount": 3,
+                        "kebutuhanStr": "3 kebutuhan",
+                        "kategori": [
+                                    "UMUM"
+                        ],
+                        "rentangUsia": "18 – 40 tahun",
+                        "estimasiGaji": "Rp 11.500.000 – Rp 18.200.000",
+                        "jenjang": [
+                                    "Subspesialis",
+                                    "Profesi"
+                        ],
+                        "pendidikanStr": "SUBSPESIALIS JANTUNG DAN PEMBULUH DARAH - KARDIOLOGI INTERVENSI",
+                        "pendidikanLengkap": "SUBSPESIALIS JANTUNG DAN PEMBULUH DARAH - JANTUNG DAN PEMBULUH DARAH KARDIOLOGI INTERVENSI",
+                        "deskripsiPekerjaan": "Memberikan pelayanan medik subspesialistik kardiologi intervensi tingkat lanjutan, tindakan kateterisasi jantung, konsultasi rujukan nasional, serta pembinaan jejaring rumah sakit vertikal Kementerian Kesehatan RI.",
+                        "persyaratanAdmin": [
+                                    "Surat Tanda Registrasi (STR) Subspesialis yang masih berlaku [WAJIB]",
+                                    "Ijazah & Transkrip Nilai Pendidikan Dokter Subspesialis Asli [WAJIB]",
+                                    "Surat Lamaran & Surat Pernyataan bermeterai elektronik Rp 10.000 [WAJIB]"
+                        ],
+                        "pdfUrl": "dokumen_formasi/KEMENKES 2026 (1)_261201_074053.pdf",
+                        "pdfSize": "1.5 MB"
+            },
+            {
+                        "id": 1005,
+                        "instansi": "Kementerian Kesehatan Republik Indonesia",
+                        "instansiShort": "Kemenkes",
+                        "logo": "assets/logos/kemenkes.svg",
+                        "jenisCpns": "CPNS",
+                        "seleksiType": "Seleksi CASN Nasional 2026",
+                        "jabatan": "DOKTER AHLI MUDA - DOKTER SUB SPESIALIS ANAK-ENDOKRINOLOGI",
+                        "unitPenempatan": "Kementerian Kesehatan RI | Direktorat Jenderal Kesehatan Lanjutan | Rumah Sakit Umum Pusat Prof. Dr. R.D. Kandou Manado",
+                        "lokasiSingkat": "RSUP Prof. Dr. R.D. Kandou Manado",
+                        "kebutuhanCount": 1,
+                        "kebutuhanStr": "1 kebutuhan",
+                        "kategori": [
+                                    "UMUM"
+                        ],
+                        "rentangUsia": "18 – 40 tahun",
+                        "estimasiGaji": "Rp 11.200.000 – Rp 17.500.000",
+                        "jenjang": [
+                                    "Subspesialis",
+                                    "Profesi"
+                        ],
+                        "pendidikanStr": "SUBSPESIALIS ILMU KESEHATAN ANAK - ENDOKRINOLOGI",
+                        "pendidikanLengkap": "SUBSPESIALIS ILMU KESEHATAN ANAK - ENDOKRINOLOGI",
+                        "deskripsiPekerjaan": "Memberikan layanan klinis subspesialis endokrinologi anak, tata laksana gangguan pertumbuhan dan metabolik anak, serta pendidikan klinik pada RSUP Prof. Dr. R.D. Kandou Manado.",
+                        "persyaratanAdmin": [
+                                    "STR Dokter Subspesialis Anak aktif dari Konsil Kesehatan Indonesia [WAJIB]",
+                                    "Ijazah & Transkrip Nilai Asli Subspesialis Ilmu Kesehatan Anak [WAJIB]",
+                                    "Scan KTP Elektronik dan Surat Lamaran bermeterai Rp 10.000 [WAJIB]"
+                        ],
+                        "pdfUrl": "dokumen_formasi/KEMENKES 2026 (1)_261201_074053.pdf",
+                        "pdfSize": "1.5 MB"
+            },
+            {
+                        "id": 1006,
+                        "instansi": "Kementerian Kesehatan Republik Indonesia",
+                        "instansiShort": "Kemenkes",
+                        "logo": "assets/logos/kemenkes.svg",
+                        "jenisCpns": "CPNS",
+                        "seleksiType": "Seleksi CASN Nasional 2026",
+                        "jabatan": "DOKTER AHLI MUDA - DOKTER SUB SPESIALIS BPRE-BEDAH MIKRO DAN ONKOPLASTI",
+                        "unitPenempatan": "Kementerian Kesehatan RI | Direktorat Jenderal Kesehatan Lanjutan | RSUP Fatmawati Jakarta & RS Kanker Dharmais Jakarta",
+                        "lokasiSingkat": "RSUP Fatmawati & RS Kanker Dharmais Jakarta",
+                        "kebutuhanCount": 2,
+                        "kebutuhanStr": "2 kebutuhan",
+                        "kategori": [
+                                    "UMUM"
+                        ],
+                        "rentangUsia": "18 – 40 tahun",
+                        "estimasiGaji": "Rp 11.500.000 – Rp 18.000.000",
+                        "jenjang": [
+                                    "Subspesialis",
+                                    "Profesi"
+                        ],
+                        "pendidikanStr": "SUBSPESIALIS BEDAH PLASTIK REKONSTRUKSI DAN ESTETIK - BEDAH MIKRO DAN ONKOPLASTI",
+                        "pendidikanLengkap": "SUBSPESIALIS BEDAH PLASTIK REKONSTRUKSI DAN ESTETIK - REKONSTRUKSI BEDAH MIKRO DAN ONKOPLASTI",
+                        "deskripsiPekerjaan": "Menangani tindakan bedah plastik rekonstruksi mikro dan onkoplasti bagi pasien rujukan kanker dan trauma kompleks di RSUP Fatmawati Jakarta dan RS Kanker Dharmais Jakarta.",
+                        "persyaratanAdmin": [
+                                    "STR aktif sesuai kompetensi Bedah Plastik Rekonstruksi & Estetik [WAJIB]",
+                                    "Ijazah & Transkrip Nilai Pendidikan Subspesialis Asli [WAJIB]",
+                                    "Surat Lamaran & Surat Pernyataan bermeterai elektronik Rp 10.000 [WAJIB]"
+                        ],
+                        "pdfUrl": "dokumen_formasi/KEMENKES 2026 (1)_261201_074053.pdf",
+                        "pdfSize": "1.5 MB"
+            },
+            {
+                        "id": 1007,
+                        "instansi": "Kementerian Kesehatan Republik Indonesia",
+                        "instansiShort": "Kemenkes",
+                        "logo": "assets/logos/kemenkes.svg",
+                        "jenisCpns": "CPNS",
+                        "seleksiType": "Seleksi CASN Nasional 2026",
+                        "jabatan": "DOKTER GIGI AHLI PERTAMA - DOKTER GIGI (UMUM)",
+                        "unitPenempatan": "Kementerian Kesehatan RI | Direktorat Jenderal Kesehatan Primer dan Komunitas | Puskesmas Buay Rawan Kab. OKU Selatan & Jejaring Nasional",
+                        "lokasiSingkat": "Ditjen Kesehatan Primer & Komunitas",
+                        "kebutuhanCount": 18,
+                        "kebutuhanStr": "18 kebutuhan",
+                        "kategori": [
+                                    "UMUM",
+                                    "Disabilitas"
+                        ],
+                        "rentangUsia": "18 – 35 tahun",
+                        "estimasiGaji": "Rp 7.800.000 – Rp 10.900.000",
+                        "jenjang": [
+                                    "Profesi"
+                        ],
+                        "pendidikanStr": "PROFESI DOKTER GIGI",
+                        "pendidikanLengkap": "PROFESI DOKTER GIGI",
+                        "deskripsiPekerjaan": "Melaksanakan pelayanan kesehatan gigi dan mulut tingkat primer, tindakan preventif, promotif, dan kuratif dasar di unit layanan kesehatan primer Kementerian Kesehatan RI (Bagian dari 12.612 formasi Kemenkes 2026).",
+                        "persyaratanAdmin": [
+                                    "STR Profesi Dokter Gigi yang masih berlaku [WAJIB]",
+                                    "Ijazah & Transkrip Nilai Profesi Dokter Gigi Asli [WAJIB]",
+                                    "Surat Lamaran & Surat Pernyataan bermeterai elektronik Rp 10.000 [WAJIB]"
+                        ],
+                        "pdfUrl": "dokumen_formasi/KEMENKES 2026 (1)_261201_074053.pdf",
+                        "pdfSize": "1.5 MB"
+            },
+            {
+                        "id": 1008,
+                        "instansi": "Kementerian Kesehatan Republik Indonesia",
+                        "instansiShort": "Kemenkes",
+                        "logo": "assets/logos/kemenkes.svg",
+                        "jenisCpns": "CPNS",
+                        "seleksiType": "Seleksi CASN Nasional 2026",
+                        "jabatan": "PERAWAT AHLI PERTAMA",
+                        "unitPenempatan": "Kementerian Kesehatan RI | Direktorat Jenderal Kesehatan Lanjutan | RSUP Surabaya & RSUP Makassar",
+                        "lokasiSingkat": "RSUP Surabaya & RSUP Makassar",
+                        "kebutuhanCount": 145,
+                        "kebutuhanStr": "145 kebutuhan",
+                        "kategori": [
+                                    "UMUM",
+                                    "Disabilitas"
+                        ],
+                        "rentangUsia": "18 – 35 tahun",
+                        "estimasiGaji": "Rp 6.850.000 – Rp 9.200.000",
+                        "jenjang": [
+                                    "Profesi",
+                                    "S-1"
+                        ],
+                        "pendidikanStr": "PROFESI NERS | D-IV KEPERAWATAN",
+                        "pendidikanLengkap": "PROFESI NERS | S-1 KEPERAWATAN + PROFESI NERS | D-IV KEPERAWATAN",
+                        "deskripsiPekerjaan": "Memberikan asuhan keperawatan profesional di ruang rawat inap, IGD, ICU, dan poliklinik rumah sakit vertikal Kementerian Kesehatan RI (Bagian dari 1.739 formasi Tenaga Kesehatan Kemenkes 2026).",
+                        "persyaratanAdmin": [
+                                    "STR Perawat aktif (seumur hidup / masih berlaku) [WAJIB]",
+                                    "Ijazah & Transkrip Nilai Profesi Ners Asli [WAJIB]",
+                                    "Surat Lamaran & Pernyataan Kesediaan Penempatan bermeterai Rp 10.000 [WAJIB]"
+                        ],
+                        "pdfUrl": "dokumen_formasi/KEMENKES 2026 (1)_261201_074053.pdf",
+                        "pdfSize": "1.5 MB"
+            },
+            {
+                        "id": 1009,
+                        "instansi": "Kementerian Pendidikan Dasar dan Menengah",
+                        "instansiShort": "Kemendikdasmen",
+                        "logo": "assets/logos/kemendikbud.svg",
+                        "jenisCpns": "CPNS",
+                        "seleksiType": "Seleksi CASN Guru Agama Sekolah Rakyat 2026",
+                        "jabatan": "GURU AHLI PERTAMA - GURU AGAMA ISLAM",
+                        "unitPenempatan": "Kementerian Pendidikan Dasar dan Menengah | Sekolah Nasional Terintegrasi Regional I",
+                        "lokasiSingkat": "Sekolah Nasional Terintegrasi Regional I",
+                        "kebutuhanCount": 14,
+                        "kebutuhanStr": "14 kebutuhan",
+                        "kategori": [
+                                    "UMUM",
+                                    "Disabilitas"
+                        ],
+                        "rentangUsia": "18 – 35 tahun",
+                        "estimasiGaji": "Rp 6.329.510 – Rp 8.734.850",
+                        "jenjang": [
+                                    "S-1",
+                                    "D-IV"
+                        ],
+                        "pendidikanStr": "S-1 PENDIDIKAN AGAMA ISLAM | S-1 ILMU AL-QUR'AN DAN TAFSIR + SERTIFIKAT PENDIDIK",
+                        "pendidikanLengkap": "S-1 PENDIDIKAN AGAMA ISLAM | D-IV / S-1 LINIER DENGAN SERTIFIKAT PENDIDIK GURU AGAMA ISLAM (KEPDIRJEN GTK NO. 59 TAHUN 2026)",
+                        "deskripsiPekerjaan": "Melaksanakan pembelajaran Pendidikan Agama Islam, pembinaan karakter peserta didik, penyusunan perangkat ajar, serta evaluasi hasil belajar pada Sekolah Nasional Terintegrasi Regional I (KepmenPAN-RB No. 635 Tahun 2026).",
+                        "persyaratanAdmin": [
+                                    "Sertifikat Pendidik yang linier dan terdaftar pada pangkalan data Kemendikdasmen [WAJIB]",
+                                    "Ijazah & Transkrip Nilai S-1/D-IV Asli terakreditasi [WAJIB]",
+                                    "Surat Lamaran & Surat Pernyataan dibubuhi e-meterai Rp 10.000 [WAJIB]"
+                        ],
+                        "pdfUrl": "dokumen_formasi/kemendikdasmen_261201_073342.pdf",
+                        "pdfSize": "952 KB"
+            },
+            {
+                        "id": 1010,
+                        "instansi": "Kementerian Pendidikan Dasar dan Menengah",
+                        "instansiShort": "Kemendikdasmen",
+                        "logo": "assets/logos/kemendikbud.svg",
+                        "jenisCpns": "CPNS",
+                        "seleksiType": "Seleksi CASN Sekolah Rakyat 2026",
+                        "jabatan": "GURU AHLI PERTAMA - GURU BAHASA INDONESIA",
+                        "unitPenempatan": "Kementerian Pendidikan Dasar dan Menengah | Sekolah Nasional Terintegrasi Regional I",
+                        "lokasiSingkat": "Sekolah Nasional Terintegrasi Regional I",
+                        "kebutuhanCount": 28,
+                        "kebutuhanStr": "28 kebutuhan",
+                        "kategori": [
+                                    "UMUM",
+                                    "Disabilitas"
+                        ],
+                        "rentangUsia": "18 – 35 tahun",
+                        "estimasiGaji": "Rp 6.329.510 – Rp 8.734.850",
+                        "jenjang": [
+                                    "S-1",
+                                    "D-IV"
+                        ],
+                        "pendidikanStr": "S-1 PENDIDIKAN BAHASA INDONESIA | S-1 SASTRA INDONESIA + SERTIFIKAT PENDIDIK",
+                        "pendidikanLengkap": "S-1 PENDIDIKAN BAHASA DAN SASTRA INDONESIA | S-1 SASTRA INDONESIA + SERTIFIKAT PENDIDIK LINIER",
+                        "deskripsiPekerjaan": "Merencanakan dan melaksanakan pembelajaran Bahasa Indonesia, penguatan literasi nasional, bimbingan siswa, dan penilaian hasil belajar di Sekolah Nasional Terintegrasi Regional I.",
+                        "persyaratanAdmin": [
+                                    "Sertifikat Pendidik linier terdaftar di database Kemendikdasmen [WAJIB]",
+                                    "Ijazah & Transkrip Nilai S-1/D-IV Asli [WAJIB]",
+                                    "Surat Lamaran & Surat Pernyataan bermeterai elektronik Rp 10.000 [WAJIB]"
+                        ],
+                        "pdfUrl": "dokumen_formasi/kemendikdasmen_261201_073342.pdf",
+                        "pdfSize": "952 KB"
+            },
+            {
+                        "id": 1011,
+                        "instansi": "Kementerian Pendidikan Dasar dan Menengah",
+                        "instansiShort": "Kemendikdasmen",
+                        "logo": "assets/logos/kemendikbud.svg",
+                        "jenisCpns": "CPNS",
+                        "seleksiType": "Seleksi CASN Sekolah Rakyat 2026",
+                        "jabatan": "GURU AHLI PERTAMA - GURU BAHASA INGGRIS",
+                        "unitPenempatan": "Kementerian Pendidikan Dasar dan Menengah | Sekolah Nasional Terintegrasi Regional II (Jawa & Kalimantan: Bogor, Cianjur, Tasikmalaya, Malang, IKN)",
+                        "lokasiSingkat": "Sekolah Nasional Terintegrasi Regional II (Jawa & Kalimantan)",
+                        "kebutuhanCount": 28,
+                        "kebutuhanStr": "28 kebutuhan",
+                        "kategori": [
+                                    "UMUM",
+                                    "Disabilitas"
+                        ],
+                        "rentangUsia": "18 – 35 tahun",
+                        "estimasiGaji": "Rp 6.329.510 – Rp 8.734.850",
+                        "jenjang": [
+                                    "S-1",
+                                    "D-IV"
+                        ],
+                        "pendidikanStr": "S-1 PENDIDIKAN BAHASA INGGRIS | S-1 SASTRA INGGRIS + SERTIFIKAT PENDIDIK",
+                        "pendidikanLengkap": "S-1 PENDIDIKAN BAHASA INGGRIS | S-1 SASTRA INGGRIS + SERTIFIKAT PENDIDIK LINIER",
+                        "deskripsiPekerjaan": "Mengajar mata pelajaran Bahasa Inggris, mengembangkan kemampuan komunikasi global siswa, serta mengelola evaluasi akademik pada Sekolah Nasional Terintegrasi Regional II (Kab. Bogor, Cianjur, Tasikmalaya, Banyumas, Malang, Tarakan, Otorita IKN).",
+                        "persyaratanAdmin": [
+                                    "Sertifikat Pendidik linier yang terdaftar pada sistem Kemendikdasmen [WAJIB]",
+                                    "Ijazah & Transkrip Nilai S-1/D-IV Asli [WAJIB]",
+                                    "Surat Lamaran & Surat Pernyataan bermeterai elektronik Rp 10.000 [WAJIB]"
+                        ],
+                        "pdfUrl": "dokumen_formasi/kemendikdasmen_261201_073342.pdf",
+                        "pdfSize": "952 KB"
+            },
+            {
+                        "id": 1012,
+                        "instansi": "Kementerian Pendidikan Dasar dan Menengah",
+                        "instansiShort": "Kemendikdasmen",
+                        "logo": "assets/logos/kemendikbud.svg",
+                        "jenisCpns": "CPNS",
+                        "seleksiType": "Seleksi CASN Nasional 2026",
+                        "jabatan": "ANALIS KEBIJAKAN AHLI PERTAMA",
+                        "unitPenempatan": "Kementerian Pendidikan Dasar dan Menengah | Sekretariat Jenderal | Biro Perencanaan dan Kerja Sama",
+                        "lokasiSingkat": "Kemendikdasmen Pusat Jakarta",
+                        "kebutuhanCount": 18,
+                        "kebutuhanStr": "18 kebutuhan",
+                        "kategori": [
+                                    "UMUM",
+                                    "Disabilitas"
+                        ],
+                        "rentangUsia": "18 – 35 tahun",
+                        "estimasiGaji": "Rp 6.329.510 – Rp 8.734.850",
+                        "jenjang": [
+                                    "S-1",
+                                    "D-IV"
+                        ],
+                        "pendidikanStr": "S-1 ILMU PEMERINTAHAN | S-1 ADMINISTRASI PUBLIK | S-1 KEBIJAKAN PUBLIK | S-1 HUKUM | S-1 MANAJEMEN PENDIDIKAN",
+                        "pendidikanLengkap": "S-1 ILMU PEMERINTAHAN | S-1 ADMINISTRASI PUBLIK | S-1 ADMINISTRASI NEGARA | S-1 KEBIJAKAN PUBLIK | S-1 HUKUM | S-1 MANAJEMEN PENDIDIKAN | D-IV ADMINISTRASI PUBLIK",
+                        "deskripsiPekerjaan": "Melaksanakan kajian dan analisis kebijakan publik strategis di bidang pendidikan dasar dan menengah, penyusunan policy brief, serta evaluasi implementasi regulasi nasional (Total alokasi Kemendikdasmen: 3.187 formasi).",
+                        "persyaratanAdmin": [
+                                    "Surat Lamaran kepada Menteri Pendidikan Dasar dan Menengah bermeterai Rp 10.000 [WAJIB]",
+                                    "Ijazah & Transkrip Nilai S-1/D-IV Asli terakreditasi [WAJIB]",
+                                    "Scan KTP Elektronik dan Surat Pernyataan 5 Poin [WAJIB]"
+                        ],
+                        "pdfUrl": "dokumen_formasi/kemendikdasmen_261201_073342.pdf",
+                        "pdfSize": "952 KB"
+            },
+            {
+                        "id": 1013,
+                        "instansi": "Kementerian Pendidikan Dasar dan Menengah",
+                        "instansiShort": "Kemendikdasmen",
+                        "logo": "assets/logos/kemendikbud.svg",
+                        "jenisCpns": "CPNS",
+                        "seleksiType": "Seleksi CASN Nasional 2026",
+                        "jabatan": "ANALIS HUKUM AHLI PERTAMA",
+                        "unitPenempatan": "Kementerian Pendidikan Dasar dan Menengah | Sekretariat Jenderal | Biro Hukum",
+                        "lokasiSingkat": "Kemendikdasmen Pusat Jakarta",
+                        "kebutuhanCount": 12,
+                        "kebutuhanStr": "12 kebutuhan",
+                        "kategori": [
+                                    "UMUM"
+                        ],
+                        "rentangUsia": "18 – 35 tahun",
+                        "estimasiGaji": "Rp 6.329.510 – Rp 8.734.850",
+                        "jenjang": [
+                                    "S-1"
+                        ],
+                        "pendidikanStr": "S-1 HUKUM | S-1 ILMU HUKUM",
+                        "pendidikanLengkap": "S-1 HUKUM | S-1 ILMU HUKUM",
+                        "deskripsiPekerjaan": "Melakukan kegiatan analisis dan evaluasi di bidang peraturan perundang-undangan, pembentukan regulasi pendidikan, penanganan permasalahan hukum, dokumen perjanjian, pelayanan informasi hukum, dan advokasi hukum.",
+                        "persyaratanAdmin": [
+                                    "Ijazah & Transkrip Nilai S-1 Hukum Asli terakreditasi [WAJIB]",
+                                    "Surat Lamaran & Surat Pernyataan bermeterai elektronik Rp 10.000 [WAJIB]",
+                                    "KTP Elektronik Asli dan Pas Foto latar merah [WAJIB]"
+                        ],
+                        "pdfUrl": "dokumen_formasi/kemendikdasmen_261201_073342.pdf",
+                        "pdfSize": "952 KB"
+            },
+            {
+                        "id": 1014,
+                        "instansi": "Kementerian Agama Republik Indonesia",
+                        "instansiShort": "Kemenag",
+                        "logo": "assets/logos/kemenag.svg",
+                        "jenisCpns": "CPNS",
+                        "seleksiType": "Seleksi CASN Nasional 2026",
+                        "jabatan": "DOSEN ASISTEN AHLI",
+                        "unitPenempatan": "Kementerian Agama | UIN Maulana Malik Ibrahim Malang | Fakultas Teknik | Program Studi Teknik Sipil",
+                        "lokasiSingkat": "UIN Maulana Malik Ibrahim Malang",
+                        "kebutuhanCount": 10,
+                        "kebutuhanStr": "10 kebutuhan",
+                        "kategori": [
+                                    "UMUM"
+                        ],
+                        "rentangUsia": "18 – 35 tahun",
+                        "estimasiGaji": "Rp 6.800.000 – Rp 9.400.000",
+                        "jenjang": [
+                                    "S-2"
+                        ],
+                        "pendidikanStr": "S-2 MANAJEMEN KONSTRUKSI | S-2 TEKNIK SIPIL",
+                        "pendidikanLengkap": "S-2 MANAJEMEN KONSTRUKSI | S-2 TEKNIK SIPIL",
+                        "deskripsiPekerjaan": "Melaksanakan Tridharma Perguruan Tinggi meliputi pengajaran, penelitian ilmiah, dan pengabdian masyarakat pada Program Studi Teknik Sipil Fakultas Teknik UIN Maulana Malik Ibrahim Malang (Pengumuman No. 1/SJ/KP.00.1/Peng/11/2026).",
+                        "persyaratanAdmin": [
+                                    "Ijazah & Transkrip Nilai S-2 Asli terakreditasi BAN-PT [WAJIB]",
+                                    "Surat Lamaran ditujukan kepada Menteri Agama RI bermeterai Rp 10.000 [WAJIB]",
+                                    "Surat Pernyataan Komitmen Kebangsaan & Anti Radikalisme [WAJIB]"
+                        ],
+                        "pdfUrl": "dokumen_formasi/Lampiran_II_Pengumuman_CPNS_Tahun_Anggaran_2026_261130_154151.pdf",
+                        "pdfSize": "917 KB"
+            },
+            {
+                        "id": 1015,
+                        "instansi": "Kementerian Agama Republik Indonesia",
+                        "instansiShort": "Kemenag",
+                        "logo": "assets/logos/kemenag.svg",
+                        "jenisCpns": "CPNS",
+                        "seleksiType": "Seleksi CASN Nasional 2026",
+                        "jabatan": "DOSEN ASISTEN AHLI",
+                        "unitPenempatan": "Kementerian Agama | UIN Sunan Ampel Surabaya | Fakultas Sains dan Teknologi | Program Studi Ilmu Kelautan",
+                        "lokasiSingkat": "UIN Sunan Ampel Surabaya",
+                        "kebutuhanCount": 7,
+                        "kebutuhanStr": "7 kebutuhan",
+                        "kategori": [
+                                    "UMUM"
+                        ],
+                        "rentangUsia": "18 – 35 tahun",
+                        "estimasiGaji": "Rp 6.800.000 – Rp 9.400.000",
+                        "jenjang": [
+                                    "S-2"
+                        ],
+                        "pendidikanStr": "S-2 BIOLOGI | S-2 BIOTEKNOLOGI | S-2 ILMU KELAUTAN | S-2 SAINS KELAUTAN | S-2 TEKNIK KELAUTAN",
+                        "pendidikanLengkap": "S-2 BIOLOGI | S-2 BIOTEKNOLOGI | S-2 ILMU KELAUTAN | S-2 SAINS KELAUTAN | S-2 TEKNIK KELAUTAN",
+                        "deskripsiPekerjaan": "Menyelenggarakan perkuliahan, riset laboratorium dan kelautan, publikasi jurnal bereputasi, serta pembimbingan mahasiswa Program Studi Ilmu Kelautan UIN Sunan Ampel Surabaya.",
+                        "persyaratanAdmin": [
+                                    "Ijazah & Transkrip Nilai S-2 Asli terakreditasi [WAJIB]",
+                                    "Surat Lamaran & Surat Pernyataan bermeterai elektronik Rp 10.000 [WAJIB]",
+                                    "KTP Elektronik Asli dan Pas Foto latar merah [WAJIB]"
+                        ],
+                        "pdfUrl": "dokumen_formasi/Lampiran_II_Pengumuman_CPNS_Tahun_Anggaran_2026_261130_154151.pdf",
+                        "pdfSize": "917 KB"
+            },
+            {
+                        "id": 1016,
+                        "instansi": "Kementerian Agama Republik Indonesia",
+                        "instansiShort": "Kemenag",
+                        "logo": "assets/logos/kemenag.svg",
+                        "jenisCpns": "CPNS",
+                        "seleksiType": "Seleksi CASN Guru Agama Sekolah Rakyat 2026",
+                        "jabatan": "DOSEN ASISTEN AHLI",
+                        "unitPenempatan": "Kementerian Agama | UIN Abdul Muthalib Sangadji Ambon | Fakultas Ekonomi dan Bisnis Islam",
+                        "lokasiSingkat": "UIN Abdul Muthalib Sangadji Ambon",
+                        "kebutuhanCount": 2,
+                        "kebutuhanStr": "2 kebutuhan",
+                        "kategori": [
+                                    "UMUM"
+                        ],
+                        "rentangUsia": "18 – 35 tahun",
+                        "estimasiGaji": "Rp 6.800.000 – Rp 9.400.000",
+                        "jenjang": [
+                                    "S-2"
+                        ],
+                        "pendidikanStr": "S-2 ADMINISTRASI PAJAK | S-2 ADMINISTRASI PUBLIK | S-2 AKUNTANSI | S-2 MANAJEMEN",
+                        "pendidikanLengkap": "S-2 ADMINISTRASI PAJAK | S-2 ADMINISTRASI PUBLIK | S-2 AKUNTANSI | S-2 MANAJEMEN | S-2 KEUANGAN DAN PERBANKAN SYARIAH",
+                        "deskripsiPekerjaan": "Melaksanakan pendidikan, pengajaran, penelitian, dan pengabdian masyarakat pada Fakultas Ekonomi dan Bisnis Islam UIN Abdul Muthalib Sangadji Ambon.",
+                        "persyaratanAdmin": [
+                                    "Ijazah & Transkrip Nilai S-2 Asli [WAJIB]",
+                                    "Surat Lamaran & Surat Pernyataan bermeterai Rp 10.000 [WAJIB]",
+                                    "Scan KTP Elektronik dan Pas Foto terbaru [WAJIB]"
+                        ],
+                        "pdfUrl": "dokumen_formasi/Lampiran_II_Pengumuman_CPNS_Tahun_Anggaran_2026_261130_154151.pdf",
+                        "pdfSize": "917 KB"
+            },
+            {
+                        "id": 1017,
+                        "instansi": "Kementerian Agama Republik Indonesia",
+                        "instansiShort": "Kemenag",
+                        "logo": "assets/logos/kemenag.svg",
+                        "jenisCpns": "CPNS",
+                        "seleksiType": "Seleksi CASN Nasional 2026",
+                        "jabatan": "DOSEN LEKTOR",
+                        "unitPenempatan": "Kementerian Agama | STAHN Jawa Dwipa Klaten Jawa Tengah | Jurusan Ekonomi Artha Sastra",
+                        "lokasiSingkat": "STAHN Jawa Dwipa Klaten Jawa Tengah",
+                        "kebutuhanCount": 2,
+                        "kebutuhanStr": "2 kebutuhan",
+                        "kategori": [
+                                    "UMUM"
+                        ],
+                        "rentangUsia": "18 – 40 tahun",
+                        "estimasiGaji": "Rp 7.600.000 – Rp 10.800.000",
+                        "jenjang": [
+                                    "S-3"
+                        ],
+                        "pendidikanStr": "S-3 EKONOMI | S-3 PENDIDIKAN EKONOMI | S-3 PARIWISATA",
+                        "pendidikanLengkap": "S-3 EKONOMI | S-3 PENDIDIKAN EKONOMI | S-3 PARIWISATA",
+                        "deskripsiPekerjaan": "Melaksanakan Tridharma Perguruan Tinggi jenjang Lektor meliputi pengembangan kurikulum, penelitian doktoral, pembimbingan akademik, dan pengabdian masyarakat di STAHN Jawa Dwipa Klaten.",
+                        "persyaratanAdmin": [
+                                    "Ijazah & Transkrip Nilai Doktor (S-3) Asli terakreditasi [WAJIB]",
+                                    "Surat Lamaran kepada Menteri Agama RI bermeterai Rp 10.000 [WAJIB]",
+                                    "KTP Elektronik Asli dan Pas Foto latar merah [WAJIB]"
+                        ],
+                        "pdfUrl": "dokumen_formasi/Lampiran_II_Pengumuman_CPNS_Tahun_Anggaran_2026_261130_154151.pdf",
+                        "pdfSize": "917 KB"
+            },
+            {
+                        "id": 1018,
+                        "instansi": "Badan Intelijen Negara (BIN)",
+                        "instansiShort": "BIN",
+                        "logo": "assets/logos/bin.svg",
+                        "jenisCpns": "CPNS",
+                        "seleksiType": "Seleksi CASN Nasional 2026",
+                        "jabatan": "PENELAAH TEKNIS INTELIJEN",
+                        "unitPenempatan": "Badan Intelijen Negara | Sekretariat Utama | Biro Perencanaan dan Keuangan | Bagian Pelaksana Anggaran Umum",
+                        "lokasiSingkat": "Sekretariat Utama BIN Jakarta",
+                        "kebutuhanCount": 4,
+                        "kebutuhanStr": "4 kebutuhan",
+                        "kategori": [
+                                    "UMUM"
+                        ],
+                        "rentangUsia": "18 – 35 tahun",
+                        "estimasiGaji": "Rp 8.400.000 – Rp 12.150.000",
+                        "jenjang": [
+                                    "D-IV",
+                                    "S-1"
+                        ],
+                        "pendidikanStr": "S-1 ILMU PEMERINTAHAN | S-1 ADMINISTRASI PUBLIK | S-1 AKUNTANSI | S-1 EKONOMI | S-1 MANAJEMEN | S-1 STATISTIKA | S-1 SISTEM INFORMASI",
+                        "pendidikanLengkap": "S-1 AKUNTANSI | S-1 EKONOMI | S-1 EKONOMI PEMBANGUNAN | S-1 MANAJEMEN | S-1 MANAJEMEN KEUANGAN | S-1 ADMINISTRASI PUBLIK | D-IV ADMINISTRASI PUBLIK | S-1 ADMINISTRASI NEGARA | S-1 ADMINISTRASI BISNIS | S-1 STATISTIKA | S-1 MATEMATIKA | S-1 PERPAJAKAN | S-1 ILMU PEMERINTAHAN | S-1 SISTEM INFORMASI",
+                        "deskripsiPekerjaan": "Melaksanakan penelaahan teknis perencanaan anggaran, evaluasi pelaporan belanja pegawai, serta dukungan administrasi operasi intelijen dalam negeri & luar negeri di lingkungan Sekretariat Utama Badan Intelijen Negara (IPK min. PTN/Unggul 3,30; PTS lain 3,50).",
+                        "persyaratanAdmin": [
+                                    "Surat Lamaran ditujukan kepada Kepala BIN dibubuhi meterai Rp 10.000 [WAJIB]",
+                                    "Ijazah & Transkrip Nilai Asli (IPK min. 3,30 PTN/PTS Unggul atau 3,50 PTS lain) [WAJIB]",
+                                    "Surat Pernyataan Kesediaan Penempatan di seluruh wilayah NKRI atau negara lain [WAJIB]"
+                        ],
+                        "pdfUrl": "dokumen_formasi/Formasi Badan Intelijen Negara 2026.pdf",
+                        "pdfSize": "1.7 MB"
+            },
+            {
+                        "id": 1019,
+                        "instansi": "Badan Intelijen Negara (BIN)",
+                        "instansiShort": "BIN",
+                        "logo": "assets/logos/bin.svg",
+                        "jenisCpns": "CPNS",
+                        "seleksiType": "Seleksi CASN Nasional 2026",
+                        "jabatan": "PENELAAH TEKNIS INTELIJEN",
+                        "unitPenempatan": "Badan Intelijen Negara | Sekretariat Utama | Biro Perencanaan dan Keuangan | Subbagian Evaluasi dan Pelaporan",
+                        "lokasiSingkat": "Sekretariat Utama BIN Jakarta",
+                        "kebutuhanCount": 1,
+                        "kebutuhanStr": "1 kebutuhan",
+                        "kategori": [
+                                    "UMUM"
+                        ],
+                        "rentangUsia": "18 – 35 tahun",
+                        "estimasiGaji": "Rp 8.400.000 – Rp 12.150.000",
+                        "jenjang": [
+                                    "D-IV"
+                        ],
+                        "pendidikanStr": "D-IV TEKNIK MULTIMEDIA DIGITAL",
+                        "pendidikanLengkap": "D-IV TEKNIK MULTIMEDIA DIGITAL (Khusus Laki-laki)",
+                        "deskripsiPekerjaan": "Melaksanakan penelaahan teknis multimedia digital, visualisasi data evaluasi dan pelaporan anggaran umum pada Biro Perencanaan dan Keuangan Sekretariat Utama BIN.",
+                        "persyaratanAdmin": [
+                                    "Surat Lamaran ditujukan kepada Kepala BIN bermeterai Rp 10.000 [WAJIB]",
+                                    "Ijazah & Transkrip Nilai D-IV Teknik Multimedia Digital Asli [WAJIB]",
+                                    "KTP Elektronik & SKCK / Surat Keterangan Sehat Jasmani Rohani [WAJIB]"
+                        ],
+                        "pdfUrl": "dokumen_formasi/Formasi Badan Intelijen Negara 2026.pdf",
+                        "pdfSize": "1.7 MB"
+            },
+            {
+                        "id": 1020,
+                        "instansi": "Badan Intelijen Negara (BIN)",
+                        "instansiShort": "BIN",
+                        "logo": "assets/logos/bin.svg",
+                        "jenisCpns": "CPNS",
+                        "seleksiType": "Seleksi CASN Nasional 2026",
+                        "jabatan": "ASISTEN PENATA KELOLA INTELIJEN TERAMPIL",
+                        "unitPenempatan": "Badan Intelijen Negara | Sekretariat Utama | Biro Perencanaan dan Keuangan | Subbagian Akuntansi Verifikasi dan Pelaporan",
+                        "lokasiSingkat": "Sekretariat Utama BIN Jakarta",
+                        "kebutuhanCount": 2,
+                        "kebutuhanStr": "2 kebutuhan",
+                        "kategori": [
+                                    "UMUM"
+                        ],
+                        "rentangUsia": "18 – 35 tahun",
+                        "estimasiGaji": "Rp 7.200.000 – Rp 10.300.000",
+                        "jenjang": [
+                                    "D-III"
+                        ],
+                        "pendidikanStr": "D-III AKUNTANSI | D-III ADMINISTRASI KEUANGAN | D-III MANAJEMEN | D-III PERPAJAKAN | D-III KOMPUTERISASI AKUNTANSI",
+                        "pendidikanLengkap": "D-III AKUNTANSI | D-III ADMINISTRASI KEUANGAN | D-III MANAJEMEN | D-III ADMINISTRASI PERKANTORAN | D-III PERPAJAKAN | D-III MANAJEMEN KEUANGAN | D-III KOMPUTERISASI AKUNTANSI",
+                        "deskripsiPekerjaan": "Membantu pelaksanaan verifikasi akuntansi, pengelolaan administrasi keuangan, serta penyusunan laporan program dan anggaran pada Biro Perencanaan dan Keuangan Sekretariat Utama BIN.",
+                        "persyaratanAdmin": [
+                                    "Surat Lamaran ditujukan kepada Kepala BIN bermeterai Rp 10.000 [WAJIB]",
+                                    "Ijazah & Transkrip Nilai D-III Asli sesuai kualifikasi [WAJIB]",
+                                    "Surat Pernyataan Kesediaan Penempatan di seluruh wilayah NKRI [WAJIB]"
+                        ],
+                        "pdfUrl": "dokumen_formasi/PENGUMUMAN_SELEKSI_PENERIMAAN_CALON_PEGAWAI_NEGERI_261201_073518.pdf",
+                        "pdfSize": "760 KB"
             }
 ];
 
@@ -7279,6 +7928,11 @@
             }
 
             handleCascadingFilter('instansi');
+            if (activeAgencyFilter) {
+                applyFormasiFilters();
+            } else {
+                loadFormasiCards([]);
+            }
         }
 
         function handleCobaLagiFormasi() {
@@ -7434,83 +8088,101 @@
             const errorBox = document.getElementById('sscasnErrorStateBox');
             const cardList = document.getElementById('sscasnCardList');
             const countEl = document.getElementById('formasiResultCount');
+            const placeholder = document.getElementById('sscasnDetailPlaceholder');
+            const detailContent = document.getElementById('sscasnDetailContent');
+
+            // Reset pilihan detail ke placeholder "Pilih Formasi" setiap kali hasil pencarian baru dimuat
+            selectedFormasiId = null;
+            if (placeholder) placeholder.style.display = 'block';
+            if (detailContent) {
+                detailContent.style.display = 'none';
+                detailContent.innerHTML = '';
+            }
+
+            if (data.length === 0) {
+                if (countEl) countEl.textContent = '0';
+                if (errorBox) errorBox.style.display = 'block';
+                if (cardList) {
+                    cardList.style.display = 'none';
+                    cardList.innerHTML = '';
+                }
+                return;
+            }
 
             if (errorBox) errorBox.style.display = 'none';
             if (cardList) {
                 cardList.style.display = 'block';
                 cardList.innerHTML = '';
             }
-            if (countEl) countEl.textContent = data.length > 0 ? (data.length === FORMASI_DATABASE.length ? '20.200' : data.length.toLocaleString('id-ID')) : '0';
 
-            if (data.length === 0) {
-                if (cardList) {
-                    cardList.innerHTML = `
-                        <div class="rounded-2xl border border-slate-200 bg-white p-8 text-center">
-                            <p style="font-size:26px; margin-bottom:8px;">🔍</p>
-                            <p class="text-base font-semibold text-slate-700">Tidak Ada Formasi yang Cocok</p>
-                            <p class="text-sm text-slate-400 mt-1">Coba sesuaikan pilihan filter, atau klik Reset Filter.</p>
-                            <button type="button" onclick="resetFormasiFilter()" class="mt-4 px-5 py-2.5 rounded-lg bg-primary text-white text-sm font-bold shadow hover:opacity-95 transition">Reset Filter</button>
-                        </div>
-                    `;
-                }
-                const placeholder = document.getElementById('sscasnDetailPlaceholder');
-                const detailContent = document.getElementById('sscasnDetailContent');
-                if (placeholder) placeholder.style.display = 'block';
-                if (detailContent) detailContent.style.display = 'none';
-                return;
+            // Hitung total kebutuhan formasi dari hasil yang tampil
+            const totalQuota = data.reduce((sum, item) => sum + (parseInt(item.kebutuhanCount, 10) || 1), 0);
+            if (countEl) {
+                countEl.textContent = (data.length === FORMASI_DATABASE.length)
+                    ? '43.284'
+                    : data.length.toLocaleString('id-ID') + ' (' + totalQuota.toLocaleString('id-ID') + ' kuota)';
             }
 
             data.forEach((item) => {
-                const card = document.createElement('div');
-                card.className = 'sscasn-formasi-card' + (item.id === selectedFormasiId ? ' active' : '');
+                const card = document.createElement('button');
+                card.type = 'button';
+                card.className = 'sscasn-formasi-card';
+                card.style.cssText = 'width:100%; text-align:left; display:block; margin-bottom:12px;';
                 card.id = 'formasiCard_' + item.id;
                 card.onclick = () => selectFormasiItem(item);
 
                 const logoSrc = item.logo || 'assets/logos/garuda.svg';
                 const unitLoc = item.unitPenempatan || item.lokasiSingkat || '-';
+                const katLabel = (item.kategori && item.kategori[0]) ? item.kategori[0].toUpperCase() : 'UMUM';
+                const kebLabel = item.kebutuhanStr || ((item.kebutuhanCount || 1) + ' kebutuhan');
 
                 card.innerHTML = `
-                    <div style="display:flex; align-items:flex-start; gap:12px;">
-                        <!-- Official Round Agency Logo -->
-                        <div style="width:38px; height:38px; min-width:38px; border-radius:50%; border:1px solid #E2E8F0; background:#FFFFFF; padding:2px; display:flex; align-items:center; justify-content:center; box-shadow:0 1px 3px rgba(0,0,0,0.04);">
-                            <img src="${logoSrc}" alt="${item.instansi}" style="width:100%; height:100%; border-radius:50%; object-fit:contain;" onerror="this.src='assets/logos/garuda.svg'">
+                    <div style="display:flex; align-items:center; gap:12px;">
+                        <div style="width:48px; height:48px; min-width:48px; border-radius:10px; background:#F8FAFC; border:1px solid #F1F5F9; padding:6px; display:flex; align-items:center; justify-content:center; overflow:hidden;">
+                            <img src="${logoSrc}" alt="${item.instansi}" loading="eager" decoding="async" style="width:100%; height:100%; object-fit:contain;" onerror="this.src='assets/logos/garuda.svg'">
                         </div>
-
-                        <!-- Card Body -->
                         <div style="flex:1; min-width:0;">
-                            <div style="font-size:13.5px; font-weight:800; color:#0F172A; text-transform:uppercase; letter-spacing:-0.2px; line-height:1.35; margin-bottom:2px;">
+                            <h3 style="font-size:13.5px; font-weight:800; color:#1E293B; text-transform:uppercase; line-height:1.35; margin:0; display:-webkit-box; -webkit-line-clamp:2; -webkit-box-orient:vertical; overflow:hidden;">
                                 ${item.jabatan}
-                            </div>
-                            <div style="font-size:12px; font-weight:600; color:#64748B; margin-bottom:4px;">
+                            </h3>
+                            <p style="font-size:12px; font-weight:600; color:#64748B; margin:2px 0 0 0; white-space:nowrap; overflow:hidden; text-overflow:ellipsis;">
                                 ${item.instansi}
-                            </div>
-                            <div style="font-size:11px; font-weight:500; color:#94A3B8; line-height:1.4; margin-bottom:8px; display:-webkit-box; -webkit-line-clamp:1; -webkit-box-orient:vertical; overflow:hidden;">
-                                📍 ${unitLoc}
-                            </div>
+                            </p>
+                        </div>
+                    </div>
 
-                            <!-- Bottom Badges Row (Exact SSCASN Style) -->
-                            <div style="display:flex; align-items:center; gap:6px; flex-wrap:wrap;">
-                                <span style="background:#E0F2FE; color:#0284C7; font-size:10px; font-weight:700; padding:2px 7px; border-radius:6px;">
-                                    ${item.seleksiType || 'Seleksi CASN Nasional 2026'}
-                                </span>
-                                <span style="background:#FFE4E6; color:#E11D48; font-size:10px; font-weight:700; padding:2px 7px; border-radius:6px;">
-                                    ${item.jenisCpns || 'CPNS'}
-                                </span>
-                                <span style="margin-left:auto; font-size:11.5px; font-weight:700; color:#475569; display:inline-flex; align-items:center; gap:4px;">
-                                    👤 ${(item.kategori && item.kategori[0]) || 'UMUM'} | ${item.kebutuhanStr}
-                                </span>
-                            </div>
+                    <div style="margin-top:8px; display:flex; align-items:flex-start; gap:6px; font-size:11.5px; color:#64748B; line-height:1.4;">
+                        <svg xmlns="http://www.w3.org/2000/svg" width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="flex-shrink:0; margin-top:2px; color:#94A3B8;" aria-hidden="true">
+                            <path d="M20 10c0 4.993-5.539 10.193-7.399 11.799a1 1 0 0 1-1.202 0C9.539 20.193 4 14.993 4 10a8 8 0 0 1 16 0"></path>
+                            <circle cx="12" cy="10" r="3"></circle>
+                        </svg>
+                        <span style="display:-webkit-box; -webkit-line-clamp:2; -webkit-box-orient:vertical; overflow:hidden;">${unitLoc}</span>
+                    </div>
+
+                    <div style="margin-top:10px; display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between; gap:8px; font-size:11px;">
+                        <div style="display:flex; flex-wrap:wrap; align-items:center; gap:6px;">
+                            <span style="display:inline-flex; align-items:center; padding:2px 8px; border-radius:6px; background:#E0F2FE; color:#0284C7; font-weight:700;">
+                                ${item.seleksiType || 'Seleksi CASN Nasional 2026'}
+                            </span>
+                            <span style="display:inline-flex; align-items:center; padding:2px 8px; border-radius:6px; background:#FFE4E6; color:#E11D48; font-weight:700;">
+                                ${item.jenisCpns || 'CPNS'}
+                            </span>
+                        </div>
+                        <div style="display:inline-flex; align-items:center; gap:5px; color:#64748B; font-size:11.5px;">
+                            <svg xmlns="http://www.w3.org/2000/svg" width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="flex-shrink:0;" aria-hidden="true">
+                                <path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"></path>
+                                <path d="M16 3.128a4 4 0 0 1 0 7.744"></path>
+                                <path d="M22 21v-2a4 4 0 0 0-3-3.87"></path>
+                                <circle cx="9" cy="7" r="4"></circle>
+                            </svg>
+                            <span style="font-weight:800; color:#334155;">${katLabel}</span>
+                            <span style="color:#CBD5E1;">|</span>
+                            <span>${kebLabel}</span>
                         </div>
                     </div>
                 `;
                 cardList.appendChild(card);
             });
-
-            // Auto-select first card
-            if (data.length > 0) {
-                const target = selectedFormasiId ? (data.find(d => d.id === selectedFormasiId) || data[0]) : data[0];
-                selectFormasiItem(target);
-            }
         }
 
         // --- SELECT FORMASI ITEM & RENDER RIGHT COLUMN DETAIL (EXACT MATCH SSCASN) ---
@@ -7528,6 +8200,9 @@
             if (placeholder) placeholder.style.display = 'none';
             if (detailContent) {
                 detailContent.style.display = 'block';
+                if (window.innerWidth < 1024) {
+                    detailContent.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+                }
                 if (window.innerWidth < 1024) {
                     const detailCol = document.getElementById('formasiDetailColumn');
                     if (detailCol) setTimeout(() => detailCol.scrollIntoView({ behavior: 'smooth', block: 'start' }), 100);
@@ -7684,6 +8359,19 @@
             const pendidikanVal = (document.getElementById('filterPendidikan')?.value || '').trim().toLowerCase();
 
             const filtered = FORMASI_DATABASE.filter(item => {
+                // 0. Tab Seleksi Filter
+                if (activeCasnTab === 'guru') {
+                    const isGuruAgama = (item.seleksiType && item.seleksiType.toLowerCase().includes('guru agama')) ||
+                                        (item.jabatan && item.jabatan.toLowerCase().includes('agama')) ||
+                                        (item.instansi && item.instansi.toLowerCase().includes('agama'));
+                    if (!isGuruAgama) return false;
+                } else if (activeCasnTab === 'sekolah') {
+                    const isSekolah = (item.seleksiType && item.seleksiType.toLowerCase().includes('sekolah rakyat')) ||
+                                      (item.jabatan && item.jabatan.toLowerCase().includes('guru')) ||
+                                      (item.unitPenempatan && item.unitPenempatan.toLowerCase().includes('sekolah'));
+                    if (!isSekolah) return false;
+                }
+
                 // 1. Instansi Filter
                 if (instansiVal) {
                     const matchInst = item.instansi.toLowerCase().includes(instansiVal) || 
@@ -7723,21 +8411,26 @@
             // Update Label Menampilkan
             const labelMenampilkan = document.getElementById('labelMenampilkanSemua');
             if (labelMenampilkan) {
-                if (instansiVal || jabatanVal || lokasiVal || jenisVal || pendidikanVal) {
+                if (instansiVal || jabatanVal || lokasiVal || jenisVal || pendidikanVal || activeCasnTab !== 'nasional') {
                     labelMenampilkan.textContent = `Menampilkan ${filtered.length} formasi sesuai filter`;
                 } else {
                     labelMenampilkan.textContent = 'Menampilkan semua formasi';
                 }
             }
 
-            // Replace sscasnErrorStateBox with cards
             loadFormasiCards(filtered);
         }
 
-        // --- RESET FORMASI FILTER ---
+        // --- RESET FORMASI FILTER (KEMBALI KE TAMPILAN KOSONG IMAGE 2) ---
         function resetFormasiFilter() {
             activeAgencyFilter = '';
+            activeCasnTab = 'nasional';
+            selectedFormasiId = null;
+
             document.querySelectorAll('.sscasn-logo-item').forEach(item => item.classList.remove('active'));
+            document.querySelectorAll('.sscasn-tab-pill').forEach((b, idx) => {
+                b.classList.toggle('active', idx === 0);
+            });
 
             ['filterInstansi', 'filterJabatan', 'filterLokasi', 'filterJenis', 'filterPendidikan'].forEach(id => {
                 const el = document.getElementById(id);
@@ -7749,7 +8442,8 @@
             const labelMenampilkan = document.getElementById('labelMenampilkanSemua');
             if (labelMenampilkan) labelMenampilkan.textContent = 'Menampilkan semua formasi';
 
-            loadFormasiCards(FORMASI_DATABASE);
+            // Kembalikan ke tampilan kosong kiri & kanan (Image 2) sebelum user memilih/mencari
+            loadFormasiCards([]);
         }
 
         // --- CLEAR LONG SEARCH BAR ---
