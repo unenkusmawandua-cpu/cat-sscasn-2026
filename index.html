@@ -2735,21 +2735,12 @@
             border: 1.5px solid #e2e8f0;
             background: #ffffff;
             padding: 3px;
-            cursor: pointer;
-            transition: all 0.2s ease;
+            cursor: default;
+            user-select: none;
             box-shadow: 0 1px 3px rgba(0,0,0,0.05);
             display: flex;
             align-items: center;
             justify-content: center;
-        }
-        .sscasn-logo-item:hover {
-            border-color: #0284c7;
-            transform: scale(1.08);
-        }
-        .sscasn-logo-item.active {
-            border: 2.5px solid #0284c7;
-            transform: scale(1.1);
-            box-shadow: 0 0 0 3px rgba(2, 132, 199, 0.25);
         }
         .sscasn-logo-img {
             width: 100%;
@@ -2791,16 +2782,31 @@
         }
         .sscasn-filter-grid-4 {
             display: grid;
-            grid-template-columns: repeat(4, 1fr) auto;
-            gap: 14px;
+            grid-template-columns: repeat(5, minmax(0, 1fr)) auto;
+            gap: 10px;
             align-items: flex-end;
         }
-        @media (max-width: 1024px) {
+        .sscasn-filter-grid-4 .filter-label {
+            display: block;
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
+            font-size: 12px;
+            font-weight: 700;
+            color: #334155;
+            margin-bottom: 6px;
+        }
+        @media (max-width: 1180px) {
             .sscasn-filter-grid-4 {
-                grid-template-columns: repeat(2, 1fr);
+                grid-template-columns: repeat(3, minmax(0, 1fr));
             }
         }
-        @media (max-width: 640px) {
+        @media (max-width: 768px) {
+            .sscasn-filter-grid-4 {
+                grid-template-columns: repeat(2, minmax(0, 1fr));
+            }
+        }
+        @media (max-width: 560px) {
             .sscasn-filter-grid-4 {
                 grid-template-columns: 1fr;
             }
@@ -3398,71 +3404,73 @@
                 <div class="sscasn-logo-slider-wrap">
                     <button type="button" class="sscasn-slider-btn" onclick="scrollAgencyLogos(-180)" aria-label="Geser Kiri" title="Sebelumnya">❮</button>
                     <div class="sscasn-logo-track" id="agencyLogoTrack">
-                        <button type="button" data-tabid="Badan Gizi Nasional" aria-pressed="false" aria-label="Badan Gizi Nasional" title="Badan Gizi Nasional" onclick="filterByAgencyLogo('Badan Gizi Nasional', this)" class="sscasn-logo-item relative rounded-full text-xs font-semibold transition-colors duration-200 shrink-0 whitespace-nowrap p-1 text-slate-500 hover:text-primary"><span class="relative z-10 flex items-center gap-1.5"><span class="flex h-9 w-9 items-center justify-center rounded-full p-0.5"><img alt="Badan Gizi Nasional" class="sscasn-logo-img h-full w-full object-contain" src="assets/logo/casn_phtc_2026/logo_badan_gizi_nasional_bgn.webp" loading="eager" decoding="async"></span></span></button>
-                        <button type="button" data-tabid="Badan Intelijen Negara" aria-pressed="false" aria-label="Badan Intelijen Negara" title="Badan Intelijen Negara" onclick="filterByAgencyLogo('Badan Intelijen Negara', this)" class="sscasn-logo-item relative rounded-full text-xs font-semibold transition-colors duration-200 shrink-0 whitespace-nowrap p-1 text-slate-500 hover:text-primary"><span class="relative z-10 flex items-center gap-1.5"><span class="flex h-9 w-9 items-center justify-center rounded-full p-0.5"><img alt="Badan Intelijen Negara" class="sscasn-logo-img h-full w-full object-contain" src="assets/logo/casn_phtc_2026/logo_badan_intelijen_negara_bin.webp" loading="eager" decoding="async"></span></span></button>
-                        <button type="button" data-tabid="Badan Pemeriksa Keuangan" aria-pressed="false" aria-label="Badan Pemeriksa Keuangan" title="Badan Pemeriksa Keuangan" onclick="filterByAgencyLogo('BPK RI', this)" class="sscasn-logo-item relative rounded-full text-xs font-semibold transition-colors duration-200 shrink-0 whitespace-nowrap p-1 text-slate-500 hover:text-primary"><span class="relative z-10 flex items-center gap-1.5"><span class="flex h-9 w-9 items-center justify-center rounded-full p-0.5"><img alt="Badan Pemeriksa Keuangan" class="sscasn-logo-img h-full w-full object-contain" src="assets/logo/casn_phtc_2026/logo_badan_pemeriksa_keuangan_bpk.webp" loading="eager" decoding="async"></span></span></button>
-                        <button type="button" data-tabid="Badan Pengawasan Keuangan dan Pembangunan" aria-pressed="false" aria-label="Badan Pengawasan Keuangan dan Pembangunan" title="Badan Pengawasan Keuangan dan Pembangunan" onclick="filterByAgencyLogo('BPKP', this)" class="sscasn-logo-item relative rounded-full text-xs font-semibold transition-colors duration-200 shrink-0 whitespace-nowrap p-1 text-slate-500 hover:text-primary"><span class="relative z-10 flex items-center gap-1.5"><span class="flex h-9 w-9 items-center justify-center rounded-full p-0.5"><img alt="Badan Pengawasan Keuangan dan Pembangunan" class="sscasn-logo-img h-full w-full object-contain" src="assets/logo/casn_phtc_2026/logo_badan_pengawasan_keuangan_dan_pembangunan_bpkp.webp" loading="eager" decoding="async"></span></span></button>
-                        <button type="button" data-tabid="Badan Pusat Statistik" aria-pressed="false" aria-label="Badan Pusat Statistik" title="Badan Pusat Statistik" onclick="filterByAgencyLogo('Badan Pusat Statistik', this)" class="sscasn-logo-item relative rounded-full text-xs font-semibold transition-colors duration-200 shrink-0 whitespace-nowrap p-1 text-slate-500 hover:text-primary"><span class="relative z-10 flex items-center gap-1.5"><span class="flex h-9 w-9 items-center justify-center rounded-full p-0.5"><img alt="Badan Pusat Statistik" class="sscasn-logo-img h-full w-full object-contain" src="assets/logo/casn_phtc_2026/logo_badan_pusat_statistik_bps.webp" loading="eager" decoding="async"></span></span></button>
-                        <button type="button" data-tabid="Badan Siber dan Sandi Negara" aria-pressed="false" aria-label="Badan Siber dan Sandi Negara" title="Badan Siber dan Sandi Negara" onclick="filterByAgencyLogo('BSSN', this)" class="sscasn-logo-item relative rounded-full text-xs font-semibold transition-colors duration-200 shrink-0 whitespace-nowrap p-1 text-slate-500 hover:text-primary"><span class="relative z-10 flex items-center gap-1.5"><span class="flex h-9 w-9 items-center justify-center rounded-full p-0.5"><img alt="Badan Siber dan Sandi Negara" class="sscasn-logo-img h-full w-full object-contain" src="assets/logo/casn_phtc_2026/logo_badan_siber_dan_sandi_negara_bssn.webp" loading="eager" decoding="async"></span></span></button>
-                        <button type="button" data-tabid="Kejaksaan Republik Indonesia" aria-pressed="false" aria-label="Kejaksaan Republik Indonesia" title="Kejaksaan Republik Indonesia" onclick="filterByAgencyLogo('Kejaksaan Agung', this)" class="sscasn-logo-item relative rounded-full text-xs font-semibold transition-colors duration-200 shrink-0 whitespace-nowrap p-1 text-slate-500 hover:text-primary"><span class="relative z-10 flex items-center gap-1.5"><span class="flex h-9 w-9 items-center justify-center rounded-full p-0.5"><img alt="Kejaksaan Republik Indonesia" class="sscasn-logo-img h-full w-full object-contain" src="assets/logo/casn_phtc_2026/logo_kejaksaan_agung_kejagung.webp" loading="eager" decoding="async"></span></span></button>
-                        <button type="button" data-tabid="Kementerian Agama" aria-pressed="false" aria-label="Kementerian Agama" title="Kementerian Agama" onclick="filterByAgencyLogo('Kementerian Agama', this)" class="sscasn-logo-item relative rounded-full text-xs font-semibold transition-colors duration-200 shrink-0 whitespace-nowrap p-1 text-slate-500 hover:text-primary"><span class="relative z-10 flex items-center gap-1.5"><span class="flex h-9 w-9 items-center justify-center rounded-full p-0.5"><img alt="Kementerian Agama" class="sscasn-logo-img h-full w-full object-contain" src="assets/logo/casn_phtc_2026/logo_kementerian_agama_kemenag.webp" loading="eager" decoding="async"></span></span></button>
-                        <button type="button" data-tabid="Kementerian Hak Asasi Manusia" aria-pressed="false" aria-label="Kementerian Hak Asasi Manusia" title="Kementerian Hak Asasi Manusia" onclick="filterByAgencyLogo('Kementerian Hak Asasi Manusia', this)" class="sscasn-logo-item relative rounded-full text-xs font-semibold transition-colors duration-200 shrink-0 whitespace-nowrap p-1 text-slate-500 hover:text-primary"><span class="relative z-10 flex items-center gap-1.5"><span class="flex h-9 w-9 items-center justify-center rounded-full p-0.5"><img alt="Kementerian Hak Asasi Manusia" class="sscasn-logo-img h-full w-full object-contain" src="assets/logo/casn_phtc_2026/logo_kementerian_hak_asasi_manusia_kemenham.webp" loading="eager" decoding="async"></span></span></button>
-                        <button type="button" data-tabid="Kementerian Hukum" aria-pressed="false" aria-label="Kementerian Hukum" title="Kementerian Hukum" onclick="filterByAgencyLogo('Kementerian Hukum', this)" class="sscasn-logo-item relative rounded-full text-xs font-semibold transition-colors duration-200 shrink-0 whitespace-nowrap p-1 text-slate-500 hover:text-primary"><span class="relative z-10 flex items-center gap-1.5"><span class="flex h-9 w-9 items-center justify-center rounded-full p-0.5"><img alt="Kementerian Hukum" class="sscasn-logo-img h-full w-full object-contain" src="assets/logo/casn_phtc_2026/logo_kementerian_hukum_kemenkum.webp" loading="eager" decoding="async"></span></span></button>
-                        <button type="button" data-tabid="Kementerian Imigrasi dan Pemasyarakatan" aria-pressed="false" aria-label="Kementerian Imigrasi dan Pemasyarakatan" title="Kementerian Imigrasi dan Pemasyarakatan" onclick="filterByAgencyLogo('Kementerian Imigrasi dan Pemasyarakatan', this)" class="sscasn-logo-item relative rounded-full text-xs font-semibold transition-colors duration-200 shrink-0 whitespace-nowrap p-1 text-slate-500 hover:text-primary"><span class="relative z-10 flex items-center gap-1.5"><span class="flex h-9 w-9 items-center justify-center rounded-full p-0.5"><img alt="Kementerian Imigrasi dan Pemasyarakatan" class="sscasn-logo-img h-full w-full object-contain" src="assets/logo/casn_phtc_2026/logo_kementerian_imigrasi_dan_pemasyarakatan_kemenimipas.webp" loading="eager" decoding="async"></span></span></button>
-                        <button type="button" data-tabid="Kementerian Kehutanan" aria-pressed="false" aria-label="Kementerian Kehutanan" title="Kementerian Kehutanan" onclick="filterByAgencyLogo('Kementerian Kehutanan', this)" class="sscasn-logo-item relative rounded-full text-xs font-semibold transition-colors duration-200 shrink-0 whitespace-nowrap p-1 text-slate-500 hover:text-primary"><span class="relative z-10 flex items-center gap-1.5"><span class="flex h-9 w-9 items-center justify-center rounded-full p-0.5"><img alt="Kementerian Kehutanan" class="sscasn-logo-img h-full w-full object-contain" src="assets/logo/casn_phtc_2026/logo_kementerian_kehutanan_kemenhut.webp" loading="eager" decoding="async"></span></span></button>
-                        <button type="button" data-tabid="Kementerian Kelautan dan Perikanan" aria-pressed="false" aria-label="Kementerian Kelautan dan Perikanan" title="Kementerian Kelautan dan Perikanan" onclick="filterByAgencyLogo('Kelautan', this)" class="sscasn-logo-item relative rounded-full text-xs font-semibold transition-colors duration-200 shrink-0 whitespace-nowrap p-1 text-slate-500 hover:text-primary"><span class="relative z-10 flex items-center gap-1.5"><span class="flex h-9 w-9 items-center justify-center rounded-full p-0.5"><img alt="Kementerian Kelautan dan Perikanan" class="sscasn-logo-img h-full w-full object-contain" src="assets/logo/casn_phtc_2026/logo_kementerian_kelautan_dan_perikanan_kkp.webp" loading="eager" decoding="async"></span></span></button>
-                        <button type="button" data-tabid="Kementerian Kependudukan dan Pembangunan Keluarga / BKKBN" aria-pressed="false" aria-label="Kementerian Kependudukan dan Pembangunan Keluarga / BKKBN" title="Kementerian Kependudukan dan Pembangunan Keluarga / BKKBN" onclick="filterByAgencyLogo('BKKBN', this)" class="sscasn-logo-item relative rounded-full text-xs font-semibold transition-colors duration-200 shrink-0 whitespace-nowrap p-1 text-slate-500 hover:text-primary"><span class="relative z-10 flex items-center gap-1.5"><span class="flex h-9 w-9 items-center justify-center rounded-full p-0.5"><img alt="Kementerian Kependudukan dan Pembangunan Keluarga / BKKBN" class="sscasn-logo-img h-full w-full object-contain" src="assets/logos/bkkbn.svg" loading="eager" decoding="async"></span></span></button>
-                        <button type="button" data-tabid="Kementerian Kesehatan" aria-pressed="false" aria-label="Kementerian Kesehatan" title="Kementerian Kesehatan" onclick="filterByAgencyLogo('Kementerian Kesehatan', this)" class="sscasn-logo-item relative rounded-full text-xs font-semibold transition-colors duration-200 shrink-0 whitespace-nowrap p-1 text-slate-500 hover:text-primary"><span class="relative z-10 flex items-center gap-1.5"><span class="flex h-9 w-9 items-center justify-center rounded-full p-0.5"><img alt="Kementerian Kesehatan" class="sscasn-logo-img h-full w-full object-contain" src="assets/logo/casn_phtc_2026/logo_kementerian_kesehatan_kemenkes.webp" loading="eager" decoding="async"></span></span></button>
-                        <button type="button" data-tabid="Kementerian Keuangan" aria-pressed="false" aria-label="Kementerian Keuangan" title="Kementerian Keuangan" onclick="filterByAgencyLogo('Kementerian Keuangan', this)" class="sscasn-logo-item relative rounded-full text-xs font-semibold transition-colors duration-200 shrink-0 whitespace-nowrap p-1 text-slate-500 hover:text-primary"><span class="relative z-10 flex items-center gap-1.5"><span class="flex h-9 w-9 items-center justify-center rounded-full p-0.5"><img alt="Kementerian Keuangan" class="sscasn-logo-img h-full w-full object-contain" src="assets/logo/casn_phtc_2026/logo_kementerian_keuangan_kemenkeu.webp" loading="eager" decoding="async"></span></span></button>
-                        <button type="button" data-tabid="Kementerian Koperasi" aria-pressed="false" aria-label="Kementerian Koperasi" title="Kementerian Koperasi" onclick="filterByAgencyLogo('Koperasi', this)" class="sscasn-logo-item relative rounded-full text-xs font-semibold transition-colors duration-200 shrink-0 whitespace-nowrap p-1 text-slate-500 hover:text-primary"><span class="relative z-10 flex items-center gap-1.5"><span class="flex h-9 w-9 items-center justify-center rounded-full p-0.5"><img alt="Kementerian Koperasi" class="sscasn-logo-img h-full w-full object-contain" src="assets/logo/casn_phtc_2026/logo_kementerian_koperasi_kemenkop.webp" loading="eager" decoding="async"></span></span></button>
-                        <button type="button" data-tabid="Kementerian Pendidikan Dasar dan Menengah" aria-pressed="false" aria-label="Kementerian Pendidikan Dasar dan Menengah" title="Kementerian Pendidikan Dasar dan Menengah" onclick="filterByAgencyLogo('Kementerian Pendidikan Dasar', this)" class="sscasn-logo-item relative rounded-full text-xs font-semibold transition-colors duration-200 shrink-0 whitespace-nowrap p-1 text-slate-500 hover:text-primary"><span class="relative z-10 flex items-center gap-1.5"><span class="flex h-9 w-9 items-center justify-center rounded-full p-0.5"><img alt="Kementerian Pendidikan Dasar dan Menengah" class="sscasn-logo-img h-full w-full object-contain" src="assets/logo/casn_phtc_2026/logo_kementerian_pendidikan_dasar_dan_menengah_kemendikdasmen.webp" loading="eager" decoding="async"></span></span></button>
-                        <button type="button" data-tabid="Kepolisian Negara Republik Indonesia" aria-pressed="false" aria-label="Kepolisian Negara Republik Indonesia" title="Kepolisian Negara Republik Indonesia" onclick="filterByAgencyLogo('POLRI', this)" class="sscasn-logo-item relative rounded-full text-xs font-semibold transition-colors duration-200 shrink-0 whitespace-nowrap p-1 text-slate-500 hover:text-primary"><span class="relative z-10 flex items-center gap-1.5"><span class="flex h-9 w-9 items-center justify-center rounded-full p-0.5"><img alt="Kepolisian Negara Republik Indonesia" class="sscasn-logo-img h-full w-full object-contain" src="assets/logo/casn_phtc_2026/logo_kepolisian_negara_republik_indonesia_polri.webp" loading="eager" decoding="async"></span></span></button>
-                        <button type="button" data-tabid="Mahkamah Agung" aria-pressed="false" aria-label="Mahkamah Agung" title="Mahkamah Agung" onclick="filterByAgencyLogo('Mahkamah Agung', this)" class="sscasn-logo-item relative rounded-full text-xs font-semibold transition-colors duration-200 shrink-0 whitespace-nowrap p-1 text-slate-500 hover:text-primary"><span class="relative z-10 flex items-center gap-1.5"><span class="flex h-9 w-9 items-center justify-center rounded-full p-0.5"><img alt="Mahkamah Agung" class="sscasn-logo-img h-full w-full object-contain" src="assets/logo/casn_phtc_2026/logo_mahkamah_agung_ma.webp" loading="eager" decoding="async"></span></span></button>
-                        <button type="button" data-tabid="Badan Kepegawaian Negara" aria-pressed="false" aria-label="Badan Kepegawaian Negara" title="Badan Kepegawaian Negara" onclick="filterByAgencyLogo('BKN', this)" class="sscasn-logo-item relative rounded-full text-xs font-semibold transition-colors duration-200 shrink-0 whitespace-nowrap p-1 text-slate-500 hover:text-primary"><span class="relative z-10 flex items-center gap-1.5"><span class="flex h-9 w-9 items-center justify-center rounded-full p-0.5"><img alt="Badan Kepegawaian Negara" class="sscasn-logo-img h-full w-full object-contain" src="assets/logos/bkn.svg" loading="eager" decoding="async"></span></span></button>
+                        <div data-tabid="Badan Gizi Nasional" aria-label="Badan Gizi Nasional" title="Badan Gizi Nasional" class="sscasn-logo-item relative rounded-full text-xs font-semibold transition-colors duration-200 shrink-0 whitespace-nowrap p-1 text-slate-500 "><span class="relative z-10 flex items-center gap-1.5"><span class="flex h-9 w-9 items-center justify-center rounded-full p-0.5"><img alt="Badan Gizi Nasional" class="sscasn-logo-img h-full w-full object-contain" src="assets/logo/casn_phtc_2026/logo_badan_gizi_nasional_bgn.webp" loading="eager" decoding="async"></span></span></div>
+                        <div data-tabid="Badan Intelijen Negara" aria-label="Badan Intelijen Negara" title="Badan Intelijen Negara" class="sscasn-logo-item relative rounded-full text-xs font-semibold transition-colors duration-200 shrink-0 whitespace-nowrap p-1 text-slate-500 "><span class="relative z-10 flex items-center gap-1.5"><span class="flex h-9 w-9 items-center justify-center rounded-full p-0.5"><img alt="Badan Intelijen Negara" class="sscasn-logo-img h-full w-full object-contain" src="assets/logo/casn_phtc_2026/logo_badan_intelijen_negara_bin.webp" loading="eager" decoding="async"></span></span></div>
+                        <div data-tabid="Badan Pemeriksa Keuangan" aria-label="Badan Pemeriksa Keuangan" title="Badan Pemeriksa Keuangan" class="sscasn-logo-item relative rounded-full text-xs font-semibold transition-colors duration-200 shrink-0 whitespace-nowrap p-1 text-slate-500 "><span class="relative z-10 flex items-center gap-1.5"><span class="flex h-9 w-9 items-center justify-center rounded-full p-0.5"><img alt="Badan Pemeriksa Keuangan" class="sscasn-logo-img h-full w-full object-contain" src="assets/logo/casn_phtc_2026/logo_badan_pemeriksa_keuangan_bpk.webp" loading="eager" decoding="async"></span></span></div>
+                        <div data-tabid="Badan Pengawasan Keuangan dan Pembangunan" aria-label="Badan Pengawasan Keuangan dan Pembangunan" title="Badan Pengawasan Keuangan dan Pembangunan" class="sscasn-logo-item relative rounded-full text-xs font-semibold transition-colors duration-200 shrink-0 whitespace-nowrap p-1 text-slate-500 "><span class="relative z-10 flex items-center gap-1.5"><span class="flex h-9 w-9 items-center justify-center rounded-full p-0.5"><img alt="Badan Pengawasan Keuangan dan Pembangunan" class="sscasn-logo-img h-full w-full object-contain" src="assets/logo/casn_phtc_2026/logo_badan_pengawasan_keuangan_dan_pembangunan_bpkp.webp" loading="eager" decoding="async"></span></span></div>
+                        <div data-tabid="Badan Pusat Statistik" aria-label="Badan Pusat Statistik" title="Badan Pusat Statistik" class="sscasn-logo-item relative rounded-full text-xs font-semibold transition-colors duration-200 shrink-0 whitespace-nowrap p-1 text-slate-500 "><span class="relative z-10 flex items-center gap-1.5"><span class="flex h-9 w-9 items-center justify-center rounded-full p-0.5"><img alt="Badan Pusat Statistik" class="sscasn-logo-img h-full w-full object-contain" src="assets/logo/casn_phtc_2026/logo_badan_pusat_statistik_bps.webp" loading="eager" decoding="async"></span></span></div>
+                        <div data-tabid="Badan Siber dan Sandi Negara" aria-label="Badan Siber dan Sandi Negara" title="Badan Siber dan Sandi Negara" class="sscasn-logo-item relative rounded-full text-xs font-semibold transition-colors duration-200 shrink-0 whitespace-nowrap p-1 text-slate-500 "><span class="relative z-10 flex items-center gap-1.5"><span class="flex h-9 w-9 items-center justify-center rounded-full p-0.5"><img alt="Badan Siber dan Sandi Negara" class="sscasn-logo-img h-full w-full object-contain" src="assets/logo/casn_phtc_2026/logo_badan_siber_dan_sandi_negara_bssn.webp" loading="eager" decoding="async"></span></span></div>
+                        <div data-tabid="Kejaksaan Republik Indonesia" aria-label="Kejaksaan Republik Indonesia" title="Kejaksaan Republik Indonesia" class="sscasn-logo-item relative rounded-full text-xs font-semibold transition-colors duration-200 shrink-0 whitespace-nowrap p-1 text-slate-500 "><span class="relative z-10 flex items-center gap-1.5"><span class="flex h-9 w-9 items-center justify-center rounded-full p-0.5"><img alt="Kejaksaan Republik Indonesia" class="sscasn-logo-img h-full w-full object-contain" src="assets/logo/casn_phtc_2026/logo_kejaksaan_agung_kejagung.webp" loading="eager" decoding="async"></span></span></div>
+                        <div data-tabid="Kementerian Agama" aria-label="Kementerian Agama" title="Kementerian Agama" class="sscasn-logo-item relative rounded-full text-xs font-semibold transition-colors duration-200 shrink-0 whitespace-nowrap p-1 text-slate-500 "><span class="relative z-10 flex items-center gap-1.5"><span class="flex h-9 w-9 items-center justify-center rounded-full p-0.5"><img alt="Kementerian Agama" class="sscasn-logo-img h-full w-full object-contain" src="assets/logo/casn_phtc_2026/logo_kementerian_agama_kemenag.webp" loading="eager" decoding="async"></span></span></div>
+                        <div data-tabid="Kementerian Hak Asasi Manusia" aria-label="Kementerian Hak Asasi Manusia" title="Kementerian Hak Asasi Manusia" class="sscasn-logo-item relative rounded-full text-xs font-semibold transition-colors duration-200 shrink-0 whitespace-nowrap p-1 text-slate-500 "><span class="relative z-10 flex items-center gap-1.5"><span class="flex h-9 w-9 items-center justify-center rounded-full p-0.5"><img alt="Kementerian Hak Asasi Manusia" class="sscasn-logo-img h-full w-full object-contain" src="assets/logo/casn_phtc_2026/logo_kementerian_hak_asasi_manusia_kemenham.webp" loading="eager" decoding="async"></span></span></div>
+                        <div data-tabid="Kementerian Hukum" aria-label="Kementerian Hukum" title="Kementerian Hukum" class="sscasn-logo-item relative rounded-full text-xs font-semibold transition-colors duration-200 shrink-0 whitespace-nowrap p-1 text-slate-500 "><span class="relative z-10 flex items-center gap-1.5"><span class="flex h-9 w-9 items-center justify-center rounded-full p-0.5"><img alt="Kementerian Hukum" class="sscasn-logo-img h-full w-full object-contain" src="assets/logo/casn_phtc_2026/logo_kementerian_hukum_kemenkum.webp" loading="eager" decoding="async"></span></span></div>
+                        <div data-tabid="Kementerian Imigrasi dan Pemasyarakatan" aria-label="Kementerian Imigrasi dan Pemasyarakatan" title="Kementerian Imigrasi dan Pemasyarakatan" class="sscasn-logo-item relative rounded-full text-xs font-semibold transition-colors duration-200 shrink-0 whitespace-nowrap p-1 text-slate-500 "><span class="relative z-10 flex items-center gap-1.5"><span class="flex h-9 w-9 items-center justify-center rounded-full p-0.5"><img alt="Kementerian Imigrasi dan Pemasyarakatan" class="sscasn-logo-img h-full w-full object-contain" src="assets/logo/casn_phtc_2026/logo_kementerian_imigrasi_dan_pemasyarakatan_kemenimipas.webp" loading="eager" decoding="async"></span></span></div>
+                        <div data-tabid="Kementerian Kehutanan" aria-label="Kementerian Kehutanan" title="Kementerian Kehutanan" class="sscasn-logo-item relative rounded-full text-xs font-semibold transition-colors duration-200 shrink-0 whitespace-nowrap p-1 text-slate-500 "><span class="relative z-10 flex items-center gap-1.5"><span class="flex h-9 w-9 items-center justify-center rounded-full p-0.5"><img alt="Kementerian Kehutanan" class="sscasn-logo-img h-full w-full object-contain" src="assets/logo/casn_phtc_2026/logo_kementerian_kehutanan_kemenhut.webp" loading="eager" decoding="async"></span></span></div>
+                        <div data-tabid="Kementerian Kelautan dan Perikanan" aria-label="Kementerian Kelautan dan Perikanan" title="Kementerian Kelautan dan Perikanan" class="sscasn-logo-item relative rounded-full text-xs font-semibold transition-colors duration-200 shrink-0 whitespace-nowrap p-1 text-slate-500 "><span class="relative z-10 flex items-center gap-1.5"><span class="flex h-9 w-9 items-center justify-center rounded-full p-0.5"><img alt="Kementerian Kelautan dan Perikanan" class="sscasn-logo-img h-full w-full object-contain" src="assets/logo/casn_phtc_2026/logo_kementerian_kelautan_dan_perikanan_kkp.webp" loading="eager" decoding="async"></span></span></div>
+                        <div data-tabid="Kementerian Kependudukan dan Pembangunan Keluarga / BKKBN" aria-label="Kementerian Kependudukan dan Pembangunan Keluarga / BKKBN" title="Kementerian Kependudukan dan Pembangunan Keluarga / BKKBN" class="sscasn-logo-item relative rounded-full text-xs font-semibold transition-colors duration-200 shrink-0 whitespace-nowrap p-1 text-slate-500 "><span class="relative z-10 flex items-center gap-1.5"><span class="flex h-9 w-9 items-center justify-center rounded-full p-0.5"><img alt="Kementerian Kependudukan dan Pembangunan Keluarga / BKKBN" class="sscasn-logo-img h-full w-full object-contain" src="assets/logos/bkkbn.svg" loading="eager" decoding="async"></span></span></div>
+                        <div data-tabid="Kementerian Kesehatan" aria-label="Kementerian Kesehatan" title="Kementerian Kesehatan" class="sscasn-logo-item relative rounded-full text-xs font-semibold transition-colors duration-200 shrink-0 whitespace-nowrap p-1 text-slate-500 "><span class="relative z-10 flex items-center gap-1.5"><span class="flex h-9 w-9 items-center justify-center rounded-full p-0.5"><img alt="Kementerian Kesehatan" class="sscasn-logo-img h-full w-full object-contain" src="assets/logo/casn_phtc_2026/logo_kementerian_kesehatan_kemenkes.webp" loading="eager" decoding="async"></span></span></div>
+                        <div data-tabid="Kementerian Keuangan" aria-label="Kementerian Keuangan" title="Kementerian Keuangan" class="sscasn-logo-item relative rounded-full text-xs font-semibold transition-colors duration-200 shrink-0 whitespace-nowrap p-1 text-slate-500 "><span class="relative z-10 flex items-center gap-1.5"><span class="flex h-9 w-9 items-center justify-center rounded-full p-0.5"><img alt="Kementerian Keuangan" class="sscasn-logo-img h-full w-full object-contain" src="assets/logo/casn_phtc_2026/logo_kementerian_keuangan_kemenkeu.webp" loading="eager" decoding="async"></span></span></div>
+                        <div data-tabid="Kementerian Koperasi" aria-label="Kementerian Koperasi" title="Kementerian Koperasi" class="sscasn-logo-item relative rounded-full text-xs font-semibold transition-colors duration-200 shrink-0 whitespace-nowrap p-1 text-slate-500 "><span class="relative z-10 flex items-center gap-1.5"><span class="flex h-9 w-9 items-center justify-center rounded-full p-0.5"><img alt="Kementerian Koperasi" class="sscasn-logo-img h-full w-full object-contain" src="assets/logo/casn_phtc_2026/logo_kementerian_koperasi_kemenkop.webp" loading="eager" decoding="async"></span></span></div>
+                        <div data-tabid="Kementerian Pendidikan Dasar dan Menengah" aria-label="Kementerian Pendidikan Dasar dan Menengah" title="Kementerian Pendidikan Dasar dan Menengah" class="sscasn-logo-item relative rounded-full text-xs font-semibold transition-colors duration-200 shrink-0 whitespace-nowrap p-1 text-slate-500 "><span class="relative z-10 flex items-center gap-1.5"><span class="flex h-9 w-9 items-center justify-center rounded-full p-0.5"><img alt="Kementerian Pendidikan Dasar dan Menengah" class="sscasn-logo-img h-full w-full object-contain" src="assets/logo/casn_phtc_2026/logo_kementerian_pendidikan_dasar_dan_menengah_kemendikdasmen.webp" loading="eager" decoding="async"></span></span></div>
+                        <div data-tabid="Kepolisian Negara Republik Indonesia" aria-label="Kepolisian Negara Republik Indonesia" title="Kepolisian Negara Republik Indonesia" class="sscasn-logo-item relative rounded-full text-xs font-semibold transition-colors duration-200 shrink-0 whitespace-nowrap p-1 text-slate-500 "><span class="relative z-10 flex items-center gap-1.5"><span class="flex h-9 w-9 items-center justify-center rounded-full p-0.5"><img alt="Kepolisian Negara Republik Indonesia" class="sscasn-logo-img h-full w-full object-contain" src="assets/logo/casn_phtc_2026/logo_kepolisian_negara_republik_indonesia_polri.webp" loading="eager" decoding="async"></span></span></div>
+                        <div data-tabid="Mahkamah Agung" aria-label="Mahkamah Agung" title="Mahkamah Agung" class="sscasn-logo-item relative rounded-full text-xs font-semibold transition-colors duration-200 shrink-0 whitespace-nowrap p-1 text-slate-500 "><span class="relative z-10 flex items-center gap-1.5"><span class="flex h-9 w-9 items-center justify-center rounded-full p-0.5"><img alt="Mahkamah Agung" class="sscasn-logo-img h-full w-full object-contain" src="assets/logo/casn_phtc_2026/logo_mahkamah_agung_ma.webp" loading="eager" decoding="async"></span></span></div>
+                        <div data-tabid="Badan Kepegawaian Negara" aria-label="Badan Kepegawaian Negara" title="Badan Kepegawaian Negara" class="sscasn-logo-item relative rounded-full text-xs font-semibold transition-colors duration-200 shrink-0 whitespace-nowrap p-1 text-slate-500 "><span class="relative z-10 flex items-center gap-1.5"><span class="flex h-9 w-9 items-center justify-center rounded-full p-0.5"><img alt="Badan Kepegawaian Negara" class="sscasn-logo-img h-full w-full object-contain" src="assets/logos/bkn.svg" loading="eager" decoding="async"></span></span></div>
                     </div>
                     <button type="button" class="sscasn-slider-btn" onclick="scrollAgencyLogos(180)" aria-label="Geser Kanan" title="Berikutnya">❯</button>
                 </div>
 
-                <!-- 4. Interactive Filter Bar Card (4 Fields + Reset + CARI - Exact SSCASN Match) -->
+                <!-- 4. Interactive Cascading Filter Bar Card (5 Established Columns + Reset + CARI) -->
                 <div class="sscasn-filter-box-card">
                     <div class="sscasn-filter-grid-4">
-                        <!-- Kolom 1: Nama Jabatan -->
+                        <!-- Kolom 1: Nama Instansi -->
                         <div class="filter-field-group">
-                            <label class="filter-label" for="filterJabatan">Nama Jabatan</label>
-                            <input type="text" id="filterJabatan" list="dlJabatan" class="filter-select-modern" placeholder="-- Pilih Nama Jabatan --" autocomplete="off" oninput="handleCascadingFilter('jabatan')" onchange="handleCascadingFilter('jabatan')" onkeydown="if(event.key==='Enter') applyFormasiFilters()">
+                            <label class="filter-label" for="filterInstansi">Nama Instansi</label>
+                            <input type="text" id="filterInstansi" list="dlInstansi" class="filter-select-modern" placeholder="-- Pilih Nama Instansi --" autocomplete="off" oninput="handleCascadingFilter('instansi')" onchange="handleCascadingFilter('instansi')" onkeydown="if(event.key==='Enter') applyFormasiFilters()">
+                            <datalist id="dlInstansi"></datalist>
+                        </div>
+
+                        <!-- Kolom 2: Jabatan Formasi -->
+                        <div class="filter-field-group">
+                            <label class="filter-label" for="filterJabatan">Jabatan Formasi</label>
+                            <input type="text" id="filterJabatan" list="dlJabatan" class="filter-select-modern" placeholder="-- Pilih Jabatan Formasi --" autocomplete="off" oninput="handleCascadingFilter('jabatan')" onchange="handleCascadingFilter('jabatan')" onkeydown="if(event.key==='Enter') applyFormasiFilters()">
                             <datalist id="dlJabatan"></datalist>
                         </div>
 
-                        <!-- Kolom 2: Lokasi Formasi -->
+                        <!-- Kolom 3: Kategori Formasi -->
                         <div class="filter-field-group">
-                            <label class="filter-label" for="filterLokasi">Lokasi Formasi</label>
-                            <input type="text" id="filterLokasi" list="dlLokasi" class="filter-select-modern" placeholder="-- Pilih Lokasi Formasi --" autocomplete="off" oninput="handleCascadingFilter('lokasi')" onchange="handleCascadingFilter('lokasi')" onkeydown="if(event.key==='Enter') applyFormasiFilters()">
-                            <datalist id="dlLokasi"></datalist>
-                        </div>
-
-                        <!-- Kolom 3: Jenis Formasi -->
-                        <div class="filter-field-group">
-                            <label class="filter-label" for="filterJenis">Jenis Formasi</label>
-                            <input type="text" id="filterJenis" list="dlJenis" class="filter-select-modern" placeholder="-- Pilih Jenis Formasi --" autocomplete="off" oninput="handleCascadingFilter('kategori')" onchange="handleCascadingFilter('kategori')" onkeydown="if(event.key==='Enter') applyFormasiFilters()">
+                            <label class="filter-label" for="filterJenis">Kategori Formasi</label>
+                            <input type="text" id="filterJenis" list="dlJenis" class="filter-select-modern" placeholder="-- Pilih Kategori Formasi --" autocomplete="off" oninput="handleCascadingFilter('kategori')" onchange="handleCascadingFilter('kategori')" onkeydown="if(event.key==='Enter') applyFormasiFilters()">
                             <datalist id="dlJenis"></datalist>
                         </div>
 
-                        <!-- Kolom 4: Nama Pendidikan -->
+                        <!-- Kolom 4: Pendidikan Formasi -->
                         <div class="filter-field-group">
-                            <label class="filter-label" for="filterPendidikan">Nama Pendidikan</label>
-                            <input type="text" id="filterPendidikan" list="dlPendidikan" class="filter-select-modern" placeholder="-- Pilih Nama Pendidikan --" autocomplete="off" oninput="handleCascadingFilter('pendidikan')" onchange="handleCascadingFilter('pendidikan')" onkeydown="if(event.key==='Enter') applyFormasiFilters()">
+                            <label class="filter-label" for="filterPendidikan">Pendidikan Formasi</label>
+                            <input type="text" id="filterPendidikan" list="dlPendidikan" class="filter-select-modern" placeholder="-- Pilih Pendidikan --" autocomplete="off" oninput="handleCascadingFilter('pendidikan')" onchange="handleCascadingFilter('pendidikan')" onkeydown="if(event.key==='Enter') applyFormasiFilters()">
                             <datalist id="dlPendidikan"></datalist>
                         </div>
 
-                        <!-- Hidden Instansi & Helper Fields -->
-                        <input type="hidden" id="filterInstansi" value="">
-                        <input type="hidden" id="filterKebutuhan" value="">
-                        <input type="hidden" id="filterKategori" value="">
+                        <!-- Kolom 5: Lokasi Penempatan -->
+                        <div class="filter-field-group">
+                            <label class="filter-label" for="filterLokasi">Lokasi Penempatan</label>
+                            <input type="text" id="filterLokasi" list="dlLokasi" class="filter-select-modern" placeholder="-- Pilih Lokasi --" autocomplete="off" oninput="handleCascadingFilter('lokasi')" onchange="handleCascadingFilter('lokasi')" onkeydown="if(event.key==='Enter') applyFormasiFilters()">
+                            <datalist id="dlLokasi"></datalist>
+                        </div>
 
                         <!-- Action Buttons: Reset & CARI -->
                         <div class="filter-actions-modern">
-                            <button type="button" class="btn-filter-reset-modern" onclick="resetFormasiFilter()" title="Reset semua filter">Reset</button>
-                            <button type="button" class="btn-filter-cari-modern" onclick="applyFormasiFilters()" title="Cari formasi">
+                            <button type="button" class="btn-filter-reset-modern" onclick="resetFormasiFilter()" title="Reset semua kolom pencarian">Reset</button>
+                            <button type="button" class="btn-filter-cari-modern" onclick="applyFormasiFilters()" title="Cari formasi sesuai kolom yang diisi">
                                 <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><circle cx="11" cy="11" r="8"></circle><line x1="21" y1="21" x2="16.65" y2="16.65"></line></svg>
                                 <span>CARI</span>
                             </button>
@@ -6605,7 +6613,7 @@
             },
             {
                         "id": 49,
-                        "instansi": "Badan Gizi Nasional (BGN)",
+                        "instansi": "Badan Gizi Nasional",
                         "instansiShort": "BGN",
                         "jenisCpns": "CPNS Lembaga Pemerintah Non-Kementerian",
                         "jabatan": "Nutrasionis",
@@ -6649,7 +6657,7 @@
             },
             {
                         "id": 50,
-                        "instansi": "Badan Gizi Nasional (BGN)",
+                        "instansi": "Badan Gizi Nasional",
                         "instansiShort": "BGN",
                         "jenisCpns": "CPNS Lembaga Pemerintah Non-Kementerian",
                         "jabatan": "Pengawas Pemenuhan Gizi Sekolah",
@@ -7958,12 +7966,16 @@
         let activeFormasiData = [];
         let activeAgencyFilter = '';
         let activeCasnTab = 'nasional';
+        let hasSearchedFormasi = false;
 
         function switchCasnTab(btn, tabKey) {
             document.querySelectorAll('.sscasn-tab-pill').forEach(b => b.classList.remove('active'));
             if (btn) btn.classList.add('active');
             activeCasnTab = tabKey;
-            applyFormasiFilters();
+            handleCascadingFilter('init');
+            if (hasSearchedFormasi) {
+                applyFormasiFilters();
+            }
         }
 
         function scrollAgencyLogos(offset) {
@@ -7971,169 +7983,170 @@
             if (track) track.scrollBy({ left: offset, behavior: 'smooth' });
         }
 
-        function filterByAgencyLogo(agencyKeyword, el) {
-            const isAlreadyActive = el && el.classList.contains('active');
-            document.querySelectorAll('.sscasn-logo-item').forEach(item => {
-                item.classList.remove('active');
-                item.setAttribute('aria-pressed', 'false');
-            });
+        // Logo instansi hanya bersifat visual (tidak menghasilkan aksi apa pun)
+        function filterByAgencyLogo() {
+            return;
+        }
 
-            if (isAlreadyActive) {
-                activeAgencyFilter = '';
-                const instEl = document.getElementById('filterInstansi');
-                if (instEl) instEl.value = '';
-            } else {
-                if (el) {
-                    el.classList.add('active');
-                    el.setAttribute('aria-pressed', 'true');
+        function getTabBaseDataset() {
+            return FORMASI_DATABASE.filter(item => {
+                if (activeCasnTab === 'guru') {
+                    return (item.seleksiType && item.seleksiType.toLowerCase().includes('guru agama')) ||
+                           (item.jabatan && item.jabatan.toLowerCase().includes('agama')) ||
+                           (item.instansi && item.instansi.toLowerCase().includes('agama'));
+                } else if (activeCasnTab === 'sekolah') {
+                    return (item.seleksiType && item.seleksiType.toLowerCase().includes('sekolah rakyat')) ||
+                           (item.jabatan && item.jabatan.toLowerCase().includes('guru')) ||
+                           (item.unitPenempatan && item.unitPenempatan.toLowerCase().includes('sekolah'));
                 }
-                activeAgencyFilter = agencyKeyword;
-                const instEl = document.getElementById('filterInstansi');
-                if (instEl) instEl.value = agencyKeyword;
-            }
-
-            handleCascadingFilter('instansi');
-            if (activeAgencyFilter) {
-                applyFormasiFilters();
-            } else {
-                loadFormasiCards([]);
-            }
+                return true;
+            });
         }
 
-        function handleCobaLagiFormasi() {
-            const btn = document.getElementById('btnCobaLagiFormasi');
-            const icon = document.getElementById('iconCobaLagi');
-            if (icon) icon.classList.add('animate-spin-cw');
-            if (btn) btn.disabled = true;
-
-            setTimeout(() => {
-                if (icon) icon.classList.remove('animate-spin-cw');
-                if (btn) btn.disabled = false;
-
-                applyFormasiFilters();
-                showToast("✓ Berhasil terhubung ke database penetapan formasi SSCASN BKN 2026", "success");
-            }, 400);
+        function extractEducationOptions(items) {
+            const eduMap = new Map();
+            items.forEach(it => {
+                if (it.jenjang) {
+                    it.jenjang.forEach(j => {
+                        const cleanJ = j.trim().toUpperCase();
+                        if (cleanJ && !eduMap.has(cleanJ)) eduMap.set(cleanJ, cleanJ);
+                    });
+                }
+                if (it.pendidikanLengkap) {
+                    it.pendidikanLengkap.split(/[;|]/).forEach(p => {
+                        const clean = p.trim();
+                        const key = clean.toUpperCase();
+                        if (clean && clean.length <= 65 && !eduMap.has(key)) {
+                            eduMap.set(key, key);
+                        }
+                    });
+                } else if (it.pendidikanStr) {
+                    it.pendidikanStr.split(/[|,;]/).forEach(p => {
+                        const clean = p.trim();
+                        const key = clean.toUpperCase();
+                        if (clean && clean.length <= 65 && !eduMap.has(key)) {
+                            eduMap.set(key, key);
+                        }
+                    });
+                }
+            });
+            return Array.from(eduMap.values()).sort();
         }
 
-        // --- DYNAMIC CASCADING FILTER LOGIC ---
+        // --- DYNAMIC CASCADING FILTER LOGIC (INSTANSI -> JABATAN -> KATEGORI -> PENDIDIKAN -> LOKASI) ---
+        // Mengisi kolom hanya menyempitkan pilihan kolom berikutnya secara spesifik sesuai alur;
+        // hasil formasi hanya dimuat saat pengguna menekan tombol CARI (atau Enter).
         function handleCascadingFilter(changedField) {
             const instEl = document.getElementById('filterInstansi');
             const jabEl = document.getElementById('filterJabatan');
-            const lokEl = document.getElementById('filterLokasi');
             const jenEl = document.getElementById('filterJenis');
             const pendEl = document.getElementById('filterPendidikan');
+            const lokEl = document.getElementById('filterLokasi');
 
-            const instVal = (instEl?.value || activeAgencyFilter || '').trim();
-            const jabVal = (jabEl?.value || '').trim();
-            const lokVal = (lokEl?.value || '').trim();
-            const jenVal = (jenEl?.value || '').trim();
-            const pendVal = (pendEl?.value || '').trim();
+            const baseData = getTabBaseDataset();
 
-            // Initial boot: Populate datalists from full database
-            if (changedField === 'init') {
-                const jabSet = new Set();
-                const lokSet = new Set();
-                const jenSet = new Set();
-                const eduSet = new Set();
+            // 1. Populate daftar seluruh Instansi yang tersedia pada tab aktif
+            const allInstSet = new Set();
+            baseData.forEach(it => { if (it.instansi) allInstSet.add(it.instansi); });
+            populateDatalist('dlInstansi', Array.from(allInstSet).sort());
 
-                FORMASI_DATABASE.forEach(it => {
-                    if (it.jabatan) jabSet.add(it.jabatan);
-                    if (it.lokasiSingkat) lokSet.add(it.lokasiSingkat);
-                    if (it.kategori) it.kategori.forEach(k => jenSet.add(k));
-                    if (it.jenjang) it.jenjang.forEach(j => eduSet.add(j));
-                    if (it.pendidikanStr) {
-                        it.pendidikanStr.split('|').forEach(p => {
-                            const clean = p.trim();
-                            if (clean && clean.length <= 40) eduSet.add(clean);
-                        });
-                    }
-                });
+            const instVal = (instEl?.value || '').trim().toLowerCase();
 
-                populateDatalist('dlJabatan', Array.from(jabSet));
-                populateDatalist('dlLokasi', Array.from(lokSet));
-                populateDatalist('dlJenis', Array.from(jenSet));
-                populateDatalist('dlPendidikan', Array.from(eduSet));
-                return;
-            }
-
-            // 1. Filter subset by instansi
-            let matchedInst = FORMASI_DATABASE;
+            // Saring tahap 1 berdasarkan Instansi (jika diisi)
+            let step1 = baseData;
             if (instVal) {
-                const sub = FORMASI_DATABASE.filter(it => 
-                    it.instansi.toLowerCase().includes(instVal.toLowerCase()) || 
-                    (it.instansiShort && it.instansiShort.toLowerCase().includes(instVal.toLowerCase()))
+                const sub1 = baseData.filter(it =>
+                    it.instansi.toLowerCase().includes(instVal) ||
+                    (it.instansiShort && it.instansiShort.toLowerCase().includes(instVal))
                 );
-                if (sub.length > 0) matchedInst = sub;
+                if (sub1.length > 0) step1 = sub1;
             }
 
-            // If instansi changed
-            if (changedField === 'instansi' || !changedField) {
-                const jabSet = new Set();
-                const lokSet = new Set();
-                const jenSet = new Set();
-                const eduSet = new Set();
+            // Update daftar Jabatan yang dibuka oleh Instansi tersebut
+            const jabSet = new Set();
+            step1.forEach(it => { if (it.jabatan) jabSet.add(it.jabatan); });
+            populateDatalist('dlJabatan', Array.from(jabSet).sort());
 
-                matchedInst.forEach(it => {
-                    if (it.jabatan) jabSet.add(it.jabatan);
-                    if (it.lokasiSingkat) lokSet.add(it.lokasiSingkat);
-                    if (it.kategori) it.kategori.forEach(k => jenSet.add(k));
-                    if (it.jenjang) it.jenjang.forEach(j => eduSet.add(j));
-                    if (it.pendidikanStr) {
-                        it.pendidikanStr.split('|').forEach(p => {
-                            const clean = p.trim();
-                            if (clean && clean.length <= 40) eduSet.add(clean);
-                        });
-                    }
-                });
-
-                populateDatalist('dlJabatan', Array.from(jabSet));
-                populateDatalist('dlLokasi', Array.from(lokSet));
-                populateDatalist('dlJenis', Array.from(jenSet));
-                populateDatalist('dlPendidikan', Array.from(eduSet));
-
-                if (jabEl && jabVal && !jabSet.has(jabVal)) jabEl.value = '';
-                if (jenEl && jenVal && !jenSet.has(jenVal)) jenEl.value = '';
-
-                applyFormasiFilters();
-                return;
-            }
-
-            // 2. If Jabatan changed
-            if (changedField === 'jabatan') {
-                let matchedJab = matchedInst;
-                if (jabVal) {
-                    const subJab = matchedInst.filter(it => it.jabatan.toLowerCase().includes(jabVal.toLowerCase()));
-                    if (subJab.length > 0) matchedJab = subJab;
+            // Jika pengguna mengubah Instansi dan Jabatan lama tidak tersedia di Instansi baru, bersihkan kolom hilir
+            if (changedField === 'instansi' && jabEl && jabEl.value.trim()) {
+                const stillValidJab = step1.some(it => it.jabatan.toLowerCase().includes(jabEl.value.trim().toLowerCase()));
+                if (!stillValidJab) {
+                    jabEl.value = '';
+                    if (jenEl) jenEl.value = '';
+                    if (pendEl) pendEl.value = '';
+                    if (lokEl) lokEl.value = '';
                 }
-
-                const lokSet = new Set();
-                const jenSet = new Set();
-                const eduSet = new Set();
-
-                matchedJab.forEach(it => {
-                    if (it.lokasiSingkat) lokSet.add(it.lokasiSingkat);
-                    if (it.kategori) it.kategori.forEach(k => jenSet.add(k));
-                    if (it.jenjang) it.jenjang.forEach(j => eduSet.add(j));
-                    if (it.pendidikanStr) {
-                        it.pendidikanStr.split('|').forEach(p => {
-                            const clean = p.trim();
-                            if (clean && clean.length <= 40) eduSet.add(clean);
-                        });
-                    }
-                });
-
-                populateDatalist('dlLokasi', Array.from(lokSet));
-                populateDatalist('dlJenis', Array.from(jenSet));
-                populateDatalist('dlPendidikan', Array.from(eduSet));
-
-                if (jenEl && jenVal && !jenSet.has(jenVal)) jenEl.value = '';
-
-                applyFormasiFilters();
-                return;
             }
 
-            if (changedField === 'lokasi' || changedField === 'kategori' || changedField === 'pendidikan') {
-                applyFormasiFilters();
+            const jabVal = (jabEl?.value || '').trim().toLowerCase();
+
+            // Saring tahap 2 berdasarkan Jabatan (jika diisi)
+            let step2 = step1;
+            if (jabVal) {
+                const sub2 = step1.filter(it => it.jabatan.toLowerCase().includes(jabVal));
+                if (sub2.length > 0) step2 = sub2;
+            }
+
+            // Update daftar Kategori Formasi (Umum, Putra/Putri Papua, Disabilitas, Cumlaude) yang dibuka pada Jabatan tsb
+            const jenSet = new Set();
+            step2.forEach(it => { if (it.kategori) it.kategori.forEach(k => jenSet.add(k)); });
+            populateDatalist('dlJenis', Array.from(jenSet));
+
+            if ((changedField === 'instansi' || changedField === 'jabatan') && jenEl && jenEl.value.trim()) {
+                const stillValidJen = step2.some(it => it.kategori && it.kategori.some(k => k.toLowerCase().includes(jenEl.value.trim().toLowerCase())));
+                if (!stillValidJen) jenEl.value = '';
+            }
+
+            const jenVal = (jenEl?.value || '').trim().toLowerCase();
+
+            // Saring tahap 3 berdasarkan Kategori Formasi (jika diisi)
+            let step3 = step2;
+            if (jenVal) {
+                const sub3 = step2.filter(it => it.kategori && it.kategori.some(k => k.toLowerCase().includes(jenVal)));
+                if (sub3.length > 0) step3 = sub3;
+            }
+
+            // Update daftar Kualifikasi Pendidikan yang dibutuhkan pada Jabatan & Instansi tersebut
+            populateDatalist('dlPendidikan', extractEducationOptions(step3));
+
+            if ((changedField === 'instansi' || changedField === 'jabatan' || changedField === 'kategori') && pendEl && pendEl.value.trim()) {
+                const pv = pendEl.value.trim().toLowerCase();
+                const stillValidPend = step3.some(it =>
+                    (it.jenjang && it.jenjang.some(j => j.toLowerCase().includes(pv))) ||
+                    (it.pendidikanStr && it.pendidikanStr.toLowerCase().includes(pv)) ||
+                    (it.pendidikanLengkap && it.pendidikanLengkap.toLowerCase().includes(pv))
+                );
+                if (!stillValidPend) pendEl.value = '';
+            }
+
+            const pendVal = (pendEl?.value || '').trim().toLowerCase();
+
+            // Saring tahap 4 berdasarkan Pendidikan (jika diisi) untuk menyaring Lokasi Penempatan yang membuka jurusan tsb
+            let step4 = step3;
+            if (pendVal) {
+                const sub4 = step3.filter(it =>
+                    (it.jenjang && it.jenjang.some(j => j.toLowerCase().includes(pendVal))) ||
+                    (it.pendidikanStr && it.pendidikanStr.toLowerCase().includes(pendVal)) ||
+                    (it.pendidikanLengkap && it.pendidikanLengkap.toLowerCase().includes(pendVal))
+                );
+                if (sub4.length > 0) step4 = sub4;
+            }
+
+            // Update daftar Lokasi Penempatan sesuai Instansi + Jabatan + Kategori + Pendidikan
+            const lokSet = new Set();
+            step4.forEach(it => {
+                if (it.lokasiSingkat) lokSet.add(it.lokasiSingkat);
+                else if (it.unitPenempatan) lokSet.add(it.unitPenempatan);
+            });
+            populateDatalist('dlLokasi', Array.from(lokSet).sort());
+
+            if (changedField !== 'lokasi' && lokEl && lokEl.value.trim()) {
+                const lv = lokEl.value.trim().toLowerCase();
+                const stillValidLok = step4.some(it =>
+                    (it.lokasiSingkat && it.lokasiSingkat.toLowerCase().includes(lv)) ||
+                    (it.unitPenempatan && it.unitPenempatan.toLowerCase().includes(lv))
+                );
+                if (!stillValidLok) lokEl.value = '';
             }
         }
 
@@ -8422,29 +8435,19 @@
 
         // --- APPLY MULTI-PARAMETER FORMASI FILTERS (KLIK CARI ATAU ENTER) ---
         function applyFormasiFilters() {
-            const instansiVal = (document.getElementById('filterInstansi')?.value || activeAgencyFilter || '').trim().toLowerCase();
+            hasSearchedFormasi = true;
+            const instansiVal = (document.getElementById('filterInstansi')?.value || '').trim().toLowerCase();
             const jabatanVal = (document.getElementById('filterJabatan')?.value || '').trim().toLowerCase();
-            const lokasiVal = (document.getElementById('filterLokasi')?.value || '').trim().toLowerCase();
             const jenisVal = (document.getElementById('filterJenis')?.value || '').trim().toLowerCase();
             const pendidikanVal = (document.getElementById('filterPendidikan')?.value || '').trim().toLowerCase();
+            const lokasiVal = (document.getElementById('filterLokasi')?.value || '').trim().toLowerCase();
 
-            const filtered = FORMASI_DATABASE.filter(item => {
-                // 0. Tab Seleksi Filter
-                if (activeCasnTab === 'guru') {
-                    const isGuruAgama = (item.seleksiType && item.seleksiType.toLowerCase().includes('guru agama')) ||
-                                        (item.jabatan && item.jabatan.toLowerCase().includes('agama')) ||
-                                        (item.instansi && item.instansi.toLowerCase().includes('agama'));
-                    if (!isGuruAgama) return false;
-                } else if (activeCasnTab === 'sekolah') {
-                    const isSekolah = (item.seleksiType && item.seleksiType.toLowerCase().includes('sekolah rakyat')) ||
-                                      (item.jabatan && item.jabatan.toLowerCase().includes('guru')) ||
-                                      (item.unitPenempatan && item.unitPenempatan.toLowerCase().includes('sekolah'));
-                    if (!isSekolah) return false;
-                }
+            const baseData = getTabBaseDataset();
 
-                // 1. Instansi Filter
+            const filtered = baseData.filter(item => {
+                // 1. Nama Instansi Filter
                 if (instansiVal) {
-                    const matchInst = item.instansi.toLowerCase().includes(instansiVal) || 
+                    const matchInst = item.instansi.toLowerCase().includes(instansiVal) ||
                                       (item.instansiShort && item.instansiShort.toLowerCase().includes(instansiVal));
                     if (!matchInst) return false;
                 }
@@ -8454,20 +8457,13 @@
                     return false;
                 }
 
-                // 3. Lokasi Formasi Filter
-                if (lokasiVal) {
-                    const matchLoc = (item.unitPenempatan && item.unitPenempatan.toLowerCase().includes(lokasiVal)) ||
-                                     (item.lokasiSingkat && item.lokasiSingkat.toLowerCase().includes(lokasiVal));
-                    if (!matchLoc) return false;
-                }
-
-                // 4. Jenis Formasi Filter
+                // 3. Kategori Formasi Filter
                 if (jenisVal) {
                     const hasCategory = item.kategori && item.kategori.some(cat => cat.toLowerCase().includes(jenisVal));
                     if (!hasCategory) return false;
                 }
 
-                // 5. Pendidikan Filter
+                // 4. Pendidikan Formasi Filter
                 if (pendidikanVal) {
                     const matchJenjang = item.jenjang && item.jenjang.some(j => j.toLowerCase().includes(pendidikanVal));
                     const matchStr = item.pendidikanStr && item.pendidikanStr.toLowerCase().includes(pendidikanVal);
@@ -8475,34 +8471,40 @@
                     if (!matchJenjang && !matchStr && !matchFull) return false;
                 }
 
+                // 5. Lokasi Penempatan Filter
+                if (lokasiVal) {
+                    const matchLoc = (item.unitPenempatan && item.unitPenempatan.toLowerCase().includes(lokasiVal)) ||
+                                     (item.lokasiSingkat && item.lokasiSingkat.toLowerCase().includes(lokasiVal));
+                    if (!matchLoc) return false;
+                }
+
                 return true;
             });
 
-            // Update Label Menampilkan
             const labelMenampilkan = document.getElementById('labelMenampilkanSemua');
             if (labelMenampilkan) {
-                if (instansiVal || jabatanVal || lokasiVal || jenisVal || pendidikanVal || activeCasnTab !== 'nasional') {
-                    labelMenampilkan.textContent = `Menampilkan ${filtered.length} formasi sesuai filter`;
+                if (instansiVal || jabatanVal || jenisVal || pendidikanVal || lokasiVal || activeCasnTab !== 'nasional') {
+                    labelMenampilkan.textContent = `Menampilkan ${filtered.length} unit formasi sesuai filter pencarian`;
                 } else {
-                    labelMenampilkan.textContent = 'Menampilkan semua formasi';
+                    labelMenampilkan.textContent = `Menampilkan semua formasi (${filtered.length} unit formasi)`;
                 }
             }
 
             loadFormasiCards(filtered);
         }
 
-        // --- RESET FORMASI FILTER (KEMBALI KE TAMPILAN KOSONG IMAGE 2) ---
+        // --- RESET FORMASI FILTER (KEMBALI KE TAMPILAN AWAL KOSONG KIRI & KANAN) ---
         function resetFormasiFilter() {
             activeAgencyFilter = '';
             activeCasnTab = 'nasional';
             selectedFormasiId = null;
+            hasSearchedFormasi = false;
 
-            document.querySelectorAll('.sscasn-logo-item').forEach(item => { item.classList.remove('active'); item.setAttribute('aria-pressed', 'false'); });
             document.querySelectorAll('.sscasn-tab-pill').forEach((b, idx) => {
                 b.classList.toggle('active', idx === 0);
             });
 
-            ['filterInstansi', 'filterJabatan', 'filterLokasi', 'filterJenis', 'filterPendidikan'].forEach(id => {
+            ['filterInstansi', 'filterJabatan', 'filterJenis', 'filterPendidikan', 'filterLokasi'].forEach(id => {
                 const el = document.getElementById(id);
                 if (el) el.value = '';
             });
@@ -8512,7 +8514,6 @@
             const labelMenampilkan = document.getElementById('labelMenampilkanSemua');
             if (labelMenampilkan) labelMenampilkan.textContent = 'Menampilkan semua formasi';
 
-            // Kembalikan ke tampilan kosong kiri & kanan (Image 2) sebelum user memilih/mencari
             loadFormasiCards([]);
         }
 
