@@ -9355,7 +9355,9 @@
         }
 
         function buildOfficialSscasnEmailHtml({ username, email, otpCode, ipAddress, timestampStr, useSupabaseTokenPlaceholder = false }) {
-            const safeUser = escapeDevHtml(String(username || 'PESERTA').toUpperCase());
+            const safeUser = useSupabaseTokenPlaceholder
+                ? String(username || '{{ .Data.username }}')
+                : escapeDevHtml(String(username || 'PESERTA').toUpperCase());
             const safeEmail = escapeDevHtml(String(email || ''));
             const safeIp = escapeDevHtml(String(ipAddress || '-'));
             const safeTime = escapeDevHtml(String(timestampStr || ''));
