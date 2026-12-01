@@ -11142,7 +11142,7 @@
             }
 
             const btnToggleExp = document.getElementById('btnToggleExplanation');
-            const canViewExplanation = Boolean(userAnswers[index] !== undefined && (savedAnswers[index] || isExamFinished));
+            const canViewExplanation = Boolean(isExamFinished);
             if (btnToggleExp) {
                 btnToggleExp.style.display = canViewExplanation ? 'inline-block' : 'none';
             }
@@ -11203,8 +11203,7 @@
         }
 
         function toggleExplanationDrawer() {
-            const canView = Boolean(userAnswers[currentQuestionIndex] !== undefined && (savedAnswers[currentQuestionIndex] || isExamFinished));
-            if (!canView) return;
+            if (!isExamFinished) return;
             const exp = document.getElementById('drawerExplanation');
             if (exp) exp.style.display = (exp.style.display === 'none' || !exp.style.display) ? 'block' : 'none';
         }
@@ -11398,6 +11397,7 @@
                 DeviceMonitor.logEvent('exam_finish', `Selesai ujian • Skor Total: ${totalScore} (TWK:${twkScore}, TIU:${tiuScore}, TKP:${tkpScore})`);
                 DeviceMonitor.syncNow();
             }
+            renderQuestion(currentQuestionIndex);
             displayExamResults(resultRecord);
         }
 
