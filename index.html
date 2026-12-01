@@ -3683,7 +3683,7 @@
                     <h2 class="login-form-title" id="regTitle">Pendaftaran Akun Baru</h2>
                     <p class="login-form-sub" id="regSub">Isi identitas Anda dengan cermat. Verifikasi email wajib diketik manual untuk memastikan keabsahan data kontak.</p>
 
-                    <form id="formRegister" onsubmit="handleRegisterSubmit(event)" oninput="checkRegisterFormValidity()" onchange="checkRegisterFormValidity()" onkeyup="checkRegisterFormValidity()" autocomplete="off">
+                    <form id="formRegister" onsubmit="handleRegisterSubmit(event)" oninput="checkRegisterFormValidity()" onchange="checkRegisterFormValidity()" onkeyup="checkRegisterFormValidity()" onmouseenter="checkRegisterFormValidity()" autocomplete="off">
                         <!-- Anti-Browser-Autofill Decoy Inputs (keeps real registration fields 100% blank) -->
                         <div style="position:absolute; left:-9999px; top:-9999px; width:1px; height:1px; overflow:hidden; opacity:0; pointer-events:none;" aria-hidden="true">
                             <input type="text" name="fake_usernameremembered" tabindex="-1" autocomplete="username">
@@ -8955,42 +8955,39 @@
             }
 
             // Real-time listeners for registration validation & password strength
-            const regPass = document.getElementById('regPassword');
-            const regPassVerify = document.getElementById('regPasswordVerify');
-            const regEmail = document.getElementById('regEmail');
-            const regEmailVerify = document.getElementById('regEmailVerify');
-
-            if (regPass) {
-                regPass.addEventListener('input', (e) => {
-                    updatePasswordStrength(e.target.value);
-                    if (regPassVerify && regPassVerify.value) validatePasswordMatch();
-                    checkRegisterFormValidity();
-                });
-            }
-            if (regPassVerify) {
-                regPassVerify.addEventListener('input', () => {
+            const syncRegField = (id) => {
+                if (id === 'regPassword') {
+                    const p = document.getElementById('regPassword');
+                    if (p) updatePasswordStrength(p.value);
+                    const pv = document.getElementById('regPasswordVerify');
+                    if (pv && pv.value) validatePasswordMatch();
+                } else if (id === 'regPasswordVerify') {
                     validatePasswordMatch();
-                    checkRegisterFormValidity();
-                });
-            }
-            if (regEmail) {
-                regEmail.addEventListener('input', () => {
-                    if (regEmailVerify && regEmailVerify.value) validateEmailMatch();
-                    checkRegisterFormValidity();
-                });
-            }
-            if (regEmailVerify) {
-                regEmailVerify.addEventListener('input', () => {
+                } else if (id === 'regEmail') {
+                    const ev = document.getElementById('regEmailVerify');
+                    if (ev && ev.value) validateEmailMatch();
+                } else if (id === 'regEmailVerify') {
                     validateEmailMatch();
-                    checkRegisterFormValidity();
+                }
+                checkRegisterFormValidity();
+            };
+
+            ['regUsername', 'regEmail', 'regEmailVerify', 'regPassword', 'regPasswordVerify', 'regCaptchaAnswer'].forEach(id => {
+                const el = document.getElementById(id);
+                if (!el) return;
+                ['input', 'change', 'keyup', 'blur'].forEach(evt => {
+                    el.addEventListener(evt, () => syncRegField(id));
                 });
-            }
+                el.addEventListener('paste', () => setTimeout(() => syncRegField(id), 15));
+            });
 
-            const regUser = document.getElementById('regUsername');
-            if (regUser) regUser.addEventListener('input', checkRegisterFormValidity);
-
-            const regCaptcha = document.getElementById('regCaptchaAnswer');
-            if (regCaptcha) regCaptcha.addEventListener('input', checkRegisterFormValidity);
+            // Safety net for browser autofill / IME / number spinner quirks while Register view is active
+            setInterval(() => {
+                const regView = document.getElementById('viewRegister');
+                if (regView && regView.classList.contains('active')) {
+                    checkRegisterFormValidity();
+                }
+            }, 350);
 
             // Login real-time listeners
             const loginUser = document.getElementById('loginUsername');
@@ -9077,8 +9074,9 @@
 
             if (hintEl) {
                 if (allValid) {
-                    hintEl.style.display = 'none';
-                    hintEl.innerHTML = '';
+                    hintEl.style.display = 'block';
+                    hintEl.style.color = '#10B981';
+                    hintEl.innerHTML = '✓ Semua data &amp; Captcha valid. Klik tombol <strong>Simpan (Beritahu Email)</strong> untuk mendaftar.';
                 } else {
                     hintEl.style.display = 'block';
                     let pendingItems = [];
