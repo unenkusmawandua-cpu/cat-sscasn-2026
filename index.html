@@ -637,7 +637,7 @@
             transition: all 0.3s ease;
         }
         .pw-strength-track {
-            height: 6px;
+            height: 8px;
             width: 100%;
             background: #E2E8F0;
             border-radius: 999px;
@@ -647,8 +647,9 @@
         .pw-strength-bar {
             height: 100%;
             width: 0%;
+            background-color: #CBD5E1;
             border-radius: 999px;
-            transition: width 0.35s cubic-bezier(0.4, 0, 0.2, 1), background-color 0.35s cubic-bezier(0.4, 0, 0.2, 1), box-shadow 0.35s ease;
+            transition: width 0.4s cubic-bezier(0.4, 0, 0.2, 1), background-color 0.4s cubic-bezier(0.4, 0, 0.2, 1), box-shadow 0.4s ease;
         }
         .pw-strength-meta {
             display: flex;
@@ -681,8 +682,8 @@
         /* Strength Levels: Low, Middle, Strong */
         .pw-strength-bar.is-low {
             width: 33.33%;
-            background: #EF4444;
-            box-shadow: 0 0 6px rgba(239, 68, 68, 0.4);
+            background-color: #EF4444;
+            box-shadow: 0 0 8px rgba(239, 68, 68, 0.45);
         }
         .pw-strength-badge.is-low {
             background: #FEE2E2;
@@ -692,8 +693,8 @@
 
         .pw-strength-bar.is-middle {
             width: 66.66%;
-            background: #F59E0B;
-            box-shadow: 0 0 6px rgba(245, 158, 11, 0.4);
+            background-color: #F59E0B;
+            box-shadow: 0 0 8px rgba(245, 158, 11, 0.45);
         }
         .pw-strength-badge.is-middle {
             background: #FEF3C7;
@@ -703,8 +704,8 @@
 
         .pw-strength-bar.is-strong {
             width: 100%;
-            background: #10B981;
-            box-shadow: 0 0 8px rgba(16, 185, 129, 0.45);
+            background-color: #10B981;
+            box-shadow: 0 0 10px rgba(16, 185, 129, 0.5);
         }
         .pw-strength-badge.is-strong {
             background: #D1FAE5;
@@ -8900,11 +8901,19 @@
             if (!val || val.length === 0) {
                 wrap.style.display = 'none';
                 bar.className = 'pw-strength-bar';
-                bar.style.width = '0%';
+                bar.style.width = '';
+                bar.style.backgroundColor = '';
                 return;
             }
 
+            const wasHidden = wrap.style.display === 'none' || !wrap.style.display;
             wrap.style.display = 'block';
+            if (wasHidden) {
+                bar.className = 'pw-strength-bar';
+                bar.style.width = '0%';
+                bar.style.backgroundColor = '#EF4444';
+                try { void bar.offsetWidth; } catch (_) {}
+            }
 
             let score = 0;
             if (val.length >= 6) score += 1;
@@ -8919,18 +8928,24 @@
             if (score <= 2) {
                 // Low
                 bar.classList.add('is-low');
+                bar.style.width = '33.33%';
+                bar.style.backgroundColor = '#EF4444';
                 badge.classList.add('is-low');
                 badge.innerHTML = '● Low / Lemah';
                 hint.textContent = 'Tambahkan angka & huruf besar agar sandi lebih aman.';
             } else if (score <= 4) {
                 // Middle
                 bar.classList.add('is-middle');
+                bar.style.width = '66.66%';
+                bar.style.backgroundColor = '#F59E0B';
                 badge.classList.add('is-middle');
                 badge.innerHTML = '● Middle / Cukup';
                 hint.textContent = 'Sandi sudah cukup baik. Tambahkan simbol atau panjangkan untuk keamanan maksimal.';
             } else {
                 // Strong
                 bar.classList.add('is-strong');
+                bar.style.width = '100%';
+                bar.style.backgroundColor = '#10B981';
                 badge.classList.add('is-strong');
                 badge.innerHTML = '● Strong / Sangat Kuat';
                 hint.textContent = 'Sandi sangat kuat dan memenuhi standar keamanan SSCASN BKN.';
@@ -11157,7 +11172,7 @@
             const pwMeter = document.getElementById('pwStrengthContainer');
             if (pwMeter) pwMeter.style.display = 'none';
             const pwBar = document.getElementById('pwStrengthBar');
-            if (pwBar) { pwBar.className = 'pw-strength-bar'; pwBar.style.width = '0%'; }
+            if (pwBar) { pwBar.className = 'pw-strength-bar'; pwBar.style.width = ''; pwBar.style.backgroundColor = ''; }
 
             const emMsg = document.getElementById('emailMismatchMsg');
             if (emMsg) { emMsg.style.display = 'none'; emMsg.textContent = ''; }
