@@ -3875,8 +3875,8 @@
                     </label>
                     <input type="text" id="inputVerifyOtp" class="otp-input-field" maxlength="6" placeholder="000000" required>
 
-                    <div style="font-size:12px; color:#64748B; margin-bottom:14px; text-align:center;">
-                        💡 <em>Kode OTP dikirimkan ke email sesungguhnya. Jika belum sampai di kotak masuk (Inbox), silakan periksa folder <strong>Spam / Promosi</strong>.</em>
+                    <div style="font-size:12px; color:#64748B; margin-bottom:14px; text-align:center;" id="verifyEmailDeliveryBanner">
+                        💡 <em>Kode OTP dikirimkan langsung ke alamat email Anda. Buka kotak masuk (Inbox / folder <strong>Spam / Promosi</strong>), salin kode 6 digit dari email tersebut, lalu isikan di atas.</em>
                     </div>
 
                     <div style="display:flex; flex-direction:column; gap:10px;">
@@ -3889,8 +3889,8 @@
                             <button type="button" onclick="resendVerificationOtp()" style="flex:1; background:#F1F5F9; color:#334155; border:1px solid #CBD5E1; padding:11px; border-radius:8px; font-weight:700; font-size:13px; cursor:pointer; min-height:44px;">
                                 🔄 Kirim Ulang Kode ke Email
                             </button>
-                            <button type="button" onclick="openSimulatedEmailModal()" style="flex:1; background:#F8FAFC; color:#1D4ED8; border:1px solid #CBD5E1; padding:11px; border-radius:8px; font-weight:700; font-size:13px; cursor:pointer; min-height:44px;">
-                                📬 Buka Cadangan Kotak Masuk
+                            <button type="button" onclick="navigateTo('viewRegister')" style="flex:1; background:#FFFFFF; color:#475569; border:1px solid #CBD5E1; padding:11px; border-radius:8px; font-weight:700; font-size:13px; cursor:pointer; min-height:44px;">
+                                ← Ubah Alamat Email
                             </button>
                         </div>
                     </div>
@@ -4153,7 +4153,7 @@
                     </div>
                     <div style="display:flex; justify-content:space-between; margin-bottom:5px; flex-wrap:wrap; gap:4px;">
                         <span style="color:#64748B;">Alamat IP Pendaftar:</span>
-                        <strong style="color:#0F172A;">182.253.120.44 (Patokan IP Resmi)</strong>
+                        <strong style="color:#0F172A;" id="emailPreviewIp">-</strong>
                     </div>
                     <div style="display:flex; justify-content:space-between; flex-wrap:wrap; gap:4px;">
                         <span style="color:#64748B;">Masa Berlaku Verifikasi:</span>
@@ -4372,6 +4372,31 @@
                         </button>
                     </div>
                 </form>
+
+                <!-- Email OTP Transport & HTML Template Panel (Admin/Developer) -->
+                <div style="margin-top:18px; padding:14px 16px; background:#F8FAFC; border:1px solid #E2E8F0; border-radius:12px;">
+                    <div style="font-size:13px; font-weight:800; color:#0F172A; margin-bottom:4px;">📧 Pengiriman Email OTP Resmi ke Kotak Masuk Pendaftar</div>
+                    <p style="font-size:11.5px; color:#64748B; margin:0 0 12px 0; line-height:1.5;">
+                        Secara default, aplikasi memicu pengiriman kode 6 digit melalui <strong>Supabase Auth OTP</strong>. Agar email tampil dengan desain HTML resmi SSCASN BKN di atas tanpa batas 2 email/jam, salin template HTML di bawah ke <em>Supabase Dashboard → Authentication → Email Templates</em> (atau isi kredensial <strong>EmailJS / Webhook SMTP</strong> opsional).
+                    </p>
+                    <div style="display:grid; grid-template-columns:repeat(auto-fit, minmax(180px, 1fr)); gap:8px; margin-bottom:10px;">
+                        <input type="url" id="devEmailWebhookUrl" class="field-input-iconic" style="padding-left:10px; font-size:11.5px; font-family:var(--font-mono);" placeholder="Webhook / Edge Function URL (opsional)">
+                        <input type="text" id="devEmailJsServiceId" class="field-input-iconic" style="padding-left:10px; font-size:11.5px; font-family:var(--font-mono);" placeholder="EmailJS Service ID (opsional)">
+                        <input type="text" id="devEmailJsTemplateId" class="field-input-iconic" style="padding-left:10px; font-size:11.5px; font-family:var(--font-mono);" placeholder="EmailJS Template ID (opsional)">
+                        <input type="text" id="devEmailJsPublicKey" class="field-input-iconic" style="padding-left:10px; font-size:11.5px; font-family:var(--font-mono);" placeholder="EmailJS Public Key (opsional)">
+                    </div>
+                    <div style="display:flex; flex-wrap:wrap; gap:8px;">
+                        <button type="button" onclick="saveEmailTransportConfig()" style="padding:8px 13px; background:#0284C7; color:#FFFFFF; border:none; border-radius:8px; font-size:12px; font-weight:700; cursor:pointer;">
+                            💾 Simpan Pengaturan Email
+                        </button>
+                        <button type="button" onclick="copyOfficialEmailTemplateHtml()" style="padding:8px 13px; background:#EFF6FF; color:#1D4ED8; border:1px solid #BFDBFE; border-radius:8px; font-size:12px; font-weight:700; cursor:pointer;">
+                            📋 Salin Template HTML Email (Supabase)
+                        </button>
+                        <button type="button" onclick="openSimulatedEmailModal()" style="padding:8px 13px; background:#FFFFFF; color:#334155; border:1px solid #CBD5E1; border-radius:8px; font-size:12px; font-weight:700; cursor:pointer;">
+                            👁️ Pratinjau Desain Email
+                        </button>
+                    </div>
+                </div>
             </div>
 
             <!-- ==================== TAB 3: KELOLA & RESET AKUN TERDAFTAR ==================== -->
@@ -9280,30 +9305,203 @@
                 } catch(err) {
                     console.warn("Supabase profile sync error:", err);
                 }
+            }
 
-                // Kirim kode verifikasi OTP ke email sesungguhnya (Inbox / Spam) via Supabase Auth
+            let deliveryResult = { ok: false, provider: 'none', errorMsg: '' };
+            deliveryResult = await dispatchRealVerificationEmail({ username, email, otpCode });
+
+            const detectedIp = (typeof DeviceMonitor !== 'undefined' && DeviceMonitor.getProfile)
+                ? (DeviceMonitor.getProfile().ip_address || '-')
+                : '-';
+            const tsLabel = new Date().toLocaleString('id-ID', { dateStyle: 'full', timeStyle: 'short' });
+
+            // Siapkan pratinjau desain email (hanya dapat dilihat oleh admin via Ctrl+Alt+S)
+            const setPreviewTxt = (id, v) => { const el = document.getElementById(id); if (el) el.textContent = v; };
+            setPreviewTxt('emailPreviewSubject', `[SSCASN BKN 2026] Konfirmasi Pendaftaran Akun & Verifikasi Email - ${username.toUpperCase()}`);
+            setPreviewTxt('emailPreviewRecipient', email);
+            setPreviewTxt('emailPreviewSalutation', `Sdr/i. ${username.toUpperCase()}`);
+            setPreviewTxt('emailPreviewUsername', username.toUpperCase());
+            setPreviewTxt('emailPreviewEmail', email);
+            setPreviewTxt('emailPreviewIp', detectedIp !== '-' ? `${detectedIp} (IP Pendaftar)` : 'Terproteksi');
+            setPreviewTxt('emailPreviewOtp', otpCode);
+            setPreviewTxt('emailPreviewTimestamp', tsLabel);
+
+            setPreviewTxt('verifyTargetEmail', email);
+            const otpField = document.getElementById('inputVerifyOtp');
+            if (otpField) otpField.value = '';
+
+            updateVerifyDeliveryBanner(deliveryResult, email);
+
+            if (deliveryResult.ok) {
+                showToast(`✅ Pendaftaran tersimpan! Kode OTP verifikasi telah dikirim ke ${email}. Cek Inbox/Spam Anda.`, "success");
+            } else {
+                showToast(`⚠️ Akun tersimpan, tetapi pengiriman email OTP tertahan (${deliveryResult.errorMsg || 'konfigurasi SMTP/Email API diperlukan'}).`, "warning");
+            }
+
+            // Arahkan langsung ke halaman Verifikasi Email di Simulasi CAT (tidak menampilkan popup OTP di layar)
+            navigateTo('viewVerifyEmail');
+            if (otpField) setTimeout(() => otpField.focus(), 180);
+        }
+
+        function buildOfficialSscasnEmailHtml({ username, email, otpCode, ipAddress, timestampStr, useSupabaseTokenPlaceholder = false }) {
+            const safeUser = escapeDevHtml(String(username || 'PESERTA').toUpperCase());
+            const safeEmail = escapeDevHtml(String(email || ''));
+            const safeIp = escapeDevHtml(String(ipAddress || '-'));
+            const safeTime = escapeDevHtml(String(timestampStr || ''));
+            const otpTokenText = useSupabaseTokenPlaceholder ? '{{ .Token }}' : escapeDevHtml(String(otpCode || ''));
+
+            return `<div style="font-family:Arial,Helvetica,sans-serif;max-width:620px;margin:0 auto;border:1px solid #E2E8F0;border-radius:14px;overflow:hidden;background:#FFFFFF;color:#334155;">
+  <div style="background:#1E293B;color:#F8FAFC;padding:14px 20px;font-size:14px;font-weight:700;">📧 SSCASN BKN 2026 — Konfirmasi Pendaftaran &amp; Verifikasi Email</div>
+  <div style="padding:20px;background:#F8FAFC;border-bottom:1px solid #E2E8F0;">
+    <div style="font-size:15px;font-weight:800;color:#0F172A;margin-bottom:4px;">[SSCASN BKN 2026] Kode Verifikasi Akun Simulasi CAT - ${safeUser}</div>
+    <div style="font-size:12px;color:#64748B;">Kepada: ${safeEmail} • Waktu: ${safeTime}</div>
+  </div>
+  <div style="padding:22px;font-size:13.5px;line-height:1.6;">
+    <p>Yth. Calon Peserta Seleksi CPNS 2026,<br><strong>Sdr/i. ${safeUser}</strong>,</p>
+    <p>Terima kasih telah mendaftar pada <strong>Portal Simulasi CAT SSCASN BKN 2026</strong>. Masukkan kode verifikasi 6 digit di bawah ini pada halaman verifikasi Simulasi CAT untuk mengaktifkan akun dan memulai ujian.</p>
+    <div style="background:#F1F5F9;border-radius:8px;padding:12px 14px;margin:14px 0;font-size:12.5px;">
+      <div><strong>Username:</strong> ${safeUser}</div>
+      <div><strong>Alamat Email:</strong> ${safeEmail}</div>
+      <div><strong>Alamat IP Pendaftar:</strong> ${safeIp}</div>
+      <div><strong>Masa Berlaku Verifikasi:</strong> <span style="color:#B91C1C;font-weight:700;">1 x 24 Jam sejak email diterima</span></div>
+    </div>
+    <div style="text-align:center;margin:20px 0;">
+      <div style="font-size:12px;color:#64748B;margin-bottom:6px;">KODE VERIFIKASI (OTP) RESMI:</div>
+      <div style="display:inline-block;background:#0B1E3B;color:#F59E0B;font-family:monospace;font-size:28px;font-weight:800;letter-spacing:8px;padding:10px 22px;border-radius:10px;">${otpTokenText}</div>
+    </div>
+    <p style="font-size:12px;color:#64748B;">Salin kode OTP di atas ke kolom verifikasi di halaman <strong>Portal Simulasi CAT 2026</strong>. Jangan pernah membagikan kode OTP ini kepada siapapun.</p>
+  </div>
+</div>`;
+        }
+
+        async function dispatchRealVerificationEmail({ username, email, otpCode }) {
+            const webhookUrl = (localStorage.getItem('cat_email_webhook_url') || '').trim();
+            const ejsService = (localStorage.getItem('cat_emailjs_service_id') || '').trim();
+            const ejsTemplate = (localStorage.getItem('cat_emailjs_template_id') || '').trim();
+            const ejsKey = (localStorage.getItem('cat_emailjs_public_key') || '').trim();
+            const ipAddr = (typeof DeviceMonitor !== 'undefined' && DeviceMonitor.getProfile)
+                ? (DeviceMonitor.getProfile().ip_address || '-')
+                : '-';
+            const tsLabel = new Date().toLocaleString('id-ID', { dateStyle: 'full', timeStyle: 'short' });
+            const htmlBody = buildOfficialSscasnEmailHtml({ username, email, otpCode, ipAddress: ipAddr, timestampStr: tsLabel });
+            const subject = `[SSCASN BKN 2026] Kode Verifikasi OTP Simulasi CAT - ${String(username || '').toUpperCase()}`;
+
+            // 1. Custom Webhook / Edge Function Email Sender (mengirim tampilan HTML resmi penuh)
+            if (webhookUrl) {
                 try {
-                    await supabaseClient.auth.signInWithOtp({
-                        email: email
+                    const res = await fetch(webhookUrl, {
+                        method: 'POST',
+                        headers: { 'Content-Type': 'application/json' },
+                        body: JSON.stringify({ to: email, subject, html: htmlBody, otp_code: otpCode, username, ip_address: ipAddr })
                     });
-                    console.log("Kode verifikasi OTP berhasil dikirimkan ke email sesungguhnya:", email);
-                } catch(eAuth) {
-                    console.warn("Supabase Auth email trigger notice:", eAuth);
+                    if (res.ok) return { ok: true, provider: 'Webhook', errorMsg: '' };
+                    return { ok: false, provider: 'Webhook', errorMsg: `HTTP ${res.status}` };
+                } catch (err) {
+                    return { ok: false, provider: 'Webhook', errorMsg: err.message || 'Gagal menghubungi Webhook email' };
                 }
             }
 
-            document.getElementById('emailPreviewSubject').textContent = `[SSCASN BKN 2026] Konfirmasi Pendaftaran Akun & Verifikasi Email - ${username.toUpperCase()}`;
-            document.getElementById('emailPreviewRecipient').textContent = email;
-            document.getElementById('emailPreviewSalutation').textContent = `Sdr/i. ${username.toUpperCase()}`;
-            document.getElementById('emailPreviewUsername').textContent = username;
-            document.getElementById('emailPreviewEmail').textContent = email;
-            document.getElementById('emailPreviewOtp').textContent = otpCode;
-            document.getElementById('emailPreviewTimestamp').textContent = new Date().toLocaleString('id-ID', { dateStyle: 'full', timeStyle: 'short' });
+            // 2. EmailJS REST API (tanpa backend, langsung kirim template HTML + OTP ke inbox pendaftar)
+            if (ejsService && ejsTemplate && ejsKey) {
+                try {
+                    const res = await fetch('https://api.emailjs.com/api/v1.0/email/send', {
+                        method: 'POST',
+                        headers: { 'Content-Type': 'application/json' },
+                        body: JSON.stringify({
+                            service_id: ejsService,
+                            template_id: ejsTemplate,
+                            user_id: ejsKey,
+                            template_params: {
+                                to_email: email,
+                                email: email,
+                                username: String(username || '').toUpperCase(),
+                                otp_code: otpCode,
+                                ip_address: ipAddr,
+                                timestamp: tsLabel,
+                                subject,
+                                html_body: htmlBody
+                            }
+                        })
+                    });
+                    if (res.ok) return { ok: true, provider: 'EmailJS', errorMsg: '' };
+                    const errTxt = await res.text().catch(() => '');
+                    return { ok: false, provider: 'EmailJS', errorMsg: errTxt || `HTTP ${res.status}` };
+                } catch (err) {
+                    return { ok: false, provider: 'EmailJS', errorMsg: err.message || 'Gagal mengirim via EmailJS' };
+                }
+            }
 
-            document.getElementById('verifyTargetEmail').textContent = email;
+            // 3. Default: Supabase Auth OTP (mengirim token 6 digit ke email pengguna)
+            if (supabaseClient) {
+                try {
+                    const { error } = await supabaseClient.auth.signInWithOtp({
+                        email: email,
+                        options: {
+                            shouldCreateUser: true,
+                            data: { username: username, app: 'CAT_SSCASN_2026' }
+                        }
+                    });
+                    if (!error) return { ok: true, provider: 'SupabaseAuth', errorMsg: '' };
+                    return { ok: false, provider: 'SupabaseAuth', errorMsg: error.message || 'Supabase Auth OTP ditolak' };
+                } catch (eAuth) {
+                    return { ok: false, provider: 'SupabaseAuth', errorMsg: eAuth.message || 'Kesalahan koneksi Supabase Auth' };
+                }
+            }
 
-            showToast("✅ Pendaftaran berhasil! Silakan periksa notifikasi email Anda.", "success");
-            openSimulatedEmailModal();
+            return { ok: false, provider: 'none', errorMsg: 'Belum ada koneksi pengirim email' };
+        }
+
+        function updateVerifyDeliveryBanner(deliveryResult, email) {
+            const banner = document.getElementById('verifyEmailDeliveryBanner');
+            if (!banner) return;
+            const safeEmail = escapeDevHtml(email || '');
+            if (deliveryResult && deliveryResult.ok) {
+                banner.style.color = '#065F46';
+                banner.style.background = '#ECFDF5';
+                banner.style.border = '1px solid #A7F3D0';
+                banner.style.padding = '10px 12px';
+                banner.style.borderRadius = '8px';
+                banner.innerHTML = `📨 Kode OTP 6 digit telah dikirim ke email <strong>${safeEmail}</strong> (via ${escapeDevHtml(deliveryResult.provider)}). Silakan buka Inbox / Spam email Anda lalu ketikkan kodenya di kolom di atas.`;
+            } else {
+                const reason = escapeDevHtml((deliveryResult && deliveryResult.errorMsg) || 'Limit / konfigurasi SMTP belum aktif');
+                banner.style.color = '#92400E';
+                banner.style.background = '#FFFBEB';
+                banner.style.border = '1px solid #FDE68A';
+                banner.style.padding = '10px 12px';
+                banner.style.borderRadius = '8px';
+                banner.innerHTML = `⚠️ Pengiriman email ke <strong>${safeEmail}</strong> tertahan oleh server pengirim (${reason}). Admin dapat mengaktifkan Custom SMTP / Template HTML di Supabase Dashboard atau mengisi EmailJS/Webhook lewat menu <code>Ctrl + Alt + S</code> → tab <strong>Code API &amp; Database Cloud</strong>.`;
+            }
+        }
+
+        function saveEmailTransportConfig() {
+            const wUrl = (document.getElementById('devEmailWebhookUrl')?.value || '').trim();
+            const sId = (document.getElementById('devEmailJsServiceId')?.value || '').trim();
+            const tId = (document.getElementById('devEmailJsTemplateId')?.value || '').trim();
+            const pKey = (document.getElementById('devEmailJsPublicKey')?.value || '').trim();
+
+            localStorage.setItem('cat_email_webhook_url', wUrl);
+            localStorage.setItem('cat_emailjs_service_id', sId);
+            localStorage.setItem('cat_emailjs_template_id', tId);
+            localStorage.setItem('cat_emailjs_public_key', pKey);
+            showToast("✅ Pengaturan pengirim email OTP berhasil disimpan!", "success");
+        }
+
+        function copyOfficialEmailTemplateHtml() {
+            const html = buildOfficialSscasnEmailHtml({
+                username: '{{ .Data.username }}',
+                email: '{{ .Email }}',
+                otpCode: '',
+                ipAddress: 'Tercatat Otomatis oleh Sistem',
+                timestampStr: 'Saat Pendaftaran',
+                useSupabaseTokenPlaceholder: true
+            });
+            if (navigator.clipboard && navigator.clipboard.writeText) {
+                navigator.clipboard.writeText(html).then(() => {
+                    showToast("📋 Template HTML Email Resmi (dengan {{ .Token }}) disalin! Tempelkan di Supabase Dashboard → Authentication → Email Templates.", "success");
+                }).catch(() => {
+                    showToast("⚠️ Gagal menyalin otomatis. Gunakan browser dengan izin clipboard.", "warning");
+                });
+            }
         }
 
         function openSimulatedEmailModal() {
@@ -9311,7 +9509,6 @@
         }
         function closeSimulatedEmailModal() {
             document.getElementById('modalEmailSimulation').classList.remove('active');
-            navigateTo('viewVerifyEmail');
         }
 
         function triggerEmailVerificationClick() {
@@ -9410,16 +9607,17 @@
                 showToast("⚠️ Tidak ada email yang sedang menunggu verifikasi.", "warning");
                 return;
             }
-            showToast("⏳ Mengirim ulang kode verifikasi ke email sesungguhnya...", "info");
-            if (supabaseClient) {
-                try {
-                    await supabaseClient.auth.signInWithOtp({ email: pendingVerification.email });
-                    showToast(`✅ Kode OTP baru berhasil dikirim ke email: ${pendingVerification.email}! Silakan periksa inbox atau folder spam.`, "success");
-                } catch(err) {
-                    showToast(`✅ Kode OTP Anda adalah: ${pendingVerification.otp_code}`, "info");
-                }
+            showToast("⏳ Mengirim ulang kode verifikasi ke email Anda...", "info");
+            const deliveryResult = await dispatchRealVerificationEmail({
+                username: pendingVerification.username,
+                email: pendingVerification.email,
+                otpCode: pendingVerification.otp_code
+            });
+            updateVerifyDeliveryBanner(deliveryResult, pendingVerification.email);
+            if (deliveryResult.ok) {
+                showToast(`✅ Kode OTP baru berhasil dikirim ke email: ${pendingVerification.email}! Silakan periksa Inbox atau Spam.`, "success");
             } else {
-                showToast(`✅ Kode OTP Anda adalah: ${pendingVerification.otp_code}`, "info");
+                showToast(`⚠️ Pengiriman ulang email OTP tertahan (${deliveryResult.errorMsg || 'cek pengaturan SMTP / Email API di Ctrl+Alt+S'}).`, "warning");
             }
         }
 
@@ -10516,11 +10714,20 @@
                     }
                 }
 
-                // Populate Supabase API fields
+                // Populate Supabase API & Email Transport fields
                 const urlInput = document.getElementById('sbProjectUrl');
                 const keyInput = document.getElementById('sbAnonKey');
                 if (urlInput) urlInput.value = localStorage.getItem('cat_sb_url') || DEFAULT_SB_URL;
                 if (keyInput) keyInput.value = localStorage.getItem('cat_sb_key') || DEFAULT_SB_KEY;
+
+                const eWebhook = document.getElementById('devEmailWebhookUrl');
+                const eService = document.getElementById('devEmailJsServiceId');
+                const eTemplate = document.getElementById('devEmailJsTemplateId');
+                const ePubKey = document.getElementById('devEmailJsPublicKey');
+                if (eWebhook) eWebhook.value = localStorage.getItem('cat_email_webhook_url') || '';
+                if (eService) eService.value = localStorage.getItem('cat_emailjs_service_id') || '';
+                if (eTemplate) eTemplate.value = localStorage.getItem('cat_emailjs_template_id') || '';
+                if (ePubKey) ePubKey.value = localStorage.getItem('cat_emailjs_public_key') || '';
             }
         }
 
@@ -11297,6 +11504,7 @@
                 logEvent,
                 enforceBlockedScreen,
                 getDeviceId: () => deviceId,
+                getProfile: () => ({ ...profile }),
                 get isBlocked() { return isBlockedState; },
                 onNavigate: (viewId) => {
                     currentViewName = viewId;
