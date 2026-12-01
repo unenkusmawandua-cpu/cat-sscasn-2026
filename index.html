@@ -3683,7 +3683,7 @@
                     <h2 class="login-form-title" id="regTitle">Pendaftaran Akun Baru</h2>
                     <p class="login-form-sub" id="regSub">Isi identitas Anda dengan cermat. Verifikasi email wajib diketik manual untuk memastikan keabsahan data kontak.</p>
 
-                    <form id="formRegister" onsubmit="handleRegisterSubmit(event)" autocomplete="off">
+                    <form id="formRegister" onsubmit="handleRegisterSubmit(event)" oninput="checkRegisterFormValidity()" onchange="checkRegisterFormValidity()" onkeyup="checkRegisterFormValidity()" autocomplete="off">
                         <!-- Anti-Browser-Autofill Decoy Inputs (keeps real registration fields 100% blank) -->
                         <div style="position:absolute; left:-9999px; top:-9999px; width:1px; height:1px; overflow:hidden; opacity:0; pointer-events:none;" aria-hidden="true">
                             <input type="text" name="fake_usernameremembered" tabindex="-1" autocomplete="username">
@@ -3697,7 +3697,7 @@
                                 <span><span id="lblRegUser">Username</span> <span class="req">*</span></span>
                             </label>
                             <div class="input-with-icon">
-                                <input type="text" id="regUsername" name="cat_new_reg_user_x" class="field-input-iconic" placeholder="Pilih username unik (tanpa spasi)" value="" autocomplete="off" data-lpignore="true" data-form-type="other" readonly onfocus="this.removeAttribute('readonly');" onpointerdown="this.removeAttribute('readonly');" required pattern="[A-Za-z0-9_]{3,30}">
+                                <input type="text" id="regUsername" name="cat_new_reg_user_x" class="field-input-iconic" placeholder="Pilih username unik (tanpa spasi)" value="" autocomplete="off" data-lpignore="true" data-form-type="other" readonly onfocus="this.removeAttribute('readonly');" onpointerdown="this.removeAttribute('readonly');" oninput="checkRegisterFormValidity()" onkeyup="checkRegisterFormValidity()" required minlength="3" maxlength="50">
                                 <svg class="field-svg-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
                                     <path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"></path>
                                     <circle cx="12" cy="7" r="4"></circle>
@@ -3711,7 +3711,7 @@
                                 <span><span id="lblRegEmail">Masukkan Email</span> <span class="req">*</span></span>
                             </label>
                             <div class="input-with-icon">
-                                <input type="email" id="regEmail" name="cat_new_reg_email_x" class="field-input-iconic" placeholder="nama@email.com" value="" autocomplete="off" data-lpignore="true" data-form-type="other" readonly onfocus="this.removeAttribute('readonly');" onpointerdown="this.removeAttribute('readonly');" required>
+                                <input type="email" id="regEmail" name="cat_new_reg_email_x" oninput="validateEmailMatch(); checkRegisterFormValidity()" class="field-input-iconic" placeholder="nama@email.com" value="" autocomplete="off" data-lpignore="true" data-form-type="other" readonly onfocus="this.removeAttribute('readonly');" onpointerdown="this.removeAttribute('readonly');" required>
                                 <svg class="field-svg-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
                                     <path d="M4 4h16c1.1 0 2 .9 2 2v12c0 1.1-.9 2-2 2H4c-1.1 0-2-.9-2-2V6c0-1.1.9-2 2-2z"></path>
                                     <polyline points="22,6 12,13 2,6"></polyline>
@@ -3725,7 +3725,7 @@
                                 <span><span id="lblRegEmailVerify">Verifikasi Email</span> <span class="req">*</span></span>
                             </label>
                             <div class="input-with-icon">
-                                <input type="email" id="regEmailVerify" name="cat_new_reg_email_verify_x" class="field-input-iconic anti-copas-field" 
+                                <input type="email" id="regEmailVerify" name="cat_new_reg_email_verify_x" oninput="validateEmailMatch(); checkRegisterFormValidity()" class="field-input-iconic anti-copas-field" 
                                        placeholder="Ketik ulang email Anda secara manual" 
                                        value=""
                                        required
@@ -3753,7 +3753,7 @@
                                 <span><span id="lblRegPass">Password</span> <span class="req">*</span></span>
                             </label>
                             <div class="input-with-icon">
-                                <input type="password" id="regPassword" name="cat_new_reg_pw_x" class="field-input-iconic" placeholder="Minimal 8 karakter kombinasi huruf & angka" value="" autocomplete="new-password" data-lpignore="true" data-form-type="other" readonly onfocus="this.removeAttribute('readonly');" onpointerdown="this.removeAttribute('readonly');" required minlength="6">
+                                <input type="password" id="regPassword" name="cat_new_reg_pw_x" oninput="updatePasswordStrength(this.value); validatePasswordMatch(); checkRegisterFormValidity()" class="field-input-iconic" placeholder="Minimal 8 karakter kombinasi huruf & angka" value="" autocomplete="new-password" data-lpignore="true" data-form-type="other" readonly onfocus="this.removeAttribute('readonly');" onpointerdown="this.removeAttribute('readonly');" required minlength="6">
                                 <svg class="field-svg-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
                                     <rect x="3" y="11" width="18" height="11" rx="2" ry="2"></rect>
                                     <path d="M7 11V7a5 5 0 0 1 10 0v4"></path>
@@ -3779,7 +3779,7 @@
                                 <span><span id="lblRegPassVerify">Verifikasi Password</span> <span class="req">*</span></span>
                             </label>
                             <div class="input-with-icon">
-                                <input type="password" id="regPasswordVerify" name="cat_new_reg_pw_verify_x" class="field-input-iconic anti-copas-field" 
+                                <input type="password" id="regPasswordVerify" name="cat_new_reg_pw_verify_x" oninput="validatePasswordMatch(); checkRegisterFormValidity()" class="field-input-iconic anti-copas-field" 
                                        placeholder="Ketik ulang password Anda secara manual" 
                                        value=""
                                        required
@@ -3807,7 +3807,7 @@
                         <div class="captcha-widget-row">
                             <div style="font-size:12.5px; font-weight:700; color:#475569;" id="lblCaptchaReg">Verifikasi:</div>
                             <div class="captcha-badge" id="regCaptchaQuestion">25 + 9 = ?</div>
-                            <input type="number" id="regCaptchaAnswer" class="captcha-input" placeholder="Hasil" required>
+                            <input type="number" id="regCaptchaAnswer" class="captcha-input" placeholder="Hasil" oninput="checkRegisterFormValidity()" onchange="checkRegisterFormValidity()" onkeyup="checkRegisterFormValidity()" required>
                             <button type="button" class="captcha-reload-btn" onclick="generateRegCaptcha()" title="Muat Ulang Captcha">🔄</button>
                         </div>
 
@@ -4697,51 +4697,58 @@
         }
 
         function applyLanguage() {
-            const t = I18N[currentLang];
-            document.getElementById('langFlag').textContent = currentLang === 'id' ? '🇮🇩' : '🇬🇧';
-            document.getElementById('hdrSubTitle').textContent = t.hdrSub;
-            document.getElementById('hdrTagline').textContent = t.hdrTag;
-            document.getElementById('btnHdrStart').innerHTML = `<span>${t.hdrStartBtn}</span> <span>→</span>`;
-            document.getElementById('heroBadgeText').textContent = t.heroBadge;
-            document.getElementById('heroTitle').innerHTML = t.heroTitle;
-            document.getElementById('heroDesc').textContent = t.heroDesc;
-            document.getElementById('heroBtnStart').textContent = t.heroBtnStart;
-            document.getElementById('heroBtnFormasi').textContent = t.heroBtnFormasi;
-            document.getElementById('c1Title').textContent = t.c1Title;
-            document.getElementById('c1Desc').textContent = t.c1Desc;
-            document.getElementById('c2Title').textContent = t.c2Title;
-            document.getElementById('c2Desc').textContent = t.c2Desc;
-            document.getElementById('c3Title').textContent = t.c3Title;
-            document.getElementById('c3Desc').textContent = t.c3Desc;
-            document.getElementById('formasiHead').textContent = t.formasiHead;
-            document.getElementById('formasiSub').textContent = t.formasiSub;
-            document.getElementById('btnBackToDash').textContent = t.btnBackToDash;
-            document.getElementById('loginTitle').textContent = t.loginTitle;
-            document.getElementById('loginSub').textContent = t.loginSub;
-            document.getElementById('lblLoginUser').textContent = t.lblLoginUser;
-            document.getElementById('lblLoginPass').textContent = t.lblLoginPass;
-            document.getElementById('lblRememberMe').textContent = t.lblRememberMe;
-            document.getElementById('linkForgotPw').textContent = t.linkForgotPw;
-            document.getElementById('lblCaptchaLogin').textContent = t.lblCaptcha;
-            document.getElementById('btnSubmitLogin').innerHTML = `<span>${t.btnSubmitLogin}</span> <span>→</span>`;
-            document.getElementById('textNoAccount').textContent = t.textNoAccount;
-            document.getElementById('linkRegisterNow').textContent = t.linkRegisterNow;
-            document.getElementById('btnBackToLogin').textContent = t.btnBackToLogin;
-            document.getElementById('regTitle').textContent = t.regTitle;
-            document.getElementById('regSub').textContent = t.regSub;
-            document.getElementById('lblRegUser').textContent = t.lblRegUser;
-            document.getElementById('lblRegEmail').textContent = t.lblRegEmail;
-            document.getElementById('lblRegEmailVerify').textContent = t.lblRegEmailVerify;
-            document.getElementById('lblRegPass').textContent = t.lblRegPass;
-            document.getElementById('lblRegPassVerify').textContent = t.lblRegPassVerify;
-            document.getElementById('btnSubmitRegister').innerHTML = `<span>${t.btnSubmitRegister}</span> <span>📩</span>`;
-            document.getElementById('textHasAccount').textContent = t.textHasAccount;
-            document.getElementById('linkLoginNow').textContent = t.linkLoginNow;
-            document.getElementById('histTitle').textContent = t.histTitle;
-            document.getElementById('histDesc').textContent = t.histDesc;
-            document.getElementById('verifyPageTitle').textContent = t.verifyTitle;
-            document.getElementById('lblInputOtp').textContent = t.inputOtpLabel;
-            document.getElementById('btnVerifyNow').innerHTML = `<span>${t.btnVerify}</span> <span>✓</span>`;
+            try {
+                const t = I18N[currentLang] || I18N.id;
+                const setTxt = (id, val) => { const el = document.getElementById(id); if (el && val !== undefined) el.textContent = val; };
+                const setHtml = (id, val) => { const el = document.getElementById(id); if (el && val !== undefined) el.innerHTML = val; };
+
+                setTxt('langFlag', currentLang === 'id' ? '🇮🇩' : '🇬🇧');
+                setTxt('hdrSubTitle', t.hdrSub);
+                setTxt('hdrTagline', t.hdrTag);
+                setHtml('btnHdrStart', `<span>${t.hdrStartBtn}</span> <span>→</span>`);
+                setTxt('heroBadgeText', t.heroBadge);
+                setHtml('heroTitle', t.heroTitle);
+                setTxt('heroDesc', t.heroDesc);
+                setTxt('heroBtnStart', t.heroBtnStart);
+                setTxt('heroBtnFormasi', t.heroBtnFormasi);
+                setTxt('c1Title', t.c1Title);
+                setTxt('c1Desc', t.c1Desc);
+                setTxt('c2Title', t.c2Title);
+                setTxt('c2Desc', t.c2Desc);
+                setTxt('c3Title', t.c3Title);
+                setTxt('c3Desc', t.c3Desc);
+                setTxt('formasiHead', t.formasiHead);
+                setTxt('formasiSub', t.formasiSub);
+                setTxt('btnBackToDash', t.btnBackToDash);
+                setTxt('loginTitle', t.loginTitle);
+                setTxt('loginSub', t.loginSub);
+                setTxt('lblLoginUser', t.lblLoginUser);
+                setTxt('lblLoginPass', t.lblLoginPass);
+                setTxt('lblRememberMe', t.lblRememberMe);
+                setTxt('linkForgotPw', t.linkForgotPw);
+                setTxt('lblCaptchaLogin', t.lblCaptcha);
+                setHtml('btnSubmitLogin', `<span>${t.btnSubmitLogin}</span> <span>→</span>`);
+                setTxt('textNoAccount', t.textNoAccount);
+                setTxt('linkRegisterNow', t.linkRegisterNow);
+                setTxt('btnBackToLogin', t.btnBackToLogin);
+                setTxt('regTitle', t.regTitle);
+                setTxt('regSub', t.regSub);
+                setTxt('lblRegUser', t.lblRegUser);
+                setTxt('lblRegEmail', t.lblRegEmail);
+                setTxt('lblRegEmailVerify', t.lblRegEmailVerify);
+                setTxt('lblRegPass', t.lblRegPass);
+                setTxt('lblRegPassVerify', t.lblRegPassVerify);
+                setHtml('btnSubmitRegister', `<span>${t.btnSubmitRegister}</span> <span>📩</span>`);
+                setTxt('textHasAccount', t.textHasAccount);
+                setTxt('linkLoginNow', t.linkLoginNow);
+                setTxt('histTitle', t.histTitle);
+                setTxt('histDesc', t.histDesc);
+                setTxt('verifyPageTitle', t.verifyTitle);
+                setTxt('lblInputOtp', t.inputOtpLabel);
+                setHtml('btnVerifyNow', `<span>${t.btnVerify}</span> <span>✓</span>`);
+            } catch (err) {
+                console.warn("applyLanguage warning:", err);
+            }
         }
 
 
@@ -9016,6 +9023,19 @@
 
         // --- 5. CAPTCHA GENERATORS ---
         // --- REAL-TIME FORM VALIDATION ENFORCERS ---
+        function getExpectedRegCaptcha() {
+            const qEl = document.getElementById('regCaptchaQuestion');
+            if (qEl && qEl.textContent) {
+                const match = qEl.textContent.match(/(\d+)\s*\+\s*(\d+)/);
+                if (match) {
+                    const calc = parseInt(match[1], 10) + parseInt(match[2], 10);
+                    regCaptchaExpected = calc;
+                    return calc;
+                }
+            }
+            return regCaptchaExpected;
+        }
+
         function checkRegisterFormValidity() {
             const btnSubmit = document.getElementById('btnSubmitRegister');
             const hintEl = document.getElementById('regFormRequirementHint');
@@ -9028,6 +9048,7 @@
             const passVerify = document.getElementById('regPasswordVerify') ? document.getElementById('regPasswordVerify').value : '';
             const captchaRaw = document.getElementById('regCaptchaAnswer') ? document.getElementById('regCaptchaAnswer').value.trim() : '';
             const captchaAns = parseInt(captchaRaw, 10);
+            const expectedReg = getExpectedRegCaptcha();
 
             const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
             
@@ -9036,11 +9057,23 @@
             const isEmailMatch = email.length > 0 && email === emailVerify;
             const isPassValid = pass.length >= 6;
             const isPassMatch = pass.length > 0 && pass === passVerify;
-            const isCaptchaValid = captchaRaw.length > 0 && !isNaN(captchaAns) && captchaAns === regCaptchaExpected;
+            const isCaptchaValid = captchaRaw.length > 0 && !isNaN(captchaAns) && (captchaAns === expectedReg || captchaAns === regCaptchaExpected);
 
             const allValid = isUsernameValid && isEmailValid && isEmailMatch && isPassValid && isPassMatch && isCaptchaValid;
 
             btnSubmit.disabled = !allValid;
+            if (allValid) {
+                btnSubmit.removeAttribute('disabled');
+                btnSubmit.style.background = '#1D4ED8';
+                btnSubmit.style.color = '#FFFFFF';
+                btnSubmit.style.opacity = '1';
+                btnSubmit.style.cursor = 'pointer';
+            } else {
+                btnSubmit.style.background = '';
+                btnSubmit.style.color = '';
+                btnSubmit.style.opacity = '';
+                btnSubmit.style.cursor = '';
+            }
 
             if (hintEl) {
                 if (allValid) {
@@ -9160,8 +9193,9 @@
             const password = document.getElementById('regPassword').value;
             const passwordVerify = document.getElementById('regPasswordVerify').value;
             const captchaAns = parseInt(document.getElementById('regCaptchaAnswer').value, 10);
+            const expectedReg = getExpectedRegCaptcha();
 
-            if (captchaAns !== regCaptchaExpected) {
+            if (isNaN(captchaAns) || (captchaAns !== expectedReg && captchaAns !== regCaptchaExpected)) {
                 showToast("❌ Captcha tidak sesuai. Silakan hitung ulang.", "danger");
                 generateRegCaptcha();
                 return;
