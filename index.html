@@ -3785,6 +3785,23 @@
                 <span id="mobilePaletteBadge" style="background:#1D4ED8; color:#FFFFFF; padding:2px 8px; border-radius:12px; font-size:11px;">0/110</span>
             </button>
 
+            <!-- Exam Start / Preparation Banner (Stays visible until Start button is clicked) -->
+            <div id="examStartBar" style="background: linear-gradient(135deg, #0284c7 0%, #0369a1 100%); color: #ffffff; border-radius: 16px; padding: 16px 22px; margin-bottom: 20px; display: flex; align-items: center; justify-content: space-between; box-shadow: 0 4px 16px rgba(2, 132, 199, 0.25); flex-wrap: wrap; gap: 14px;">
+                <div style="display: flex; align-items: center; gap: 14px;">
+                    <div style="width: 44px; height: 44px; min-width: 44px; border-radius: 12px; background: rgba(255,255,255,0.2); display: flex; align-items: center; justify-content: center; font-size: 24px;">
+                        ⏱️
+                    </div>
+                    <div>
+                        <div style="font-weight: 800; font-size: 15px; letter-spacing: -0.2px;">Waktu Ujian Belum Dimulai (Masih Berhenti di 100:00)</div>
+                        <div style="font-size: 12.5px; opacity: 0.92; margin-top: 2px;">Waktu 100 menit tidak akan berkurang otomatis. Klik tombol di samping saat Anda sudah siap memulai.</div>
+                    </div>
+                </div>
+                <button type="button" onclick="confirmAndBeginExam()" style="background: #ffffff; color: #0284c7; border: none; padding: 11px 24px; border-radius: 10px; font-weight: 800; font-size: 14px; cursor: pointer; box-shadow: 0 3px 10px rgba(0,0,0,0.18); display: inline-flex; align-items: center; gap: 8px; transition: all 0.2s; white-space: nowrap;">
+                    <span>🚀 Mulai Ujian Sekarang</span>
+                    <span>→</span>
+                </button>
+            </div>
+
             <div class="exam-main-grid">
                 <!-- Question Card Left -->
                 <div class="question-card">
@@ -8317,7 +8334,13 @@
         }
 
         // --- 9. CAT EXAM LOGIC (110 QUESTIONS) ---
+        let isExamStarted = false;
+
         function startExamSession() {
+            prepareExamSession();
+        }
+
+        function prepareExamSession() {
             if (!currentUser) {
                 const remembered = JSON.parse(localStorage.getItem('cat_remembered_user') || 'null');
                 if (remembered) {
@@ -8333,6 +8356,24 @@
             doubtfulQuestions = {};
             currentQuestionIndex = 0;
             examTimeRemaining = 100 * 60; // 100 minutes
+            isExamStarted = false;
+
+            // Pastikan timer dihentikan dan disetel 100:00 (TIDAK OTOMATIS MULAI)
+            if (examTimerInterval) {
+                clearInterval(examTimerInterval);
+                examTimerInterval = null;
+            }
+
+            const timerEl = document.getElementById('examTimerDisplay');
+            if (timerEl) {
+                timerEl.textContent = '100:00';
+                timerEl.style.color = '#0284C7';
+            }
+
+            const lblTimer = document.getElementById('lblRemainingTime');
+            if (lblTimer) {
+                lblTimer.textContent = 'Sisa Waktu Ujian (Belum Mulai)';
+            }
 
             const nameEl = document.getElementById('examCandidateName');
             if (nameEl) nameEl.textContent = currentUser.username || "PESERTA CAT";
@@ -8343,14 +8384,68 @@
             const avatarEl = document.getElementById('examAvatar');
             if (avatarEl) avatarEl.textContent = (currentUser.username || "P").charAt(0).toUpperCase();
 
-            // Pindah tampilan ke Lembar Ujian CAT terlebih dahulu
+            // Perbarui data di Modal Konfirmasi
+            const mName = document.getElementById('confirmModalName');
+            if (mName) mName.textContent = currentUser.username || "PESERTA CAT";
+
+            const mEmail = document.getElementById('confirmModalEmail');
+            if (mEmail) mEmail.textContent = currentUser.email || "";
+
+            const mAvatar = document.getElementById('confirmModalAvatar');
+            if (mAvatar) mAvatar.textContent = (currentUser.username || "P").charAt(0).toUpperCase();
+
+            // Tampilkan bilah persiapan ujian
+            const startBar = document.getElementById('examStartBar');
+            if (startBar) startBar.style.display = 'flex';
+
+            // Pindah tampilan ke Lembar Ujian CAT
             navigateTo('viewExam');
 
             renderQuestionPalette();
             renderQuestion(0);
 
+            // Buka modal konfirmasi mulai ujian agar peserta harus klik untuk mulai
+            openConfirmStartModal();
+        }
+
+        function openConfirmStartModal() {
+            const modal = document.getElementById('modalConfirmStartExam');
+            if (modal) {
+                modal.style.display = 'flex';
+                modal.classList.add('active');
+            }
+        }
+
+        function closeConfirmStartModal() {
+            const modal = document.getElementById('modalConfirmStartExam');
+            if (modal) {
+                modal.style.display = 'none';
+                modal.classList.remove('active');
+            }
+        }
+
+        function cancelStartExam() {
+            closeConfirmStartModal();
+            navigateTo('viewDashboard');
+        }
+
+        function confirmAndBeginExam() {
+            closeConfirmStartModal();
+            isExamStarted = true;
+
+            const startBar = document.getElementById('examStartBar');
+            if (startBar) startBar.style.display = 'none';
+
+            const lblTimer = document.getElementById('lblRemainingTime');
+            if (lblTimer) lblTimer.textContent = 'Sisa Waktu Ujian';
+
+            const timerEl = document.getElementById('examTimerDisplay');
+            if (timerEl) timerEl.style.color = '#FFFFFF';
+
             if (examTimerInterval) clearInterval(examTimerInterval);
             examTimerInterval = setInterval(updateExamTimer, 1000);
+
+            showToast("⏱️ Ujian Simulasi CAT dimulai! Waktu 100 menit sedang berjalan. Selamat mengerjakan!", "success");
         }
 
         function renderQuestionPalette() {
@@ -8483,11 +8578,21 @@
         }
 
         function selectOption(qIdx, key) {
+            if (!isExamStarted) {
+                showToast("⚠️ Silakan klik tombol 'Mulai Ujian Sekarang' terlebih dahulu untuk memulai pengerjaan!", "warning");
+                openConfirmStartModal();
+                return;
+            }
             userAnswers[qIdx] = key;
             renderQuestion(qIdx);
         }
 
         function toggleRaguRagu() {
+            if (!isExamStarted) {
+                showToast("⚠️ Silakan klik tombol 'Mulai Ujian Sekarang' terlebih dahulu!", "warning");
+                openConfirmStartModal();
+                return;
+            }
             doubtfulQuestions[currentQuestionIndex] = !doubtfulQuestions[currentQuestionIndex];
             renderQuestion(currentQuestionIndex);
         }
@@ -8543,6 +8648,7 @@
         // --- 10. SCORING & DIGITAL SIGNATURE HMAC-SHA256 ---
         async function finishExamSession() {
             if (examTimerInterval) clearInterval(examTimerInterval);
+            isExamStarted = false;
 
             let twkScore = 0;
             let tiuScore = 0;
@@ -9169,6 +9275,78 @@
 
                 <div style="margin-top:12px; background:#FFFBEB; border:1px solid #FDE68A; border-radius:8px; padding:8px 12px; font-size:11.5px; color:#92400E; line-height:1.4;">
                     ⚠️ <strong>Petunjuk BKN:</strong> Posisikan e-meterai di sebelah kiri tanda tangan (tidak tertimpa) agar QR Code terbaca valid oleh sistem SSCASN.
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- ==================== MODAL KONFIRMASI MULAI UJIAN CAT BKN ==================== -->
+    <div class="modal-overlay-panduan" id="modalConfirmStartExam" style="display:none; align-items:center; justify-content:center;">
+        <div class="modal-panduan-box" role="dialog" aria-labelledby="confirmStartModalTitle" style="max-width: 560px; width: 100%; border-radius: 20px; overflow: hidden; padding: 0; box-shadow: 0 25px 50px -12px rgba(0,0,0,0.25);">
+            <!-- Header -->
+            <div style="background: linear-gradient(135deg, #0F172A 0%, #1E293B 100%); color: #ffffff; padding: 20px 24px; display: flex; align-items: center; gap: 14px; border-bottom: 3.5px solid #0284C7;">
+                <div style="width: 48px; height: 48px; min-width: 48px; border-radius: 12px; background: rgba(2, 132, 199, 0.2); border: 1.5px solid rgba(56, 189, 248, 0.4); display: flex; align-items: center; justify-content: center; font-size: 24px;">
+                    🏛️
+                </div>
+                <div>
+                    <div style="font-size: 11px; font-weight: 800; color: #38BDF8; letter-spacing: 1px; text-transform: uppercase;">BADAN KEPEGAWAIAN NEGARA</div>
+                    <h3 id="confirmStartModalTitle" style="font-size: 17px; font-weight: 800; margin: 2px 0 0 0; color: #ffffff;">Konfirmasi Peserta & Mulai Ujian CAT</h3>
+                </div>
+            </div>
+
+            <!-- Body -->
+            <div style="padding: 22px 24px;">
+                <!-- Profile Card -->
+                <div style="background: #F8FAFC; border: 1px solid #E2E8F0; border-radius: 14px; padding: 14px 18px; margin-bottom: 16px;">
+                    <div style="display: flex; align-items: center; gap: 12px; margin-bottom: 12px; padding-bottom: 12px; border-bottom: 1px solid #E2E8F0;">
+                        <div id="confirmModalAvatar" style="width: 44px; height: 44px; min-width: 44px; border-radius: 50%; background: #0284C7; color: #ffffff; font-weight: 800; font-size: 18px; display: flex; align-items: center; justify-content: center;">
+                            U
+                        </div>
+                        <div>
+                            <div id="confirmModalName" style="font-weight: 800; font-size: 15px; color: #0F172A;">UNEN KUSMAWAN</div>
+                            <div id="confirmModalEmail" style="font-size: 12px; color: #64748B;">unenkusmawansatu@gmail.com</div>
+                        </div>
+                    </div>
+
+                    <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 10px; font-size: 12px;">
+                        <div>
+                            <span style="color: #64748B;">Paket Seleksi:</span>
+                            <div style="font-weight: 700; color: #0F172A;">SKD CPNS 2026</div>
+                        </div>
+                        <div>
+                            <span style="color: #64748B;">Jumlah Soal:</span>
+                            <div style="font-weight: 700; color: #0F172A;">110 Butir (TWK, TIU, TKP)</div>
+                        </div>
+                        <div>
+                            <span style="color: #64748B;">Alokasi Waktu:</span>
+                            <div style="font-weight: 700; color: #0284C7;">⏱️ 100 Menit (Belum Mulai)</div>
+                        </div>
+                        <div>
+                            <span style="color: #64748B;">Status Ujian:</span>
+                            <div style="font-weight: 700; color: #10B981;">Siap Dimulai</div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Info Box -->
+                <div style="background: #FFFBEB; border: 1px solid #FDE68A; border-radius: 12px; padding: 12px 14px; margin-bottom: 20px; font-size: 12px; color: #92400E; line-height: 1.5;">
+                    <strong>ℹ️ Ketentuan Waktu Ujian:</strong>
+                    <ul style="margin: 4px 0 0 16px; padding: 0;">
+                        <li>Waktu ujian 100 menit <strong>TIDAK BERJALAN OTOMATIS</strong> saat Anda masuk ke halaman ini.</li>
+                        <li>Hitungan mundur waktu hanya akan dimulai setelah Anda menekan tombol <strong>Mulai Ujian Sekarang</strong>.</li>
+                        <li>Jawaban akan tersimpan otomatis setiap kali opsi dipilih.</li>
+                    </ul>
+                </div>
+
+                <!-- Action Buttons -->
+                <div style="display: flex; gap: 10px;">
+                    <button type="button" onclick="cancelStartExam()" style="flex: 1; padding: 12px 16px; border-radius: 10px; border: 1px solid #CBD5E1; background: #ffffff; color: #475569; font-weight: 700; font-size: 13.5px; cursor: pointer; transition: all 0.2s;">
+                        Batal / Keluar
+                    </button>
+                    <button type="button" id="btnConfirmStartExam" onclick="confirmAndBeginExam()" style="flex: 2; padding: 12px 20px; border-radius: 10px; border: none; background: #0284C7; color: #ffffff; font-weight: 800; font-size: 14px; cursor: pointer; display: flex; align-items: center; justify-content: center; gap: 8px; box-shadow: 0 4px 14px rgba(2, 132, 199, 0.35); transition: all 0.2s;">
+                        <span>🚀 Mulai Ujian Sekarang</span>
+                        <span>→</span>
+                    </button>
                 </div>
             </div>
         </div>
