@@ -3625,6 +3625,35 @@
                             <span id="textNoAccount">Belum memiliki akun?</span>
                             <a onclick="navigateTo('viewRegister')" id="linkRegisterNow">Daftar sekarang</a>
                         </div>
+
+                        <!-- Mode Akun Simulasi (Hanya 1x Pakai per IP/MAC Device dari Cache Browser) -->
+                        <div id="simulationTrialModeCard" style="margin-top:16px; padding:14px; border-radius:12px; border:1px solid #BFDBFE; background:#F0F9FF;">
+                            <div style="display:flex; justify-content:space-between; align-items:center; gap:8px; flex-wrap:wrap; margin-bottom:8px;">
+                                <div style="font-size:13px; font-weight:800; color:#0C4A6E; display:flex; align-items:center; gap:6px;">
+                                    <span>🧪</span>
+                                    <span>Mode Akun Simulasi (1x Percobaan)</span>
+                                </div>
+                                <span id="simTrialStatusBadge" style="font-size:10.5px; font-weight:800; padding:2px 8px; border-radius:999px; background:#DCFCE7; color:#15803D;">● Tersedia 1x</span>
+                            </div>
+
+                            <div style="background:#FFFFFF; border:1px solid #DBEAFE; border-radius:8px; padding:8px 10px; font-size:12px; color:#1E293B; display:flex; flex-wrap:wrap; gap:10px; justify-content:space-between; margin-bottom:8px;">
+                                <span>Username: <strong style="font-family:var(--font-mono); color:#1D4ED8;">simulasi</strong></span>
+                                <span>Password: <strong style="font-family:var(--font-mono); color:#1D4ED8;">Simulasi2026</strong></span>
+                            </div>
+
+                            <div id="simTrialDeviceMeta" style="font-size:11px; font-family:var(--font-mono); color:#475569; margin-bottom:6px; word-break:break-word;">
+                                🖥️ Membaca IP &amp; Virtual MAC perangkat dari cache...
+                            </div>
+
+                            <p id="simTrialPolicyText" style="font-size:11.5px; color:#334155; line-height:1.45; margin:0 0 10px 0;">
+                                Fasilitas ini hanya dapat digunakan <strong>1 kali</strong> per IP/MAC Device yang terbaca otomatis dari cache browser. Untuk penggunaan ke-2 kalinya, Anda wajib mendaftar akun Simulator CAT.
+                            </p>
+
+                            <button type="button" id="btnStartSimulationTrial" onclick="activateSimulationTrialMode()" style="width:100%; padding:10px 14px; border:none; border-radius:9px; background:#0284C7; color:#FFFFFF; font-size:13px; font-weight:800; cursor:pointer; display:flex; align-items:center; justify-content:center; gap:6px;">
+                                <span>🧪 Masuk Mode Akun Simulasi (1x Pakai)</span>
+                                <span>→</span>
+                            </button>
+                        </div>
                     </form>
                 </div>
 
@@ -8826,6 +8855,7 @@
                 }, 380);
                 renderHistoryTable();
                 checkLoginDatabaseAndRenderSuggestions();
+                renderSimulationTrialCard();
             } else if (viewId === 'viewRegister') {
                 clearRegisterForm();
                 // Sapu ulang jika browser password manager mencoba menyuntikkan autofill terlambat
@@ -9833,6 +9863,17 @@
                 return;
             }
 
+            // 1B. Cek apakah pengguna masuk memakai Akun Simulasi (1x Pakai per IP/MAC Device)
+            if (isSimulationAccountInput(userInput)) {
+                if (passInput !== SIMULATION_MODE_ACCOUNT.password) {
+                    showToast(`❌ Kata sandi Mode Akun Simulasi salah! Gunakan Password: ${SIMULATION_MODE_ACCOUNT.password}`, "danger");
+                    generateLoginCaptcha();
+                    return;
+                }
+                await enterSimulationTrialSession(rememberMe);
+                return;
+            }
+
             // 2. Strict Database Verification (Local & Supabase Cloud)
             let matchedUser = registeredAccounts.find(u => 
                 (u.username && u.username.toLowerCase() === userInput.toLowerCase()) || 
@@ -10142,10 +10183,256 @@
             `;
         }
 
+        const SIMULATION_MODE_ACCOUNT = {
+            usernames: ['simulasi', 'simulasi_cat', 'simulasi@cat-sscasn.local'],
+            password: 'Simulasi2026',
+            displayUsername: 'simulasi'
+        };
+
+        function isSimulationAccountInput(userInput) {
+            const clean = String(userInput || '').trim().toLowerCase();
+            return SIMULATION_MODE_ACCOUNT.usernames.includes(clean);
+        }
+
+        function getCurrentDeviceSignatureForTrial() {
+            let devId = '';
+            if (typeof DeviceMonitor !== 'undefined' && DeviceMonitor.getDeviceId) {
+                devId = DeviceMonitor.getDeviceId() || '';
+            }
+            if (!devId) {
+                devId = localStorage.getItem('cat_device_fingerprint_id') || '';
+            }
+            if (!devId) {
+                try {
+                    const selfSnap = JSON.parse(localStorage.getItem('cat_local_self_device') || 'null');
+                    if (selfSnap && selfSnap.device_id) devId = selfSnap.device_id;
+                } catch (_) {}
+            }
+            const virtualMac = devId ? formatVirtualMacFromDeviceId(devId) : '-';
+
+            let ipAddr = '-';
+            if (typeof DeviceMonitor !== 'undefined' && DeviceMonitor.getProfile) {
+                ipAddr = DeviceMonitor.getProfile().ip_address || '-';
+            }
+            if (!ipAddr || ipAddr === '-') {
+                try {
+                    const cachedGeo = JSON.parse(sessionStorage.getItem('cat_geoip_cache') || 'null');
+                    if (cachedGeo && cachedGeo.ip) ipAddr = cachedGeo.ip;
+                } catch (_) {}
+            }
+            if (!ipAddr || ipAddr === '-') {
+                ipAddr = localStorage.getItem('cat_last_known_public_ip') || '-';
+            }
+            return { deviceId: devId, virtualMac, ipAddress: ipAddr };
+        }
+
+        function hasValidPublicIp(ipStr) {
+            return Boolean(ipStr && ipStr !== '-' && !String(ipStr).toLowerCase().includes('privat') && !String(ipStr).toLowerCase().includes('terproteksi'));
+        }
+
+        function getSimulationTrialCacheRecord() {
+            const sig = getCurrentDeviceSignatureForTrial();
+            try {
+                const direct = JSON.parse(localStorage.getItem('cat_simulation_trial_used') || 'null');
+                if (direct && direct.used === true) {
+                    return { matched: true, record: direct, sig };
+                }
+            } catch (_) {}
+
+            try {
+                const ledger = JSON.parse(localStorage.getItem('cat_sim_trial_ledger') || '[]');
+                if (Array.isArray(ledger)) {
+                    const hit = ledger.find(entry => {
+                        if (!entry) return false;
+                        const matchDev = sig.deviceId && entry.device_id && entry.device_id === sig.deviceId;
+                        const matchMac = sig.virtualMac && sig.virtualMac !== '-' && entry.virtual_mac && entry.virtual_mac === sig.virtualMac;
+                        const matchIp = hasValidPublicIp(sig.ipAddress) && entry.ip_address && entry.ip_address === sig.ipAddress;
+                        return matchDev || matchMac || matchIp;
+                    });
+                    if (hit) return { matched: true, record: hit, sig };
+                }
+            } catch (_) {}
+
+            if (typeof document !== 'undefined' && document.cookie && document.cookie.includes('cat_sim_trial=1')) {
+                return { matched: true, record: { used: true, source: 'cookie', device_id: sig.deviceId, virtual_mac: sig.virtualMac, ip_address: sig.ipAddress }, sig };
+            }
+
+            return { matched: false, record: null, sig };
+        }
+
+        function markSimulationTrialConsumed(sigInput) {
+            const sig = sigInput || getCurrentDeviceSignatureForTrial();
+            const record = {
+                used: true,
+                used_at: new Date().toISOString(),
+                device_id: sig.deviceId || '-',
+                virtual_mac: sig.virtualMac || '-',
+                ip_address: sig.ipAddress || '-',
+                username: SIMULATION_MODE_ACCOUNT.displayUsername
+            };
+            localStorage.setItem('cat_simulation_trial_used', JSON.stringify(record));
+
+            let ledger = [];
+            try {
+                ledger = JSON.parse(localStorage.getItem('cat_sim_trial_ledger') || '[]');
+                if (!Array.isArray(ledger)) ledger = [];
+            } catch (_) { ledger = []; }
+            ledger.unshift(record);
+            localStorage.setItem('cat_sim_trial_ledger', JSON.stringify(ledger.slice(0, 30)));
+
+            try {
+                if (typeof document !== 'undefined' && 'cookie' in document) {
+                    document.cookie = 'cat_sim_trial=1; max-age=31536000; path=/; SameSite=Lax';
+                }
+            } catch (_) {}
+
+            renderSimulationTrialCard();
+            return record;
+        }
+
+        async function checkSimulationTrialEligibility() {
+            const cacheCheck = getSimulationTrialCacheRecord();
+            if (cacheCheck.matched) {
+                return { eligible: false, reason: 'cache', record: cacheCheck.record, sig: cacheCheck.sig };
+            }
+
+            const sig = cacheCheck.sig;
+            if (supabaseClient && (sig.deviceId || hasValidPublicIp(sig.ipAddress))) {
+                try {
+                    const filters = [];
+                    if (sig.deviceId) filters.push(`device_id.eq.${sig.deviceId}`);
+                    if (hasValidPublicIp(sig.ipAddress)) filters.push(`ip_address.eq.${sig.ipAddress}`);
+
+                    if (filters.length > 0) {
+                        const { data, error } = await supabaseClient
+                            .from('cat_device_logs')
+                            .select('device_id, ip_address, created_at')
+                            .eq('event_type', 'simulation_trial_used')
+                            .or(filters.join(','))
+                            .limit(1);
+                        if (!error && Array.isArray(data) && data.length > 0) {
+                            const cloudHit = {
+                                used: true,
+                                used_at: data[0].created_at || new Date().toISOString(),
+                                device_id: data[0].device_id || sig.deviceId || '-',
+                                virtual_mac: sig.virtualMac || '-',
+                                ip_address: data[0].ip_address || sig.ipAddress || '-'
+                            };
+                            markSimulationTrialConsumed(cloudHit);
+                            return { eligible: false, reason: 'cloud_ip_mac', record: cloudHit, sig };
+                        }
+                    }
+                } catch (eSim) {
+                    console.warn("Cloud simulation trial check notice:", eSim);
+                }
+            }
+
+            return { eligible: true, reason: 'available', record: null, sig };
+        }
+
+        async function renderSimulationTrialCard() {
+            const card = document.getElementById('simulationTrialModeCard');
+            const badge = document.getElementById('simTrialStatusBadge');
+            const meta = document.getElementById('simTrialDeviceMeta');
+            const policy = document.getElementById('simTrialPolicyText');
+            const btn = document.getElementById('btnStartSimulationTrial');
+            if (!card) return;
+
+            const cacheCheck = getSimulationTrialCacheRecord();
+            const sig = cacheCheck.sig;
+
+            if (meta) {
+                meta.textContent = `🖥️ Device: ${sig.deviceId || 'Menunggu...'} • Virtual MAC: ${sig.virtualMac || '-'} • IP: ${sig.ipAddress || '-'}`;
+            }
+
+            let isUsed = cacheCheck.matched;
+            if (!isUsed) {
+                const fullCheck = await checkSimulationTrialEligibility();
+                isUsed = !fullCheck.eligible;
+            }
+
+            if (isUsed) {
+                card.style.background = '#FEF2F2';
+                card.style.borderColor = '#FECACA';
+                if (badge) {
+                    badge.style.background = '#FEE2E2';
+                    badge.style.color = '#991B1B';
+                    badge.textContent = '🔒 Sudah Terpakai (1/1)';
+                }
+                if (policy) {
+                    policy.style.color = '#7F1D1D';
+                    policy.innerHTML = '🚫 Mode Akun Simulasi sudah pernah dipakai <strong>1 kali</strong> pada IP / Virtual MAC perangkat ini. Untuk penggunaan ke-2 kalinya, silakan daftar akun Simulator CAT baru.';
+                }
+                if (btn) {
+                    btn.style.background = '#DC2626';
+                    btn.onclick = () => navigateTo('viewRegister');
+                    btn.innerHTML = '<span>📝 Daftar Akun Simulator CAT Sekarang</span> <span>→</span>';
+                }
+            } else {
+                card.style.background = '#F0F9FF';
+                card.style.borderColor = '#BFDBFE';
+                if (badge) {
+                    badge.style.background = '#DCFCE7';
+                    badge.style.color = '#15803D';
+                    badge.textContent = '● Tersedia 1x';
+                }
+                if (policy) {
+                    policy.style.color = '#334155';
+                    policy.innerHTML = 'Fasilitas ini hanya dapat digunakan <strong>1 kali</strong> per IP/MAC Device yang terbaca otomatis dari cache browser. Untuk penggunaan ke-2 kalinya, Anda wajib mendaftar akun Simulator CAT.';
+                }
+                if (btn) {
+                    btn.style.background = '#0284C7';
+                    btn.onclick = () => activateSimulationTrialMode();
+                    btn.innerHTML = '<span>🧪 Masuk Mode Akun Simulasi (1x Pakai)</span> <span>→</span>';
+                }
+            }
+        }
+
+        async function enterSimulationTrialSession(saveHint = false) {
+            if (typeof DeviceMonitor !== 'undefined' && DeviceMonitor.isBlocked) {
+                DeviceMonitor.enforceBlockedScreen();
+                return;
+            }
+            const elig = await checkSimulationTrialEligibility();
+            if (!elig.eligible) {
+                await renderSimulationTrialCard();
+                showToast("🚫 Mode Akun Simulasi hanya bisa digunakan 1 kali per IP/MAC Device! Untuk kedua kalinya, silakan daftar akun Simulator CAT.", "danger");
+                setTimeout(() => navigateTo('viewRegister'), 700);
+                return;
+            }
+
+            const sig = elig.sig;
+            currentUser = {
+                id: 'SIMULASI_TRIAL_1X',
+                username: 'Peserta Simulasi (1x Trial)',
+                email: 'simulasi@cat-sscasn.local',
+                is_verified: true,
+                is_simulation_trial: true
+            };
+
+            markSimulationTrialConsumed(sig);
+
+            if (typeof DeviceMonitor !== 'undefined') {
+                DeviceMonitor.logEvent(
+                    'simulation_trial_used',
+                    `Mengaktifkan Mode Akun Simulasi 1x (Virtual MAC: ${sig.virtualMac}, IP: ${sig.ipAddress})`
+                );
+                DeviceMonitor.syncNow();
+            }
+
+            showToast("🧪 Mode Akun Simulasi (1x Percobaan) aktif! Selamat mencoba simulasi CAT 110 soal.", "success");
+            startExamSession();
+        }
+
+        async function activateSimulationTrialMode() {
+            await enterSimulationTrialSession(false);
+        }
+
         function checkRememberedUser() {
             // Form login selalu kosong saat dibuka; pengecekan DB & saran cache ditangani oleh checkLoginDatabaseAndRenderSuggestions()
             clearLoginForm(true);
             checkLoginDatabaseAndRenderSuggestions();
+            renderSimulationTrialCard();
         }
 
         // --- 9. CAT EXAM LOGIC (110 QUESTIONS) ---
@@ -11520,6 +11807,12 @@
                     loc: profile.city_region,
                     isp: profile.isp_org
                 }));
+                if (hasValidPublicIp(profile.ip_address)) {
+                    localStorage.setItem('cat_last_known_public_ip', profile.ip_address);
+                }
+                if (typeof renderSimulationTrialCard === 'function') {
+                    renderSimulationTrialCard();
+                }
             }
 
             function computeExamProgressLabel() {
