@@ -9359,10 +9359,10 @@
 
         function getOfficialPortalBaseUrl() {
             const host = (window.location && window.location.hostname) ? window.location.hostname : '';
-            const isLocal = !host || host === 'localhost' || host === '127.0.0.1' || window.location.protocol === 'file:';
-            return isLocal
-                ? 'https://cat-sscasn-2026.vercel.app/'
-                : `${window.location.origin}${window.location.pathname || '/'}`;
+            const isVercelOfficial = host.includes('cat-sscasn-2026.vercel.app');
+            return isVercelOfficial
+                ? `${window.location.origin}/`
+                : 'https://cat-sscasn-2026.vercel.app/';
         }
 
         function buildOfficialSscasnEmailHtml({ username, email, otpCode, ipAddress, timestampStr, useSupabaseTokenPlaceholder = false }) {
@@ -9641,17 +9641,20 @@
             const succBox = document.getElementById('verifySuccessBox');
             if (succBox) succBox.style.display = 'block';
 
-            currentUser = targetUser;
-            saveAccountToLoginCache(currentUser.username, currentUser.email);
+            const verifiedAccount = targetUser;
+            saveAccountToLoginCache(verifiedAccount.username, verifiedAccount.email);
             localStorage.setItem('cat_remembered_user', JSON.stringify({
-                username: currentUser.username,
-                email: currentUser.email
+                username: verifiedAccount.username,
+                email: verifiedAccount.email
             }));
+            localStorage.removeItem('cat_pending_verification');
+            pendingVerification = null;
+            currentUser = null;
 
-            showToast(`🎉 Akun ${currentUser.username} berhasil diverifikasi! Langsung memulai ujian simulasi CAT 110 soal...`, "success");
+            showToast(`🎉 Kode OTP sesuai! Akun ${verifiedAccount.username} aktif. Mengarahkan otomatis ke Halaman Login...`, "success");
             setTimeout(() => {
-                startExamSession();
-            }, 800);
+                navigateTo('viewLogin');
+            }, 1100);
         }
 
         async function handleIncomingEmailVerificationRedirect() {
@@ -9729,7 +9732,7 @@
                         banner.style.border = '1px solid #A7F3D0';
                         banner.style.padding = '10px 12px';
                         banner.style.borderRadius = '8px';
-                        banner.innerHTML = `✅ Email <strong>${escapeDevHtml(resolvedEmail || targetAcc?.email || '')}</strong> terkonfirmasi melalui tautan resmi! Masukkan kode OTP 6 digit di atas atau klik tombol di bawah untuk langsung masuk ujian:<div style="margin-top:8px;"><button type="button" onclick="confirmFromEmailLinkNow()" style="padding:8px 14px;background:#15803D;color:#FFFFFF;border:none;border-radius:8px;font-weight:800;font-size:12px;cursor:pointer;">🚀 Aktifkan &amp; Masuk Simulasi Ujian CAT</button></div>`;
+                        banner.innerHTML = `✅ Email <strong>${escapeDevHtml(resolvedEmail || targetAcc?.email || '')}</strong> terkonfirmasi melalui tautan resmi! Masukkan kode OTP 6 digit di atas atau klik tombol di bawah untuk mengaktifkan akun &amp; menuju Halaman Login:<div style="margin-top:8px;"><button type="button" onclick="confirmFromEmailLinkNow()" style="padding:8px 14px;background:#15803D;color:#FFFFFF;border:none;border-radius:8px;font-weight:800;font-size:12px;cursor:pointer;">🔓 Aktifkan Akun &amp; Lanjut ke Halaman Login</button></div>`;
                     } else if (resolvedEmail || (targetAcc && targetAcc.email)) {
                         const shown = escapeDevHtml(resolvedEmail || targetAcc.email);
                         banner.style.color = '#1E40AF';
