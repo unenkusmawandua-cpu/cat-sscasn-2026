@@ -1061,12 +1061,12 @@
         }
         .otp-input-field {
             font-family: var(--font-mono);
-            font-size: 26px;
-            letter-spacing: 10px;
+            font-size: 24px;
+            letter-spacing: 6px;
             text-align: center;
-            padding: 12px;
+            padding: 12px 14px;
             width: 100%;
-            max-width: 260px;
+            max-width: 310px;
             border: 2px solid #CBD5E1;
             border-radius: 10px;
             margin: 18px auto;
@@ -3887,12 +3887,12 @@
 
                 <form onsubmit="handleVerifyOtpSubmit(event)">
                     <label style="font-size:13px; font-weight:700; color:#475569; display:block; margin-bottom:6px;" id="lblInputOtp">
-                        Masukkan 6-Digit Kode Verifikasi OTP dari Email:
+                        Masukkan Kode Verifikasi OTP (6–8 Digit) dari Email:
                     </label>
-                    <input type="text" id="inputVerifyOtp" class="otp-input-field" maxlength="6" placeholder="000000" required>
+                    <input type="text" id="inputVerifyOtp" class="otp-input-field" maxlength="10" inputmode="numeric" autocomplete="one-time-code" placeholder="••••••••" required>
 
                     <div style="font-size:12px; color:#64748B; margin-bottom:14px; text-align:center;" id="verifyEmailDeliveryBanner">
-                        💡 <em>Kode OTP dikirimkan langsung ke alamat email Anda. Buka kotak masuk (Inbox / folder <strong>Spam / Promosi</strong>), salin kode 6 digit dari email tersebut, lalu isikan di atas.</em>
+                        💡 <em>Kode OTP dikirimkan langsung ke alamat email Anda. Buka kotak masuk (Inbox / folder <strong>Spam / Promosi</strong>), salin kode verifikasi dari email tersebut, lalu isikan di atas.</em>
                     </div>
 
                     <div style="display:flex; flex-direction:column; gap:10px;">
@@ -4437,6 +4437,31 @@
                             <span id="devTotalAccountsBadge" style="background:#E0F2FE; color:#0284C7; padding:4px 10px; border-radius:999px;">Total: 0 Akun</span>
                             <span id="devCloudAccountsBadge" style="background:#DCFCE7; color:#15803D; padding:4px 10px; border-radius:999px;">☁️ Cloud: 0</span>
                             <span id="devLocalAccountsBadge" style="background:#FEF3C7; color:#B45309; padding:4px 10px; border-radius:999px;">💾 Lokal: 0</span>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Demo / Simulation Account 1x Limit Reset Card -->
+                <div id="devDemoQuotaControlCard" style="background:#F0F9FF; border:1px solid #BAE6FD; border-radius:12px; padding:12px 16px; margin-bottom:14px;">
+                    <div style="display:flex; flex-wrap:wrap; justify-content:space-between; align-items:center; gap:10px;">
+                        <div style="flex:1; min-width:220px;">
+                            <div style="display:flex; align-items:center; gap:8px; flex-wrap:wrap; margin-bottom:3px;">
+                                <span style="font-size:13px; font-weight:800; color:#0C4A6E;">🧪 Reset Limit Penggunaan Akun Demo (<code>simulasi</code>)</span>
+                                <span id="devDemoQuotaStatusBadge" style="font-size:11px; font-weight:800; padding:2px 9px; border-radius:999px; background:#DCFCE7; color:#15803D;">● Memeriksa...</span>
+                            </div>
+                            <div id="devDemoQuotaMetaText" style="font-size:11.5px; color:#475569; line-height:1.45;">
+                                Buka kembali kuota 1x percobaan akun demo pada IP / Virtual MAC perangkat ini atau seluruh perangkat di Cloud.
+                            </div>
+                        </div>
+                        <div style="display:flex; flex-wrap:wrap; gap:8px;">
+                            <button type="button" id="btnResetDemoQuotaDevice" onclick="resetSimulationTrialQuota(false)" style="padding:8px 13px; background:#0284C7; color:#FFFFFF; border:none; border-radius:8px; font-size:12px; font-weight:800; cursor:pointer; display:inline-flex; align-items:center; gap:5px;">
+                                <span>🔓</span>
+                                <span>Reset Limit Device Ini</span>
+                            </button>
+                            <button type="button" id="btnResetDemoQuotaAll" onclick="resetSimulationTrialQuota(true)" style="padding:8px 13px; background:#FFFFFF; color:#0369A1; border:1px solid #7DD3FC; border-radius:8px; font-size:12px; font-weight:700; cursor:pointer; display:inline-flex; align-items:center; gap:5px;" title="Hapus seluruh log pembatasan akun demo di Supabase Cloud & browser lokal">
+                                <span>🌐</span>
+                                <span>Reset Semua Device</span>
+                            </button>
                         </div>
                     </div>
                 </div>
@@ -9389,7 +9414,7 @@
   </div>
   <div style="padding:22px;font-size:13.5px;line-height:1.6;">
     <p>Yth. Calon Peserta Seleksi CPNS 2026,<br><strong>Sdr/i. ${safeUser}</strong>,</p>
-    <p>Terima kasih telah mendaftar pada <strong>Portal Simulasi CAT SSCASN BKN 2026</strong>. Gunakan kode verifikasi 6 digit di bawah ini untuk mengaktifkan akun Anda di halaman Simulasi CAT CPNS.</p>
+    <p>Terima kasih telah mendaftar pada <strong>Portal Simulasi CAT SSCASN BKN 2026</strong>. Gunakan kode verifikasi OTP di bawah ini untuk mengaktifkan akun Anda di halaman Simulasi CAT CPNS.</p>
     <div style="background:#F1F5F9;border-radius:8px;padding:12px 14px;margin:14px 0;font-size:12.5px;">
       <div><strong>Username:</strong> ${safeUser}</div>
       <div><strong>Alamat Email:</strong> ${safeEmail}</div>
@@ -9498,7 +9523,7 @@
                 banner.style.border = '1px solid #A7F3D0';
                 banner.style.padding = '10px 12px';
                 banner.style.borderRadius = '8px';
-                banner.innerHTML = `📨 Kode OTP 6 digit telah dikirim ke email <strong>${safeEmail}</strong> (via ${escapeDevHtml(deliveryResult.provider)}). Silakan buka Inbox / Spam email Anda lalu ketikkan kodenya di kolom di atas.`;
+                banner.innerHTML = `📨 Kode OTP telah dikirim ke email <strong>${safeEmail}</strong> (via ${escapeDevHtml(deliveryResult.provider)}). Silakan buka Inbox / Spam email Anda lalu ketikkan kodenya di kolom di atas.`;
             } else {
                 const reason = escapeDevHtml((deliveryResult && deliveryResult.errorMsg) || 'Limit / konfigurasi SMTP belum aktif');
                 banner.style.color = '#92400E';
@@ -9770,7 +9795,7 @@
         async function handleVerifyOtpSubmit(e) {
             if (e && e.preventDefault) e.preventDefault();
 
-            const inputOtp = (document.getElementById('inputVerifyOtp')?.value || '').trim();
+            const inputOtp = (document.getElementById('inputVerifyOtp')?.value || '').replace(/\s+/g, '').trim();
             const targetEmailText = (document.getElementById('verifyTargetEmail')?.textContent || '').trim();
             const searchEmail = new URLSearchParams(window.location.search || '').get('email') || '';
 
@@ -11238,6 +11263,8 @@
                 container.innerHTML = '<div style="padding:22px; text-align:center; color:#64748B; font-size:12.5px;">⏳ Menyinkronkan daftar akun dari Supabase Cloud &amp; penyimpanan lokal...</div>';
             }
 
+            refreshDevDemoQuotaStatus();
+
             registeredAccounts = JSON.parse(localStorage.getItem('cat_registered_users') || '[]');
             let cloudRows = [];
 
@@ -11548,6 +11575,116 @@
             showToast("♻️ Akun default (UNEN KUSMAWAN & unen14) berhasil dipulihkan!", "success");
             await loadDevRegisteredAccounts();
             checkLoginDatabaseAndRenderSuggestions();
+        }
+
+        async function refreshDevDemoQuotaStatus() {
+            const badge = document.getElementById('devDemoQuotaStatusBadge');
+            const meta = document.getElementById('devDemoQuotaMetaText');
+            if (!badge && !meta) return;
+
+            const cacheCheck = getSimulationTrialCacheRecord();
+            const sig = cacheCheck.sig;
+            let isUsedHere = cacheCheck.matched;
+            let cloudTotalUsed = 0;
+
+            if (supabaseClient) {
+                try {
+                    const { data, error } = await supabaseClient
+                        .from('cat_device_logs')
+                        .select('device_id, ip_address')
+                        .eq('event_type', 'simulation_trial_used');
+                    if (!error && Array.isArray(data)) {
+                        cloudTotalUsed = data.length;
+                        if (!isUsedHere) {
+                            const hit = data.some(r =>
+                                (sig.deviceId && r.device_id === sig.deviceId) ||
+                                (hasValidPublicIp(sig.ipAddress) && r.ip_address === sig.ipAddress)
+                            );
+                            if (hit) isUsedHere = true;
+                        }
+                    }
+                } catch (_) {}
+            }
+
+            if (badge) {
+                if (isUsedHere) {
+                    badge.style.background = '#FEE2E2';
+                    badge.style.color = '#991B1B';
+                    badge.textContent = '🔒 Terkunci (1/1 Dipakai)';
+                } else {
+                    badge.style.background = '#DCFCE7';
+                    badge.style.color = '#15803D';
+                    badge.textContent = '● Tersedia (0/1 Dipakai)';
+                }
+            }
+            if (meta) {
+                meta.innerHTML = `Device Anda: <code>${escapeDevHtml(sig.virtualMac || '-')}</code> (IP: <code>${escapeDevHtml(sig.ipAddress || '-')}</code>) • Tercatat di Cloud: <strong>${cloudTotalUsed} perangkat</strong>.`;
+            }
+        }
+
+        async function resetSimulationTrialQuota(resetAllDevices = false) {
+            const btnDevice = document.getElementById('btnResetDemoQuotaDevice');
+            const btnAll = document.getElementById('btnResetDemoQuotaAll');
+            const activeBtn = resetAllDevices ? btnAll : btnDevice;
+            const prevHtml = activeBtn ? activeBtn.innerHTML : '';
+
+            if (activeBtn) {
+                activeBtn.disabled = true;
+                activeBtn.innerHTML = '<span>⏳</span> <span>Mereset...</span>';
+            }
+
+            // 1. Bersihkan seluruh cache & cookie penanda 1x trial di browser lokal
+            localStorage.removeItem('cat_simulation_trial_used');
+            localStorage.removeItem('cat_sim_trial_ledger');
+            try {
+                if (typeof document !== 'undefined' && 'cookie' in document) {
+                    document.cookie = 'cat_sim_trial=; expires=Thu, 01 Jan 1970 00:00:00 GMT; max-age=0; path=/; SameSite=Lax';
+                }
+            } catch (_) {}
+
+            // 2. Bersihkan log 'simulation_trial_used' di Supabase Cloud (cat_device_logs)
+            const sig = getCurrentDeviceSignatureForTrial();
+            if (supabaseClient) {
+                try {
+                    if (resetAllDevices) {
+                        await supabaseClient
+                            .from('cat_device_logs')
+                            .delete()
+                            .eq('event_type', 'simulation_trial_used');
+                    } else {
+                        if (sig.deviceId) {
+                            await supabaseClient
+                                .from('cat_device_logs')
+                                .delete()
+                                .eq('event_type', 'simulation_trial_used')
+                                .eq('device_id', sig.deviceId);
+                        }
+                        if (hasValidPublicIp(sig.ipAddress)) {
+                            await supabaseClient
+                                .from('cat_device_logs')
+                                .delete()
+                                .eq('event_type', 'simulation_trial_used')
+                                .eq('ip_address', sig.ipAddress);
+                        }
+                    }
+                } catch (err) {
+                    console.warn("Supabase demo quota reset notice:", err);
+                }
+            }
+
+            if (activeBtn) {
+                activeBtn.disabled = false;
+                activeBtn.innerHTML = prevHtml;
+            }
+
+            await renderSimulationTrialCard();
+            await refreshDevDemoQuotaStatus();
+            showToast(
+                resetAllDevices
+                    ? "🔓 Limit akun demo (simulasi) untuk SEMUA device berhasil direset!"
+                    : "🔓 Limit akun demo (simulasi) untuk perangkat ini berhasil direset ke Tersedia 1x!",
+                "success"
+            );
         }
 
         function runSecurityAuditScan() {
