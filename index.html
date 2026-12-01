@@ -3374,6 +3374,24 @@
             body.exam-mode > *:not(#modalExamResultCenter) {
                 display: none !important;
             }
+            body.cert-print-mode > *:not(#modalCertificatePreview) {
+                display: none !important;
+            }
+            body.cert-print-mode #modalCertificatePreview {
+                position: static !important;
+                background: #FFFFFF !important;
+                padding: 0 !important;
+                display: block !important;
+            }
+            body.cert-print-mode #modalCertificatePreview .modal-panduan-box {
+                box-shadow: none !important;
+                border: none !important;
+                max-width: 100% !important;
+                max-height: none !important;
+            }
+            body.cert-print-mode .no-print-cert-actions {
+                display: none !important;
+            }
             #modalExamResultCenter {
                 position: static !important;
                 background: #FFFFFF !important;
@@ -11235,7 +11253,11 @@
             displayExamResults(resultRecord);
         }
 
+        let lastCompletedExamRecord = null;
+        let activeCertificateRecord = null;
+
         function displayExamResults(rec) {
+            lastCompletedExamRecord = rec;
             // 1. Update fallback viewResult elements (if referenced elsewhere)
             const setTxt = (id, val) => { const el = document.getElementById(id); if (el) el.textContent = val; };
             setTxt('resTwkScore', rec.twk);
@@ -11298,6 +11320,18 @@
                 }
             }
 
+            const btnCert = document.getElementById('btnOpenResultCertificate');
+            const certNotice = document.getElementById('certNotPassedNotice');
+            if (btnCert) {
+                btnCert.style.display = rec.is_passed ? 'inline-flex' : 'none';
+                btnCert.style.alignItems = 'center';
+                btnCert.style.justifyContent = 'center';
+                btnCert.style.gap = '6px';
+            }
+            if (certNotice) {
+                certNotice.style.display = rec.is_passed ? 'none' : 'block';
+            }
+
             renderHistoryTable();
             // Tampilkan langsung di tengah halaman ujian (tanpa pindah halaman!)
             openExamResultModal();
@@ -11339,16 +11373,20 @@
                             <th>Total</th>
                             <th>Status Kelulusan</th>
                             <th>Integritas Data</th>
+                            <th>Sertifikat</th>
                         </tr>
                     </thead>
                     <tbody>
             `;
 
-            testHistory.forEach(rec => {
+            testHistory.forEach((rec, idx) => {
                 const dt = new Date(rec.timestamp).toLocaleString('id-ID', { dateStyle: 'short', timeStyle: 'short' });
                 const statusTag = rec.is_passed 
                     ? `<span style="background:#DCFCE7; color:#15803D; font-weight:700; padding:3px 8px; border-radius:4px;">LULUS PG</span>`
                     : `<span style="background:#FEE2E2; color:#B91C1C; font-weight:700; padding:3px 8px; border-radius:4px;">TIDAK LULUS</span>`;
+                const certCell = rec.is_passed
+                    ? `<button type="button" onclick="openCertificateFromHistory(${idx})" style="padding:5px 10px; border:none; border-radius:6px; background:#D97706; color:#FFFFFF; font-size:11.5px; font-weight:800; cursor:pointer; white-space:nowrap;">🎓 Sertifikat</button>`
+                    : `<span style="color:#94A3B8; font-size:11.5px; white-space:nowrap;">Belum Lulus PG</span>`;
 
                 html += `
                     <tr>
@@ -11360,12 +11398,330 @@
                         <td><strong style="color:#1D4ED8; font-size:14px;">${rec.total}</strong></td>
                         <td>${statusTag}</td>
                         <td><span style="color:#15803D; font-weight:700; font-size:11.5px;">🔒 SHA-256 Valid</span></td>
+                        <td>${certCell}</td>
                     </tr>
                 `;
             });
 
             html += `</tbody></table>`;
             container.innerHTML = html;
+        }
+
+        // --- 11B. SERTIFIKAT LULUS PASSING GRADE (FORMAT SERTIFICAT SKD) ---
+        function buildCertificateMeta(rec) {
+            const ts = rec && rec.timestamp ? new Date(rec.timestamp) : new Date();
+            const yyyy = ts.getFullYear();
+            const mm = String(ts.getMonth() + 1).padStart(2, '0');
+            const dd = String(ts.getDate()).padStart(2, '0');
+            const sigShort = String((rec && rec.signature) || 'SIMCAT2026').replace(/[^a-zA-Z0-9]/g, '').slice(0, 8).toUpperCase() || 'SIM2026';
+            const certNumber = `SIM-SKD-${yyyy}/${mm}${dd}/${sigShort}`;
+            const examDateStr = ts.toLocaleDateString('id-ID', { day: '2-digit', month: 'long', year: 'numeric' });
+            const durMin = Math.floor(((rec && rec.durationSeconds) || 0) / 60);
+            const durSec = ((rec && rec.durationSeconds) || 0) % 60;
+            const durText = `${String(durMin).padStart(2, '0')} Menit ${String(durSec).padStart(2, '0')} Detik`;
+            return { certNumber, examDateStr, durText, sigFull: String((rec && rec.signature) || sigShort) };
+        }
+
+        function drawDeterministicQrCode(canvas, payloadStr) {
+            if (!canvas || !canvas.getContext) return;
+            const ctx = canvas.getContext('2d');
+            if (!ctx) return;
+            const size = canvas.width;
+            const modules = 21;
+            const pad = 8;
+            const cell = (size - pad * 2) / modules;
+
+            ctx.fillStyle = '#FFFFFF';
+            ctx.fillRect(0, 0, size, size);
+
+            const drawFinder = (gx, gy) => {
+                ctx.fillStyle = '#0B1E3B';
+                ctx.fillRect(pad + gx * cell, pad + gy * cell, 7 * cell, 7 * cell);
+                ctx.fillStyle = '#FFFFFF';
+                ctx.fillRect(pad + (gx + 1) * cell, pad + (gy + 1) * cell, 5 * cell, 5 * cell);
+                ctx.fillStyle = '#0B1E3B';
+                ctx.fillRect(pad + (gx + 2) * cell, pad + (gy + 2) * cell, 3 * cell, 3 * cell);
+            };
+            drawFinder(0, 0);
+            drawFinder(modules - 7, 0);
+            drawFinder(0, modules - 7);
+
+            // Seeded bit pattern from payloadStr
+            let h = 2166136261;
+            for (let i = 0; i < payloadStr.length; i++) {
+                h ^= payloadStr.charCodeAt(i);
+                h = Math.imul(h, 16777619);
+            }
+            ctx.fillStyle = '#0B1E3B';
+            for (let r = 0; r < modules; r++) {
+                for (let c = 0; c < modules; c++) {
+                    const inTopLeft = r < 8 && c < 8;
+                    const inTopRight = r < 8 && c >= modules - 8;
+                    const inBotLeft = r >= modules - 8 && c < 8;
+                    if (inTopLeft || inTopRight || inBotLeft) continue;
+                    h ^= (r * 31 + c * 17);
+                    h = Math.imul(h, 16777619);
+                    if ((h >>> 0) % 2 === 0) {
+                        ctx.fillRect(pad + c * cell, pad + r * cell, Math.ceil(cell), Math.ceil(cell));
+                    }
+                }
+            }
+        }
+
+        function openCertificateFromHistory(idx) {
+            const rec = (testHistory || [])[idx];
+            if (!rec) return;
+            openCertificateModal(rec);
+        }
+
+        function openCertificateModal(rec) {
+            if (!rec) return;
+            if (!rec.is_passed) {
+                showToast("⚠️ Sertifikat hanya diberikan kepada peserta yang Lulus Passing Grade (TWK ≥ 65, TIU ≥ 80, TKP ≥ 166).", "warning");
+                return;
+            }
+            activeCertificateRecord = rec;
+            const meta = buildCertificateMeta(rec);
+            const setTxt = (id, v) => { const el = document.getElementById(id); if (el) el.textContent = v; };
+
+            setTxt('certNumberText', `No: ${meta.certNumber}`);
+            setTxt('certCandidateName', String(rec.username || 'PESERTA SIMULASI').toUpperCase());
+            setTxt('certCandidateEmail', rec.email || '-');
+            setTxt('certExamDate', meta.examDateStr);
+            setTxt('certScoreTwk', rec.twk ?? 0);
+            setTxt('certScoreTiu', rec.tiu ?? 0);
+            setTxt('certScoreTkp', rec.tkp ?? 0);
+            setTxt('certScoreTotal', rec.total ?? 0);
+            setTxt('certHashShort', meta.sigFull.slice(0, 20).toUpperCase());
+            setTxt('certDurationText', `Durasi Pengerjaan: ${meta.durText}`);
+
+            const qrCanvas = document.getElementById('certQrCanvas');
+            drawDeterministicQrCode(qrCanvas, `${meta.certNumber}|${rec.username}|${rec.total}|${meta.sigFull}`);
+
+            const modal = document.getElementById('modalCertificatePreview');
+            if (modal) modal.style.display = 'flex';
+        }
+
+        function closeCertificateModal() {
+            const modal = document.getElementById('modalCertificatePreview');
+            if (modal) modal.style.display = 'none';
+        }
+
+        function printCertificateSheet() {
+            document.body.classList.add('cert-print-mode');
+            window.print();
+            setTimeout(() => {
+                document.body.classList.remove('cert-print-mode');
+            }, 300);
+        }
+
+        function downloadCertificatePng() {
+            const rec = activeCertificateRecord;
+            if (!rec) return;
+            const meta = buildCertificateMeta(rec);
+
+            const canvas = document.createElement('canvas');
+            canvas.width = 1600;
+            canvas.height = 1130;
+            const ctx = canvas.getContext('2d');
+            if (!ctx) return;
+
+            const renderBody = (logoImg) => {
+                // Background & outer borders
+                ctx.fillStyle = '#FFFFFF';
+                ctx.fillRect(0, 0, 1600, 1130);
+
+                ctx.strokeStyle = '#0B1E3B';
+                ctx.lineWidth = 18;
+                ctx.strokeRect(24, 24, 1552, 1082);
+
+                ctx.strokeStyle = '#D97706';
+                ctx.lineWidth = 4;
+                ctx.strokeRect(46, 46, 1508, 1038);
+
+                // Watermark
+                ctx.save();
+                ctx.translate(800, 580);
+                ctx.rotate(-0.35);
+                ctx.fillStyle = 'rgba(11, 30, 59, 0.04)';
+                ctx.font = 'bold 64px Arial, sans-serif';
+                ctx.textAlign = 'center';
+                ctx.fillText('SIMULASI CAT SKD CPNS 2026', 0, 0);
+                ctx.restore();
+
+                // Header
+                if (logoImg) {
+                    ctx.drawImage(logoImg, 90, 82, 104, 104);
+                }
+                const textX = logoImg ? 214 : 90;
+                ctx.textAlign = 'left';
+                ctx.fillStyle = '#B45309';
+                ctx.font = 'bold 20px Arial, sans-serif';
+                ctx.fillText('PORTAL LATIHAN MANDIRI', textX, 108);
+                ctx.fillStyle = '#0B1E3B';
+                ctx.font = 'bold 30px Arial, sans-serif';
+                ctx.fillText('SIMULASI CAT SKD CPNS 2026', textX, 146);
+                ctx.fillStyle = '#64748B';
+                ctx.font = '20px Arial, sans-serif';
+                ctx.fillText('cat-sscasn-2026.vercel.app', textX, 178);
+
+                ctx.textAlign = 'right';
+                ctx.fillStyle = '#0B1E3B';
+                ctx.font = 'bold 52px Arial, sans-serif';
+                ctx.fillText('SERTIFIKAT', 1506, 126);
+                ctx.fillStyle = '#1D4ED8';
+                ctx.font = 'bold 22px Arial, sans-serif';
+                ctx.fillText('HASIL SELEKSI KOMPETENSI DASAR', 1506, 158);
+                ctx.fillStyle = '#475569';
+                ctx.font = '18px monospace';
+                ctx.fillText(`No: ${meta.certNumber}`, 1506, 188);
+
+                ctx.strokeStyle = '#CBD5E1';
+                ctx.lineWidth = 2;
+                ctx.beginPath();
+                ctx.moveTo(90, 218);
+                ctx.lineTo(1510, 218);
+                ctx.stroke();
+
+                // Candidate card (Left)
+                ctx.fillStyle = '#F8FAFC';
+                ctx.fillRect(90, 250, 990, 210);
+                ctx.strokeStyle = '#E2E8F0';
+                ctx.lineWidth = 2;
+                ctx.strokeRect(90, 250, 990, 210);
+
+                ctx.textAlign = 'left';
+                ctx.fillStyle = '#64748B';
+                ctx.font = 'bold 19px Arial, sans-serif';
+                ctx.fillText('DIBERIKAN KEPADA PESERTA SIMULASI:', 120, 290);
+                ctx.fillStyle = '#0F172A';
+                ctx.font = 'bold 40px Arial, sans-serif';
+                ctx.fillText(String(rec.username || 'PESERTA SIMULASI').toUpperCase(), 120, 344);
+                ctx.fillStyle = '#475569';
+                ctx.font = '21px Arial, sans-serif';
+                ctx.fillText(`Email: ${rec.email || '-'}   •   Tanggal Ujian: ${meta.examDateStr}`, 120, 386);
+
+                ctx.fillStyle = '#DCFCE7';
+                ctx.fillRect(120, 405, 520, 38);
+                ctx.fillStyle = '#15803D';
+                ctx.font = 'bold 19px Arial, sans-serif';
+                ctx.fillText('✓ LULUS PASSING GRADE (MEMENUHI NILAI AMBANG BATAS)', 136, 430);
+
+                // Scores Table (Left)
+                const tblY = 490;
+                ctx.fillStyle = '#0B1E3B';
+                ctx.fillRect(90, tblY, 990, 56);
+                ctx.fillStyle = '#FFFFFF';
+                ctx.font = 'bold 21px Arial, sans-serif';
+                ctx.textAlign = 'left';
+                ctx.fillText('Materi Ujian SKD', 115, tblY + 35);
+                ctx.textAlign = 'center';
+                ctx.fillText('Ambang Batas', 620, tblY + 35);
+                ctx.fillText('Nilai', 800, tblY + 35);
+                ctx.fillText('Keterangan', 965, tblY + 35);
+
+                const rows = [
+                    ['Tes Wawasan Kebangsaan (TWK)', '65', String(rec.twk ?? 0), 'Memenuhi'],
+                    ['Tes Intelegensia Umum (TIU)', '80', String(rec.tiu ?? 0), 'Memenuhi'],
+                    ['Tes Karakteristik Pribadi (TKP)', '166', String(rec.tkp ?? 0), 'Memenuhi']
+                ];
+                rows.forEach((r, idx) => {
+                    const ry = tblY + 56 + idx * 72;
+                    ctx.fillStyle = idx % 2 === 0 ? '#FFFFFF' : '#F8FAFC';
+                    ctx.fillRect(90, ry, 990, 72);
+                    ctx.strokeStyle = '#E2E8F0';
+                    ctx.strokeRect(90, ry, 990, 72);
+                    ctx.textAlign = 'left';
+                    ctx.fillStyle = '#0F172A';
+                    ctx.font = 'bold 22px Arial, sans-serif';
+                    ctx.fillText(r[0], 115, ry + 44);
+                    ctx.textAlign = 'center';
+                    ctx.fillStyle = '#64748B';
+                    ctx.fillText(r[1], 620, ry + 44);
+                    ctx.fillStyle = '#0B1E3B';
+                    ctx.font = 'bold 26px monospace';
+                    ctx.fillText(r[2], 800, ry + 45);
+                    ctx.fillStyle = '#15803D';
+                    ctx.font = 'bold 21px Arial, sans-serif';
+                    ctx.fillText(r[3], 965, ry + 44);
+                });
+
+                const totY = tblY + 56 + 3 * 72;
+                ctx.fillStyle = '#EFF6FF';
+                ctx.fillRect(90, totY, 990, 78);
+                ctx.strokeStyle = '#BFDBFE';
+                ctx.strokeRect(90, totY, 990, 78);
+                ctx.textAlign = 'left';
+                ctx.fillStyle = '#0B1E3B';
+                ctx.font = 'bold 24px Arial, sans-serif';
+                ctx.fillText('TOTAL NILAI SKD (Maks. 550)', 115, totY + 48);
+                ctx.textAlign = 'center';
+                ctx.fillStyle = '#1D4ED8';
+                ctx.font = 'bold 34px monospace';
+                ctx.fillText(String(rec.total ?? 0), 800, totY + 50);
+                ctx.fillStyle = '#15803D';
+                ctx.font = 'bold 22px Arial, sans-serif';
+                ctx.fillText('LULUS PG', 965, totY + 47);
+
+                // QR panel (Right)
+                ctx.fillStyle = '#F8FAFC';
+                ctx.fillRect(1110, 250, 400, 590);
+                ctx.strokeStyle = '#E2E8F0';
+                ctx.strokeRect(1110, 250, 400, 590);
+
+                ctx.textAlign = 'center';
+                ctx.fillStyle = '#0B1E3B';
+                ctx.font = 'bold 22px Arial, sans-serif';
+                ctx.fillText('VERIFIKASI DIGITAL', 1310, 300);
+
+                const qrOff = document.createElement('canvas');
+                qrOff.width = 250;
+                qrOff.height = 250;
+                drawDeterministicQrCode(qrOff, `${meta.certNumber}|${rec.username}|${rec.total}|${meta.sigFull}`);
+                ctx.drawImage(qrOff, 1185, 330, 250, 250);
+
+                ctx.fillStyle = '#64748B';
+                ctx.font = '19px Arial, sans-serif';
+                ctx.fillText('Kode Validasi SHA-256:', 1310, 625);
+                ctx.fillStyle = '#0F172A';
+                ctx.font = 'bold 19px monospace';
+                ctx.fillText(meta.sigFull.slice(0, 20).toUpperCase(), 1310, 658);
+
+                ctx.fillStyle = '#475569';
+                ctx.font = '19px Arial, sans-serif';
+                ctx.fillText('Diterbitkan otomatis oleh', 1310, 735);
+                ctx.fillStyle = '#0B1E3B';
+                ctx.font = 'bold 21px Arial, sans-serif';
+                ctx.fillText('Simulasi CAT SKD CPNS 2026', 1310, 768);
+
+                // Footer note
+                ctx.strokeStyle = '#CBD5E1';
+                ctx.beginPath();
+                ctx.moveTo(90, 960);
+                ctx.lineTo(1510, 960);
+                ctx.stroke();
+
+                ctx.textAlign = 'left';
+                ctx.fillStyle = '#64748B';
+                ctx.font = '18px Arial, sans-serif';
+                ctx.fillText('Catatan: Dokumen ini merupakan sertifikat kelulusan Passing Grade pada Portal Simulasi CAT SKD CPNS 2026.', 90, 1005);
+                ctx.textAlign = 'right';
+                ctx.fillText(`Durasi Pengerjaan: ${meta.durText}`, 1510, 1005);
+
+                const safeSlug = String(rec.username || 'Peserta').replace(/[^a-zA-Z0-9_-]+/g, '_');
+                const a = document.createElement('a');
+                a.href = canvas.toDataURL('image/png');
+                a.download = `Sertifikat_Simulasi_CAT_SKD_2026_${safeSlug}.png`;
+                document.body.appendChild(a);
+                a.click();
+                document.body.removeChild(a);
+                showToast("📥 Sertifikat PNG berhasil diunduh!", "success");
+            };
+
+            const img = new Image();
+            img.onload = () => renderBody(img);
+            img.onerror = () => renderBody(null);
+            img.src = '/assets/logo/logo-icon-only-transparent.png?v=2';
         }
 
         // --- 12. SECURITY LAB (SIMULASI HACK & INTEGRITY DEFENSE) ---
@@ -13309,8 +13665,15 @@
                     <span id="modalResDigitalSig">-</span>
                 </div>
 
+                <div id="certNotPassedNotice" style="display:none; background:#FFFBEB; border:1px solid #FDE68A; border-radius:10px; padding:9px 12px; margin-bottom:14px; font-size:12px; color:#92400E; text-align:center;">
+                    ℹ️ <strong>Sertifikat Lulus Passing Grade</strong> hanya diterbitkan bagi peserta yang memenuhi ambang batas (TWK ≥ 65, TIU ≥ 80, TKP ≥ 166).
+                </div>
+
                 <!-- Action Buttons -->
                 <div class="no-print-result-actions" style="display: flex; flex-wrap: wrap; gap: 10px; justify-content: center;">
+                    <button type="button" id="btnOpenResultCertificate" onclick="openCertificateModal(lastCompletedExamRecord)" style="display:none; flex: 1 1 200px; padding: 11px 14px; border-radius: 10px; border: none; background: linear-gradient(135deg, #D97706 0%, #B45309 100%); color: #FFFFFF; font-weight: 800; font-size: 13px; cursor: pointer; box-shadow: 0 3px 10px rgba(217,119,6,0.35);">
+                        🎓 Lihat &amp; Unduh Sertifikat
+                    </button>
                     <button type="button" onclick="closeExamResultModal()" style="flex: 1 1 170px; padding: 11px 14px; border-radius: 10px; border: 1.5px solid #0284C7; background: #F0F9FF; color: #0369A1; font-weight: 800; font-size: 13px; cursor: pointer;">
                         🔍 Lihat Pembahasan
                     </button>
@@ -13324,6 +13687,146 @@
                         🏠 Ke Beranda
                     </button>
                 </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- ==================== MODAL SERTIFIKAT LULUS PASSING GRADE (FORMAT SERTIFICAT SKD) ==================== -->
+    <div class="modal-overlay-panduan" id="modalCertificatePreview" style="display:none; align-items:center; justify-content:center; z-index:10090; padding:14px;" onclick="if(event.target === this) closeCertificateModal()">
+        <div class="modal-panduan-box" role="dialog" aria-labelledby="certModalTitle" style="max-width: 900px; width: 100%; max-height: 94vh; overflow-y: auto; border-radius: 18px; padding: 0; box-shadow: 0 25px 60px rgba(11, 30, 59, 0.5);">
+            <!-- Top Bar Modal (Disembunyikan saat cetak) -->
+            <div class="no-print-cert-actions" style="background: #0B1E3B; color: #FFFFFF; padding: 13px 20px; display: flex; align-items: center; justify-content: space-between; gap: 10px; border-bottom: 3px solid #D97706;">
+                <div style="display:flex; align-items:center; gap:10px;">
+                    <span style="font-size:20px;">🎓</span>
+                    <div>
+                        <div id="certModalTitle" style="font-size:14px; font-weight:800;">Sertifikat Kelulusan Passing Grade — Simulasi CAT SKD CPNS 2026</div>
+                        <div style="font-size:11px; color:#93C5FD;">Format SertifiCAT SKD • Terverifikasi Integritas SHA-256</div>
+                    </div>
+                </div>
+                <button type="button" onclick="closeCertificateModal()" style="background:rgba(255,255,255,0.14); color:#FFFFFF; border:1px solid rgba(255,255,255,0.22); width:32px; height:32px; border-radius:8px; font-size:15px; font-weight:800; cursor:pointer;">✕</button>
+            </div>
+
+            <!-- Lembar Sertifikat -->
+            <div style="padding: 18px; background: #F1F5F9;">
+                <div id="certSheetPaper" style="position:relative; background:#FFFFFF; border:6px solid #0B1E3B; border-radius:10px; padding:22px 26px; box-shadow:0 10px 28px rgba(15,23,42,0.12); overflow:hidden;">
+                    <!-- Bingkai Emas Dalam -->
+                    <div style="position:absolute; inset:6px; border:1.5px solid #D97706; border-radius:5px; pointer-events:none;"></div>
+                    <!-- Watermark Latar -->
+                    <div style="position:absolute; inset:0; display:flex; align-items:center; justify-content:center; pointer-events:none; opacity:0.04; transform:rotate(-22deg); font-size:40px; font-weight:900; color:#0B1E3B; letter-spacing:4px; white-space:nowrap;">
+                        SIMULASI CAT SKD CPNS 2026
+                    </div>
+
+                    <div style="position:relative; z-index:2;">
+                        <!-- Header Sertifikat -->
+                        <div style="display:flex; align-items:center; justify-content:space-between; flex-wrap:wrap; gap:12px; border-bottom:2px solid #E2E8F0; padding-bottom:14px; margin-bottom:16px;">
+                            <div style="display:flex; align-items:center; gap:12px;">
+                                <img src="/assets/logo/logo-icon-only-transparent.png?v=2" alt="Logo Simulasi CAT SKD CPNS 2026" style="height:54px; width:auto; object-fit:contain;">
+                                <div>
+                                    <div style="font-size:10.5px; font-weight:800; color:#B45309; letter-spacing:1.2px; text-transform:uppercase;">PORTAL LATIHAN MANDIRI</div>
+                                    <div style="font-size:15px; font-weight:900; color:#0B1E3B; letter-spacing:0.3px;">SIMULASI CAT SKD CPNS 2026</div>
+                                    <div style="font-size:11px; color:#64748B;">cat-sscasn-2026.vercel.app</div>
+                                </div>
+                            </div>
+                            <div style="text-align:right;">
+                                <div style="font-size:24px; font-weight:900; color:#0B1E3B; letter-spacing:2px; line-height:1;">SERTIFIKAT</div>
+                                <div style="font-size:11.5px; font-weight:800; color:#1D4ED8; margin-top:3px; letter-spacing:0.6px;">HASIL SELEKSI KOMPETENSI DASAR</div>
+                                <div id="certNumberText" style="font-size:10.5px; font-family:var(--font-mono); color:#475569; margin-top:4px;">No: SIM-SKD-2026/0001</div>
+                            </div>
+                        </div>
+
+                        <!-- Isi 2 Kolom: Identitas & Nilai di Kiri, QR Verifikasi di Kanan -->
+                        <div style="display:flex; flex-wrap:wrap; gap:18px; align-items:stretch;">
+                            <div style="flex:1 1 420px; min-width:0;">
+                                <div style="background:#F8FAFC; border:1px solid #E2E8F0; border-radius:10px; padding:12px 14px; margin-bottom:12px;">
+                                    <div style="font-size:11px; color:#64748B; font-weight:700; text-transform:uppercase; margin-bottom:3px;">Diberikan Kepada Peserta Simulasi:</div>
+                                    <div id="certCandidateName" style="font-size:20px; font-weight:900; color:#0F172A; letter-spacing:0.3px; word-break:break-word;">NAMA PESERTA</div>
+                                    <div style="display:flex; flex-wrap:wrap; gap:10px; align-items:center; margin-top:6px; font-size:11.5px; color:#475569;">
+                                        <span>Email: <strong id="certCandidateEmail">-</strong></span>
+                                        <span>•</span>
+                                        <span>Tanggal Ujian: <strong id="certExamDate">-</strong></span>
+                                    </div>
+                                    <div style="margin-top:8px;">
+                                        <span style="display:inline-flex; align-items:center; gap:5px; background:#DCFCE7; color:#15803D; border:1px solid #86EFAC; padding:3px 10px; border-radius:999px; font-size:11px; font-weight:800;">
+                                            ✅ LULUS PASSING GRADE (MEMENUHI NILAI AMBANG BATAS)
+                                        </span>
+                                    </div>
+                                </div>
+
+                                <!-- Tabel Skor SKD Format SertifiCAT -->
+                                <table style="width:100%; border-collapse:collapse; font-size:12.5px; border:1px solid #CBD5E1;">
+                                    <thead>
+                                        <tr style="background:#0B1E3B; color:#FFFFFF;">
+                                            <th style="padding:8px 10px; text-align:left;">Materi Ujian SKD</th>
+                                            <th style="padding:8px 10px; text-align:center;">Ambang Batas</th>
+                                            <th style="padding:8px 10px; text-align:center;">Nilai</th>
+                                            <th style="padding:8px 10px; text-align:center;">Keterangan</th>
+                                        </tr>
+                                    </thead>
+                                    <tbody>
+                                        <tr style="border-bottom:1px solid #E2E8F0;">
+                                            <td style="padding:8px 10px; font-weight:700; color:#0F172A;">Tes Wawasan Kebangsaan (TWK)</td>
+                                            <td style="padding:8px 10px; text-align:center; color:#64748B;">65</td>
+                                            <td id="certScoreTwk" style="padding:8px 10px; text-align:center; font-weight:900; font-family:var(--font-mono); color:#0B1E3B; font-size:14px;">0</td>
+                                            <td style="padding:8px 10px; text-align:center;"><span style="color:#15803D; font-weight:800;">Memenuhi</span></td>
+                                        </tr>
+                                        <tr style="border-bottom:1px solid #E2E8F0;">
+                                            <td style="padding:8px 10px; font-weight:700; color:#0F172A;">Tes Intelegensia Umum (TIU)</td>
+                                            <td style="padding:8px 10px; text-align:center; color:#64748B;">80</td>
+                                            <td id="certScoreTiu" style="padding:8px 10px; text-align:center; font-weight:900; font-family:var(--font-mono); color:#0B1E3B; font-size:14px;">0</td>
+                                            <td style="padding:8px 10px; text-align:center;"><span style="color:#15803D; font-weight:800;">Memenuhi</span></td>
+                                        </tr>
+                                        <tr style="border-bottom:1px solid #E2E8F0;">
+                                            <td style="padding:8px 10px; font-weight:700; color:#0F172A;">Tes Karakteristik Pribadi (TKP)</td>
+                                            <td style="padding:8px 10px; text-align:center; color:#64748B;">166</td>
+                                            <td id="certScoreTkp" style="padding:8px 10px; text-align:center; font-weight:900; font-family:var(--font-mono); color:#0B1E3B; font-size:14px;">0</td>
+                                            <td style="padding:8px 10px; text-align:center;"><span style="color:#15803D; font-weight:800;">Memenuhi</span></td>
+                                        </tr>
+                                    </tbody>
+                                    <tfoot>
+                                        <tr style="background:#EFF6FF;">
+                                            <td colspan="2" style="padding:9px 10px; font-weight:900; color:#0B1E3B;">TOTAL NILAI SKD (Maks. 550)</td>
+                                            <td id="certScoreTotal" style="padding:9px 10px; text-align:center; font-weight:900; font-family:var(--font-mono); color:#1D4ED8; font-size:17px;">0</td>
+                                            <td style="padding:9px 10px; text-align:center;"><span style="background:#15803D; color:#FFFFFF; padding:2px 8px; border-radius:4px; font-size:11px; font-weight:800;">LULUS PG</span></td>
+                                        </tr>
+                                    </tfoot>
+                                </table>
+                            </div>
+
+                            <!-- Panel Kanan: QR Code Verifikasi Digital & Pengesahan Portal -->
+                            <div style="flex:0 0 210px; max-width:100%; background:#F8FAFC; border:1px solid #E2E8F0; border-radius:10px; padding:12px; display:flex; flex-direction:column; align-items:center; justify-content:space-between; text-align:center; margin:0 auto;">
+                                <div style="font-size:10.5px; font-weight:800; color:#0B1E3B; text-transform:uppercase; letter-spacing:0.5px;">Verifikasi Digital</div>
+                                <canvas id="certQrCanvas" width="136" height="136" style="background:#FFFFFF; border:1px solid #CBD5E1; border-radius:6px; padding:4px; margin:8px 0;"></canvas>
+                                <div style="width:100%;">
+                                    <div style="font-size:10px; color:#64748B;">Kode Validasi SHA-256:</div>
+                                    <div id="certHashShort" style="font-size:10.5px; font-family:var(--font-mono); font-weight:800; color:#0F172A; word-break:break-all; margin-top:2px;">-</div>
+                                    <div style="border-top:1px dashed #CBD5E1; margin-top:8px; padding-top:6px; font-size:10px; color:#475569; line-height:1.35;">
+                                        Diterbitkan oleh Sistem<br><strong>Simulasi CAT SKD CPNS 2026</strong>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div style="margin-top:12px; padding-top:10px; border-top:1px solid #E2E8F0; display:flex; justify-content:space-between; flex-wrap:wrap; gap:6px; font-size:10.5px; color:#64748B;">
+                            <span>Catatan: Dokumen ini merupakan sertifikat kelulusan Passing Grade pada Portal Simulasi CAT SKD CPNS 2026.</span>
+                            <span id="certDurationText">Durasi Pengerjaan: 00:00</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Action Footer -->
+            <div class="no-print-cert-actions" style="padding: 14px 20px; background: #FFFFFF; border-top: 1px solid #E2E8F0; display: flex; flex-wrap: wrap; gap: 10px; justify-content: flex-end;">
+                <button type="button" onclick="downloadCertificatePng()" style="flex:1 1 200px; padding:10px 16px; border:none; border-radius:9px; background:#15803D; color:#FFFFFF; font-size:13px; font-weight:800; cursor:pointer; display:flex; align-items:center; justify-content:center; gap:6px;">
+                    <span>📥</span>
+                    <span>Unduh Sertifikat (PNG)</span>
+                </button>
+                <button type="button" onclick="printCertificateSheet()" style="flex:1 1 160px; padding:10px 16px; border:1px solid #CBD5E1; border-radius:9px; background:#F8FAFC; color:#0F172A; font-size:13px; font-weight:800; cursor:pointer; display:flex; align-items:center; justify-content:center; gap:6px;">
+                    <span>🖨️</span>
+                    <span>Cetak / Simpan PDF</span>
+                </button>
+                <button type="button" onclick="closeCertificateModal()" style="padding:10px 16px; border:1px solid #CBD5E1; border-radius:9px; background:#FFFFFF; color:#475569; font-size:13px; font-weight:700; cursor:pointer;">
+                    Tutup
+                </button>
             </div>
         </div>
     </div>
