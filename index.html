@@ -4559,6 +4559,10 @@
                     <span>📱</span>
                     <span>Pantau &amp; Kontrol Device</span>
                 </button>
+                <button type="button" id="tabBtnDevIpHistory" onclick="switchDevTab('iphistory')" style="padding:8px 14px; border-radius:8px; font-size:12.5px; font-weight:700; cursor:pointer; border:1px solid #CBD5E1; background:#F8FAFC; color:#475569; display:inline-flex; align-items:center; gap:6px; transition:all 0.2s;">
+                    <span>🌐</span>
+                    <span>Riwayat IP, Akun &amp; Demo</span>
+                </button>
                 <button type="button" id="tabBtnDevUsers" onclick="switchDevTab('users')" style="padding:8px 14px; border-radius:8px; font-size:12.5px; font-weight:700; cursor:pointer; border:1px solid #CBD5E1; background:#F8FAFC; color:#475569; display:inline-flex; align-items:center; gap:6px; transition:all 0.2s;">
                     <span>👥</span>
                     <span>Reset Akun Terdaftar</span>
@@ -4877,6 +4881,74 @@
                         <button type="button" onclick="document.getElementById('devDeviceLogsBox').style.display='none'" style="background:none; border:none; color:#94A3B8; cursor:pointer; font-size:13px;">✕ Tutup Log</button>
                     </div>
                     <div id="devDeviceLogsContent" style="max-height:160px; overflow-y:auto; line-height:1.6;"></div>
+                </div>
+            </div>
+
+            <!-- ==================== TAB 5: RIWAYAT IP, AKUN TERDAFTAR & LIMIT DEMO ==================== -->
+            <div id="devTabIpHistory" style="display:none;">
+                <!-- 4 KPI Cards -->
+                <div style="display:grid; grid-template-columns:repeat(auto-fit, minmax(190px, 1fr)); gap:10px; margin-bottom:14px;">
+                    <div style="background:#EFF6FF; border:1px solid #BFDBFE; border-radius:12px; padding:12px 14px;">
+                        <div style="font-size:11px; font-weight:800; color:#1D4ED8; text-transform:uppercase;">🌐 Total IP Pengakses</div>
+                        <div id="kpiIpUniqueCount" style="font-size:22px; font-weight:900; color:#1E3A8A; margin-top:4px;">0</div>
+                        <div id="kpiIpVisitsSub" style="font-size:11px; color:#1D4ED8; margin-top:2px;">0 total kunjungan tercatat</div>
+                    </div>
+
+                    <div style="background:#ECFDF5; border:1px solid #A7F3D0; border-radius:12px; padding:12px 14px;">
+                        <div style="font-size:11px; font-weight:800; color:#047857; text-transform:uppercase;">👤 Akun Sudah Daftar</div>
+                        <div id="kpiIpRegisteredCount" style="font-size:22px; font-weight:900; color:#065F46; margin-top:4px;">0</div>
+                        <div id="kpiIpAccountsSub" style="font-size:11px; color:#047857; margin-top:2px;">Dari 0 IP terdaftar</div>
+                    </div>
+
+                    <div style="background:#FFFBEB; border:1px solid #FDE68A; border-radius:12px; padding:12px 14px;">
+                        <div style="font-size:11px; font-weight:800; color:#B45309; text-transform:uppercase;">🧪 IP Limit Demo Terpakai</div>
+                        <div id="kpiIpDemoUsedCount" style="font-size:22px; font-weight:900; color:#92400E; margin-top:4px;">0</div>
+                        <div id="kpiIpDemoQuotaSub" style="font-size:11px; color:#B45309; margin-top:2px;">Kuota 1x Simulasi habis</div>
+                    </div>
+
+                    <div style="background:#FEF2F2; border:1px solid #FECACA; border-radius:12px; padding:12px 14px;">
+                        <div style="font-size:11px; font-weight:800; color:#B91C1C; text-transform:uppercase;">🚫 IP Diblokir / Anomali</div>
+                        <div id="kpiIpBlockedCount" style="font-size:22px; font-weight:900; color:#991B1B; margin-top:4px;">0</div>
+                        <div id="kpiIpBlockedSub" style="font-size:11px; color:#B91C1C; margin-top:2px;">Perangkat diblokir / pindah tab</div>
+                    </div>
+                </div>
+
+                <!-- Filter Pills & Action Buttons -->
+                <div style="display:flex; flex-wrap:wrap; justify-content:space-between; align-items:center; gap:8px; margin-bottom:10px;">
+                    <div style="display:flex; flex-wrap:wrap; gap:6px;" id="devIpHistoryFilterPills">
+                        <button type="button" onclick="setDevIpHistoryFilter('all', this)" class="dev-ip-filter-pill active" style="padding:5px 11px; border-radius:999px; font-size:11.5px; font-weight:800; cursor:pointer; border:none; background:#0284C7; color:#FFFFFF;">Semua IP</button>
+                        <button type="button" onclick="setDevIpHistoryFilter('demo_used', this)" class="dev-ip-filter-pill" style="padding:5px 11px; border-radius:999px; font-size:11.5px; font-weight:700; cursor:pointer; border:1px solid #CBD5E1; background:#F8FAFC; color:#475569;">🧪 Sudah Limit Demo</button>
+                        <button type="button" onclick="setDevIpHistoryFilter('registered', this)" class="dev-ip-filter-pill" style="padding:5px 11px; border-radius:999px; font-size:11.5px; font-weight:700; cursor:pointer; border:1px solid #CBD5E1; background:#F8FAFC; color:#475569;">👤 Sudah Daftar Akun</button>
+                        <button type="button" onclick="setDevIpHistoryFilter('anonymous', this)" class="dev-ip-filter-pill" style="padding:5px 11px; border-radius:999px; font-size:11.5px; font-weight:700; cursor:pointer; border:1px solid #CBD5E1; background:#F8FAFC; color:#475569;">🕵️ Anonim</button>
+                        <button type="button" onclick="setDevIpHistoryFilter('blocked', this)" class="dev-ip-filter-pill" style="padding:5px 11px; border-radius:999px; font-size:11.5px; font-weight:700; cursor:pointer; border:1px solid #CBD5E1; background:#F8FAFC; color:#475569;">🚫 Diblokir</button>
+                    </div>
+
+                    <div style="display:flex; flex-wrap:wrap; gap:6px;">
+                        <button type="button" onclick="loadDevIpHistory()" style="padding:6px 11px; background:#F1F5F9; color:#334155; border:1px solid #CBD5E1; border-radius:8px; font-size:11.5px; font-weight:700; cursor:pointer;">🔄 Refresh IP</button>
+                        <button type="button" onclick="exportDevIpHistoryCsv()" style="padding:6px 11px; background:#EFF6FF; color:#1D4ED8; border:1px solid #BFDBFE; border-radius:8px; font-size:11.5px; font-weight:700; cursor:pointer;">📥 Ekspor CSV IP</button>
+                        <button type="button" onclick="copySupabaseIpReportSql()" style="padding:6px 11px; background:#F0FDF4; color:#15803D; border:1px solid #BBF7D0; border-radius:8px; font-size:11.5px; font-weight:700; cursor:pointer;">📋 Salin Skrip SQL</button>
+                    </div>
+                </div>
+
+                <!-- Search Input -->
+                <div style="margin-bottom:10px;">
+                    <input type="text" id="devSearchIpHistoryInput" oninput="renderDevIpHistory()" placeholder="🔍 Cari IP Address, Kota/ISP, Username, Email, atau Virtual MAC..." style="width:100%; padding:9px 12px; border:1px solid #CBD5E1; border-radius:8px; font-size:12.5px; outline:none;">
+                </div>
+
+                <!-- IP History Table -->
+                <div id="devIpHistoryContainer" style="border:1px solid #E2E8F0; border-radius:10px; overflow-x:auto; background:#FFFFFF; max-height:300px; overflow-y:auto;">
+                    <div style="padding:24px; text-align:center; color:#94A3B8; font-size:13px;">Memuat riwayat IP, akun terdaftar, dan status limit demo...</div>
+                </div>
+
+                <!-- Summary of All Registered Accounts -->
+                <div id="devIpRegisteredSummaryBox" style="margin-top:12px; background:#F8FAFC; border:1px solid #E2E8F0; border-radius:10px; padding:12px 14px;">
+                    <div style="font-size:12px; font-weight:800; color:#0F172A; margin-bottom:6px; display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:6px;">
+                        <span>📋 Daftar Akun Terdaftar (Cloud &amp; Lokal)</span>
+                        <span id="devIpRegisteredSummaryCount" style="font-size:11px; color:#0284C7; font-weight:800;">0 Akun</span>
+                    </div>
+                    <div id="devIpRegisteredSummaryList" style="display:flex; flex-wrap:wrap; gap:6px; max-height:110px; overflow-y:auto; font-size:11.5px; color:#475569;">
+                        Memuat daftar akun...
+                    </div>
                 </div>
             </div>
 
@@ -9762,6 +9834,12 @@
                 }
             }
 
+            if (typeof DeviceMonitor !== 'undefined') {
+                const regIp = (DeviceMonitor.getProfile && DeviceMonitor.getProfile().ip_address) || '-';
+                DeviceMonitor.logEvent('account_registered', `Pendaftaran akun ${username} (${email}) dari IP: ${regIp}`);
+                DeviceMonitor.syncNow();
+            }
+
             let deliveryResult = { ok: false, provider: 'none', errorMsg: '' };
             deliveryResult = await dispatchRealVerificationEmail({ username, email, otpCode });
 
@@ -12195,10 +12273,11 @@
 
         function switchDevTab(tab) {
             const tabs = {
-                security: { panel: document.getElementById('devTabSecurity'), btn: document.getElementById('tabBtnDevSec') },
-                devices:  { panel: document.getElementById('devTabDevices'),  btn: document.getElementById('tabBtnDevDevices') },
-                users:    { panel: document.getElementById('devTabUsers'),    btn: document.getElementById('tabBtnDevUsers') },
-                api:      { panel: document.getElementById('devTabApi'),      btn: document.getElementById('tabBtnDevApi') }
+                security:  { panel: document.getElementById('devTabSecurity'),  btn: document.getElementById('tabBtnDevSec') },
+                devices:   { panel: document.getElementById('devTabDevices'),   btn: document.getElementById('tabBtnDevDevices') },
+                iphistory: { panel: document.getElementById('devTabIpHistory'), btn: document.getElementById('tabBtnDevIpHistory') },
+                users:     { panel: document.getElementById('devTabUsers'),     btn: document.getElementById('tabBtnDevUsers') },
+                api:       { panel: document.getElementById('devTabApi'),       btn: document.getElementById('tabBtnDevApi') }
             };
 
             Object.keys(tabs).forEach(key => {
@@ -12220,6 +12299,8 @@
             if (tab === 'users') {
                 toggleConfirmResetAllAccounts(false);
                 loadDevRegisteredAccounts();
+            } else if (tab === 'iphistory') {
+                loadDevIpHistory();
             } else if (tab === 'devices') {
                 loadDevMonitoredDevices();
                 devDevicesAutoRefreshTimer = setInterval(() => {
@@ -13431,6 +13512,442 @@
             document.body.removeChild(a);
             URL.revokeObjectURL(url);
             showToast("📥 Laporan CSV pemantauan perangkat berhasil diunduh!", "success");
+        }
+
+        // ==================== SKRIP RIWAYAT IP, AKUN TERDAFTAR & LIMIT DEMO ====================
+        let devIpHistoryCache = [];
+        let devAllRegisteredAccountsCache = [];
+        let activeDevIpHistoryFilter = 'all';
+
+        function setDevIpHistoryFilter(filter, btnEl) {
+            activeDevIpHistoryFilter = filter;
+            document.querySelectorAll('.dev-ip-filter-pill').forEach(btn => {
+                btn.style.background = '#F8FAFC';
+                btn.style.color = '#475569';
+                btn.style.border = '1px solid #CBD5E1';
+                btn.style.fontWeight = '700';
+            });
+            if (btnEl) {
+                btnEl.style.background = '#0284C7';
+                btnEl.style.color = '#FFFFFF';
+                btnEl.style.border = 'none';
+                btnEl.style.fontWeight = '800';
+            }
+            renderDevIpHistory();
+        }
+
+        async function loadDevIpHistory(silent = false) {
+            const container = document.getElementById('devIpHistoryContainer');
+            if (!silent && container) {
+                container.innerHTML = '<div style="padding:22px; text-align:center; color:#64748B; font-size:12.5px;">⏳ Mengumpulkan riwayat IP pengakses, akun terdaftar, &amp; status limit demo...</div>';
+            }
+
+            await DeviceMonitor.syncNow();
+
+            let sessions = [];
+            let demoLogs = [];
+            let regLogs = [];
+            let cloudAccounts = [];
+
+            if (supabaseClient) {
+                try {
+                    const [sessRes, demoRes, regRes, profRes] = await Promise.all([
+                        supabaseClient.from('cat_device_sessions').select('*').order('last_seen_at', { ascending: false }).limit(300),
+                        supabaseClient.from('cat_device_logs').select('device_id, ip_address, username, detail, created_at').eq('event_type', 'simulation_trial_used').order('created_at', { ascending: false }).limit(300),
+                        supabaseClient.from('cat_device_logs').select('device_id, ip_address, username, detail, created_at').eq('event_type', 'account_registered').order('created_at', { ascending: false }).limit(300),
+                        supabaseClient.from('cat_profiles').select('id, username, email, is_verified, created_at').order('created_at', { ascending: false }).limit(300)
+                    ]);
+                    if (sessRes && !sessRes.error && Array.isArray(sessRes.data)) sessions = sessRes.data;
+                    if (demoRes && !demoRes.error && Array.isArray(demoRes.data)) demoLogs = demoRes.data;
+                    if (regRes && !regRes.error && Array.isArray(regRes.data)) regLogs = regRes.data;
+                    if (profRes && !profRes.error && Array.isArray(profRes.data)) cloudAccounts = profRes.data;
+                } catch (err) {
+                    console.warn("Gagal memuat riwayat IP dari Supabase:", err);
+                }
+            }
+
+            // Fallback & merge dengan data lokal
+            const selfSnap = JSON.parse(localStorage.getItem('cat_local_self_device') || 'null');
+            if (sessions.length === 0 && selfSnap) {
+                sessions = [{ ...selfSnap, is_blocked: DeviceMonitor.isBlocked }];
+            }
+
+            const localTrial = JSON.parse(localStorage.getItem('cat_simulation_trial_used') || 'null');
+            const localLedger = JSON.parse(localStorage.getItem('cat_sim_trial_ledger') || '[]');
+            if (localTrial && localTrial.used) {
+                demoLogs.push({
+                    device_id: localTrial.device_id || '-',
+                    ip_address: localTrial.ip_address || '-',
+                    username: localTrial.username || 'Peserta Simulasi (1x Trial)',
+                    created_at: localTrial.used_at || new Date().toISOString()
+                });
+            }
+            if (Array.isArray(localLedger)) {
+                localLedger.forEach(item => {
+                    if (item && item.used) {
+                        demoLogs.push({
+                            device_id: item.device_id || '-',
+                            ip_address: item.ip_address || '-',
+                            username: item.username || 'Peserta Simulasi (1x Trial)',
+                            created_at: item.used_at || new Date().toISOString()
+                        });
+                    }
+                });
+            }
+
+            // Gabungkan semua akun terdaftar (Cloud + Lokal)
+            const localAccounts = JSON.parse(localStorage.getItem('cat_registered_users') || '[]');
+            const acctMap = new Map();
+            cloudAccounts.forEach(a => {
+                const k = `${(a.username || '').toLowerCase()}|${(a.email || '').toLowerCase()}`;
+                acctMap.set(k, {
+                    username: a.username || '-',
+                    email: a.email || '-',
+                    is_verified: Boolean(a.is_verified),
+                    created_at: a.created_at || null,
+                    source: 'Cloud'
+                });
+            });
+            localAccounts.forEach(a => {
+                const k = `${(a.username || '').toLowerCase()}|${(a.email || '').toLowerCase()}`;
+                if (!acctMap.has(k)) {
+                    acctMap.set(k, {
+                        username: a.username || '-',
+                        email: a.email || '-',
+                        is_verified: Boolean(a.is_verified),
+                        created_at: a.created_at || null,
+                        source: 'Lokal'
+                    });
+                }
+            });
+            devAllRegisteredAccountsCache = Array.from(acctMap.values());
+
+            // Agregasi berdasarkan IP Address
+            const ipMap = new Map();
+            const ensureIpEntry = (rawIp) => {
+                const ip = (rawIp && String(rawIp).trim()) ? String(rawIp).trim() : 'Tidak Diketahui';
+                if (!ipMap.has(ip)) {
+                    ipMap.set(ip, {
+                        ip_address: ip,
+                        city_region: '-',
+                        isp_org: '-',
+                        total_visits: 0,
+                        last_seen_at: null,
+                        devices: new Map(),
+                        accounts: new Map(),
+                        demo_used: false,
+                        demo_used_at: null,
+                        demo_device_id: null,
+                        is_blocked: false,
+                        has_anomaly: false,
+                        is_online: false
+                    });
+                }
+                return ipMap.get(ip);
+            };
+
+            sessions.forEach(s => {
+                const entry = ensureIpEntry(s.ip_address);
+                if (s.city_region && s.city_region !== '-' && entry.city_region === '-') entry.city_region = s.city_region;
+                if (s.isp_org && s.isp_org !== '-' && entry.isp_org === '-') entry.isp_org = s.isp_org;
+                entry.total_visits += Number(s.visit_count || 1);
+                if (!entry.last_seen_at || (s.last_seen_at && new Date(s.last_seen_at) > new Date(entry.last_seen_at))) {
+                    entry.last_seen_at = s.last_seen_at;
+                }
+                if (s.device_id) {
+                    entry.devices.set(s.device_id, {
+                        device_id: s.device_id,
+                        virtual_mac: formatVirtualMacFromDeviceId(s.device_id),
+                        os_name: s.os_name || '-',
+                        browser_name: s.browser_name || '-',
+                        is_blocked: Boolean(s.is_blocked)
+                    });
+                }
+                if (s.username && !String(s.username).toLowerCase().includes('simulasi')) {
+                    const ak = `${s.username}|${s.email || ''}`.toLowerCase();
+                    entry.accounts.set(ak, {
+                        username: s.username,
+                        email: s.email || '-',
+                        is_verified: true
+                    });
+                }
+                if (s.is_blocked) entry.is_blocked = true;
+                if (s.tab_switches > 0 || s.is_blocked) entry.has_anomaly = true;
+                if (isDeviceCurrentlyOnline(s.last_seen_at)) entry.is_online = true;
+            });
+
+            // Tandai akun yang mendaftar lewat log account_registered
+            regLogs.forEach(l => {
+                const entry = ensureIpEntry(l.ip_address);
+                const uname = l.username || '-';
+                if (uname && uname !== '-') {
+                    const matched = devAllRegisteredAccountsCache.find(a => a.username.toLowerCase() === uname.toLowerCase());
+                    const ak = `${uname}|${matched ? matched.email : ''}`.toLowerCase();
+                    entry.accounts.set(ak, {
+                        username: uname,
+                        email: matched ? matched.email : '-',
+                        is_verified: matched ? matched.is_verified : false,
+                        registered_at: l.created_at || null
+                    });
+                }
+            });
+
+            // Tandai IP yang sudah menggunakan limit demo 1x
+            demoLogs.forEach(d => {
+                const entry = ensureIpEntry(d.ip_address);
+                entry.demo_used = true;
+                if (!entry.demo_used_at || (d.created_at && new Date(d.created_at) > new Date(entry.demo_used_at))) {
+                    entry.demo_used_at = d.created_at || null;
+                }
+                if (d.device_id && d.device_id !== '-') {
+                    entry.demo_device_id = d.device_id;
+                }
+            });
+
+            devIpHistoryCache = Array.from(ipMap.values()).map(item => ({
+                ...item,
+                deviceList: Array.from(item.devices.values()),
+                accountList: Array.from(item.accounts.values())
+            })).sort((a, b) => {
+                const ta = a.last_seen_at ? new Date(a.last_seen_at).getTime() : 0;
+                const tb = b.last_seen_at ? new Date(b.last_seen_at).getTime() : 0;
+                return tb - ta;
+            });
+
+            // Update 4 KPI Cards
+            const totalIps = devIpHistoryCache.length;
+            const totalVisits = devIpHistoryCache.reduce((sum, x) => sum + (x.total_visits || 0), 0);
+            const ipsWithAccounts = devIpHistoryCache.filter(x => x.accountList.length > 0).length;
+            const ipsWithDemoUsed = devIpHistoryCache.filter(x => x.demo_used).length;
+            const ipsBlocked = devIpHistoryCache.filter(x => x.is_blocked || x.has_anomaly).length;
+
+            const setTxt = (id, v) => { const el = document.getElementById(id); if (el) el.textContent = v; };
+            setTxt('kpiIpUniqueCount', totalIps);
+            setTxt('kpiIpVisitsSub', `${totalVisits} total kunjungan tercatat`);
+            setTxt('kpiIpRegisteredCount', devAllRegisteredAccountsCache.length);
+            setTxt('kpiIpAccountsSub', `Tautan terdeteksi pada ${ipsWithAccounts} IP`);
+            setTxt('kpiIpDemoUsedCount', ipsWithDemoUsed);
+            setTxt('kpiIpDemoQuotaSub', `${ipsWithDemoUsed} IP sudah pakai 1x demo`);
+            setTxt('kpiIpBlockedCount', ipsBlocked);
+            setTxt('kpiIpBlockedSub', `${devIpHistoryCache.filter(x => x.is_blocked).length} IP diblokir`);
+
+            renderDevIpHistory();
+            renderDevIpRegisteredSummary();
+        }
+
+        function renderDevIpRegisteredSummary() {
+            const countEl = document.getElementById('devIpRegisteredSummaryCount');
+            const listEl = document.getElementById('devIpRegisteredSummaryList');
+            if (!listEl) return;
+
+            if (countEl) countEl.textContent = `${devAllRegisteredAccountsCache.length} Akun`;
+            if (devAllRegisteredAccountsCache.length === 0) {
+                listEl.innerHTML = '<span style="color:#94A3B8;">Belum ada akun terdaftar.</span>';
+                return;
+            }
+
+            listEl.innerHTML = devAllRegisteredAccountsCache.map(acc => {
+                const badgeBg = acc.is_verified ? '#DCFCE7' : '#FEF3C7';
+                const badgeFg = acc.is_verified ? '#15803D' : '#B45309';
+                const statusIcon = acc.is_verified ? '✓' : '⏳';
+                return `<span style="display:inline-flex; align-items:center; gap:5px; background:#FFFFFF; border:1px solid #CBD5E1; border-radius:999px; padding:4px 10px; font-size:11px;">
+                    <strong style="color:#0F172A;">@${escapeDevHtml(acc.username)}</strong>
+                    <span style="color:#64748B;">(${escapeDevHtml(acc.email)})</span>
+                    <span style="background:${badgeBg}; color:${badgeFg}; font-weight:800; padding:1px 6px; border-radius:999px; font-size:10px;">${statusIcon} ${escapeDevHtml(acc.source)}</span>
+                </span>`;
+            }).join('');
+        }
+
+        function renderDevIpHistory() {
+            const container = document.getElementById('devIpHistoryContainer');
+            if (!container) return;
+
+            const q = (document.getElementById('devSearchIpHistoryInput')?.value || '').trim().toLowerCase();
+            const myIp = (typeof DeviceMonitor !== 'undefined' && DeviceMonitor.getProfile) ? (DeviceMonitor.getProfile().ip_address || '') : '';
+
+            const filtered = devIpHistoryCache.filter(item => {
+                if (activeDevIpHistoryFilter === 'demo_used' && !item.demo_used) return false;
+                if (activeDevIpHistoryFilter === 'registered' && item.accountList.length === 0) return false;
+                if (activeDevIpHistoryFilter === 'anonymous' && item.accountList.length > 0) return false;
+                if (activeDevIpHistoryFilter === 'blocked' && !item.is_blocked) return false;
+
+                if (!q) return true;
+                const hay = [
+                    item.ip_address,
+                    item.city_region,
+                    item.isp_org,
+                    ...item.accountList.map(a => `${a.username} ${a.email}`),
+                    ...item.deviceList.map(d => `${d.device_id} ${d.virtual_mac} ${d.os_name} ${d.browser_name}`)
+                ].join(' ').toLowerCase();
+                return hay.includes(q);
+            });
+
+            if (filtered.length === 0) {
+                container.innerHTML = '<div style="padding:26px; text-align:center; color:#94A3B8; font-size:13px;">📭 Tidak ada riwayat IP yang cocok dengan filter.</div>';
+                return;
+            }
+
+            let html = `
+                <table class="custom-table" style="width:100%; border-collapse:collapse; font-size:12px;">
+                    <thead>
+                        <tr style="background:#F8FAFC; border-bottom:1px solid #E2E8F0; text-align:left;">
+                            <th style="padding:9px 10px;">Alamat IP &amp; Lokasi</th>
+                            <th style="padding:9px 10px;">Akun yang Mendaftar</th>
+                            <th style="padding:9px 10px;">Status Limit Demo (1x)</th>
+                            <th style="padding:9px 10px;">Perangkat &amp; Status</th>
+                            <th style="padding:9px 10px; text-align:right;">Aksi</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+            `;
+
+            filtered.forEach(item => {
+                const isSelfIp = myIp && item.ip_address === myIp;
+                const selfTag = isSelfIp ? '<span style="background:#DBEAFE; color:#1D4ED8; font-size:10px; font-weight:800; padding:1px 6px; border-radius:4px; margin-left:4px;">IP Anda</span>' : '';
+                const lastSeenText = item.last_seen_at ? new Date(item.last_seen_at).toLocaleString('id-ID', { dateStyle: 'short', timeStyle: 'short' }) : '-';
+
+                const accountsHtml = item.accountList.length > 0
+                    ? item.accountList.map(a => `<div style="margin-bottom:4px;"><span style="font-weight:800; color:#0F172A;">👤 ${escapeDevHtml(a.username)}</span><div style="font-size:10.5px; color:#64748B;">${escapeDevHtml(a.email)}</div></div>`).join('')
+                    : '<span style="color:#94A3B8; font-size:11.5px;">🕵️ Belum ada akun terdaftar</span>';
+
+                const demoTime = item.demo_used_at ? new Date(item.demo_used_at).toLocaleString('id-ID', { dateStyle: 'short', timeStyle: 'short' }) : '-';
+                const demoHtml = item.demo_used
+                    ? `<span style="display:inline-block; background:#FEF3C7; color:#B45309; border:1px solid #FDE68A; font-size:10.5px; font-weight:800; padding:2px 8px; border-radius:999px;">🧪 SUDAH PAKAI LIMIT</span><div style="font-size:10.5px; color:#64748B; margin-top:3px;">Dipakai: ${escapeDevHtml(demoTime)}</div>`
+                    : '<span style="display:inline-block; background:#ECFDF5; color:#059669; border:1px solid #A7F3D0; font-size:10.5px; font-weight:800; padding:2px 8px; border-radius:999px;">✅ Kuota Demo Tersedia</span>';
+
+                const devSummary = item.deviceList.length > 0
+                    ? item.deviceList.slice(0, 2).map(d => `<div style="font-size:10.5px; color:#334155;">💻 ${escapeDevHtml(d.os_name)} • ${escapeDevHtml(d.browser_name)}<div style="font-family:var(--font-mono); color:#0F766E; font-size:10px;">MAC: ${escapeDevHtml(d.virtual_mac)}</div></div>`).join('')
+                    : '<span style="color:#94A3B8; font-size:11px;">-</span>';
+
+                const statusBadge = item.is_blocked
+                    ? '<span style="background:#FEE2E2; color:#991B1B; font-size:10px; font-weight:800; padding:1px 6px; border-radius:999px;">🚫 DIBLOKIR</span>'
+                    : (item.is_online
+                        ? '<span style="background:#DCFCE7; color:#15803D; font-size:10px; font-weight:800; padding:1px 6px; border-radius:999px;">🟢 ONLINE</span>'
+                        : '<span style="background:#F1F5F9; color:#64748B; font-size:10px; font-weight:700; padding:1px 6px; border-radius:999px;">⚪ OFFLINE</span>');
+
+                const safeIpAttr = escapeDevHtml(item.ip_address).replace(/'/g, "\\'");
+                const safeDevAttr = escapeDevHtml(item.demo_device_id || (item.deviceList[0]?.device_id || '')).replace(/'/g, "\\'");
+                const resetBtn = item.demo_used
+                    ? `<button type="button" onclick="resetDemoQuotaForIp('${safeIpAttr}', '${safeDevAttr}')" style="padding:5px 9px; background:#EFF6FF; color:#0284C7; border:1px solid #BAE6FD; border-radius:6px; font-size:11px; font-weight:800; cursor:pointer;">🔓 Reset Demo</button>`
+                    : '<span style="font-size:11px; color:#94A3B8;">-</span>';
+
+                html += `
+                    <tr style="border-bottom:1px solid #F1F5F9; ${item.is_blocked ? 'background:#FFF5F5;' : ''}">
+                        <td style="padding:9px 10px; vertical-align:top;">
+                            <div style="font-weight:800; color:#0F172A; font-family:var(--font-mono);">${escapeDevHtml(item.ip_address)} ${selfTag}</div>
+                            <div style="font-size:11px; color:#475569; margin-top:2px;">📍 ${escapeDevHtml(item.city_region)}</div>
+                            <div style="font-size:10.5px; color:#64748B;">🏢 ${escapeDevHtml(item.isp_org)}</div>
+                            <div style="font-size:10.5px; color:#94A3B8; margin-top:2px;">${item.total_visits}x akses • Terakhir: ${escapeDevHtml(lastSeenText)}</div>
+                        </td>
+                        <td style="padding:9px 10px; vertical-align:top;">${accountsHtml}</td>
+                        <td style="padding:9px 10px; vertical-align:top;">${demoHtml}</td>
+                        <td style="padding:9px 10px; vertical-align:top;">
+                            <div style="margin-bottom:4px;">${statusBadge}</div>
+                            ${devSummary}
+                        </td>
+                        <td style="padding:9px 10px; vertical-align:top; text-align:right; white-space:nowrap;">${resetBtn}</td>
+                    </tr>
+                `;
+            });
+
+            html += '</tbody></table>';
+            container.innerHTML = html;
+        }
+
+        async function resetDemoQuotaForIp(ipAddress, deviceId) {
+            if (supabaseClient) {
+                try {
+                    if (ipAddress && ipAddress !== 'Tidak Diketahui') {
+                        await supabaseClient.from('cat_device_logs').delete().eq('event_type', 'simulation_trial_used').eq('ip_address', ipAddress);
+                    }
+                    if (deviceId) {
+                        await supabaseClient.from('cat_device_logs').delete().eq('event_type', 'simulation_trial_used').eq('device_id', deviceId);
+                    }
+                } catch (e) {
+                    console.warn("Reset demo per IP error:", e);
+                }
+            }
+
+            const mySig = getCurrentDeviceSignatureForTrial();
+            if ((ipAddress && ipAddress === mySig.ipAddress) || (deviceId && deviceId === mySig.deviceId)) {
+                localStorage.removeItem('cat_simulation_trial_used');
+                localStorage.removeItem('cat_sim_trial_ledger');
+                try { document.cookie = 'cat_sim_trial=; expires=Thu, 01 Jan 1970 00:00:00 GMT; max-age=0; path=/; SameSite=Lax'; } catch (_) {}
+                renderSimulationTrialCard();
+            }
+
+            showToast(`🔓 Kuota demo 1x untuk IP ${ipAddress} berhasil direset!`, "success");
+            await loadDevIpHistory(true);
+        }
+
+        function exportDevIpHistoryCsv() {
+            if (devIpHistoryCache.length === 0) {
+                showToast("⚠️ Belum ada data riwayat IP untuk diekspor.", "warning");
+                return;
+            }
+            const headers = ['IP_Address', 'Lokasi', 'ISP', 'Total_Kunjungan', 'Terakhir_Akses', 'Akun_Terdaftar', 'Sudah_Limit_Demo', 'Waktu_Limit_Demo', 'Device_IDs', 'Status_Blokir'];
+            const lines = [headers.join(',')];
+            devIpHistoryCache.forEach(item => {
+                const row = [
+                    item.ip_address,
+                    item.city_region,
+                    item.isp_org,
+                    item.total_visits,
+                    item.last_seen_at || '-',
+                    item.accountList.map(a => `${a.username} (${a.email})`).join('; ') || 'Anonim',
+                    item.demo_used ? 'YA' : 'TIDAK',
+                    item.demo_used_at || '-',
+                    item.deviceList.map(d => `${d.device_id} [${d.virtual_mac}]`).join('; ') || '-',
+                    item.is_blocked ? 'DIBLOKIR' : 'AMAN'
+                ].map(v => `"${String(v ?? '').replace(/"/g, '""')}"`);
+                lines.push(row.join(','));
+            });
+
+            const blob = new Blob([lines.join('\n')], { type: 'text/csv;charset=utf-8;' });
+            const url = URL.createObjectURL(blob);
+            const a = document.createElement('a');
+            a.href = url;
+            a.download = `riwayat_ip_akun_demo_cat2026_${new Date().toISOString().slice(0,10)}.csv`;
+            document.body.appendChild(a);
+            a.click();
+            document.body.removeChild(a);
+            URL.revokeObjectURL(url);
+            showToast("📥 CSV Riwayat IP, Akun & Limit Demo berhasil diunduh!", "success");
+        }
+
+        function copySupabaseIpReportSql() {
+            const sqlScript = `-- Skrip Rekap Riwayat IP Pengakses, Akun Terdaftar & Pemakai Limit Demo (Supabase SQL Editor)
+SELECT
+  s.ip_address AS "Alamat IP",
+  MAX(s.city_region) AS "Lokasi",
+  MAX(s.isp_org) AS "ISP",
+  SUM(COALESCE(s.visit_count, 1)) AS "Total Kunjungan",
+  MAX(s.last_seen_at) AS "Terakhir Akses",
+  STRING_AGG(DISTINCT COALESCE(s.username || ' (' || COALESCE(s.email, '-') || ')', 'Anonim'), ', ') AS "Akun Terkait",
+  BOOL_OR(l_demo.id IS NOT NULL) AS "Sudah Pakai Limit Demo",
+  MAX(l_demo.created_at) AS "Waktu Pakai Limit Demo",
+  BOOL_OR(s.is_blocked) AS "Status Diblokir"
+FROM cat_device_sessions s
+LEFT JOIN cat_device_logs l_demo
+  ON l_demo.event_type = 'simulation_trial_used'
+  AND (l_demo.ip_address = s.ip_address OR l_demo.device_id = s.device_id)
+GROUP BY s.ip_address
+ORDER BY MAX(s.last_seen_at) DESC;
+
+-- Daftar seluruh akun yang sudah mendaftar:
+SELECT username, email, is_verified, created_at FROM cat_profiles ORDER BY created_at DESC;`;
+
+            if (navigator.clipboard && navigator.clipboard.writeText) {
+                navigator.clipboard.writeText(sqlScript).then(() => {
+                    showToast("📋 Skrip SQL Laporan IP, Akun & Limit Demo disalin ke clipboard!", "success");
+                }).catch(() => {
+                    showToast("⚠️ Gagal menyalin otomatis. Cek console untuk skrip SQL.", "warning");
+                    console.log(sqlScript);
+                });
+            } else {
+                console.log(sqlScript);
+                showToast("ℹ️ Skrip SQL dicetak di Console Developer.", "info");
+            }
         }
 
         // Global Shortcut: Ctrl + Alt + S (or Cmd + Alt + S on Mac/iOS)
